@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dotazník nového zaměstnance</title>
 <style>
-  :root{--c1:#1a5fb4;--c2:#e8f0fb;--err:#c01c28;--ok:#26a269;--bd:#d5dbe3;}
+  :root{--c1:#1a5fb4;--c2:#e8f0fb;--err:#c01c28;--ok:#26a269;--bd:#d5dbe3;--auto:#fff6cc;--autoBd:#e5a50a;}
   *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
   body{background:#f4f6f9;color:#222;font-size:16px;padding-bottom:60px}
-  .wrap{max-width:640px;margin:0 auto;padding:12px}
+  .wrap{max-width:680px;margin:0 auto;padding:12px}
   header{background:var(--c1);color:#fff;padding:16px 12px;text-align:center}
   header h1{font-size:1.25rem;font-weight:600}
   header p{font-size:.85rem;opacity:.85;margin-top:4px}
@@ -17,34 +17,54 @@
   .lang button.on{background:#fff;color:var(--c1);font-weight:600}
   section{background:#fff;border:1px solid var(--bd);border-radius:10px;margin-top:14px;padding:16px}
   section h2{font-size:1rem;color:var(--c1);margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid var(--c2)}
+  h3{font-size:.95rem;margin:18px 0 2px;color:#333}
   label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 4px}
-  label .req{color:var(--err)}
-  input[type=text],input[type=date],input[type=email],input[type=tel],select,textarea{
+  .req{color:var(--err)}
+  input[type=text],input[type=date],input[type=email],input[type=tel],input[type=number],select,textarea{
     width:100%;padding:11px;border:1px solid var(--bd);border-radius:8px;font-size:1rem;background:#fff}
-  input:focus,select:focus{outline:2px solid var(--c1);border-color:var(--c1)}
-  .row{display:flex;gap:10px}.row>div{flex:1}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--c1);border-color:var(--c1)}
+  .row{display:flex;gap:10px}.row>.f{flex:1;min-width:0}.row>.f.w2{flex:2}
+  @media(max-width:420px){.row.wrapS{flex-wrap:wrap}.row.wrapS>.f{flex:1 1 100%}}
   .radio-g{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
   .radio-g label{flex:1 1 auto;min-width:90px;border:1px solid var(--bd);border-radius:8px;padding:10px;text-align:center;font-weight:500;cursor:pointer;margin:0}
   .radio-g input{display:none}
   .radio-g label:has(input:checked){background:var(--c2);border-color:var(--c1);color:var(--c1);font-weight:700}
+  .radio-g.invalid label{border-color:var(--err)}
   .hint{font-size:.78rem;color:#666;margin-top:3px}
+  .info{font-size:.85rem;background:var(--c2);border-radius:8px;padding:10px;margin-top:10px}
   .hidden{display:none!important}
-  .err-msg{color:var(--err);font-size:.8rem;margin-top:3px;display:none}
-  .invalid{border-color:var(--err)!important}
-  .file-box{border:2px dashed var(--bd);border-radius:8px;padding:14px;text-align:center;margin-top:6px;cursor:pointer;font-size:.9rem;color:#555}
+  .err-msg{color:var(--err);font-size:.8rem;margin-top:3px}
+  .invalid{border-color:var(--err)!important;background:#fff5f5}
+  .auto{background:var(--auto)!important;border-color:var(--autoBd)!important}
+  .auto-note{font-size:.72rem;color:#8a6100;margin-top:2px}
+  .file-box{display:flex;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--bd);border-radius:8px;padding:14px;text-align:center;margin-top:6px;cursor:pointer;font-size:.9rem;color:#555;font-weight:500}
   .file-box.has{border-color:var(--ok);color:var(--ok);border-style:solid}
+  .file-box.invalid{border-color:var(--err)}
   .file-box input{display:none}
   .child{border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:10px;position:relative}
   .child .rm{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--err);font-size:1.1rem;cursor:pointer}
-  .add-btn{margin-top:10px;background:var(--c2);color:var(--c1);border:none;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer}
+  .btn{margin-top:10px;background:var(--c2);color:var(--c1);border:none;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:.95rem}
+  .btn:disabled{opacity:.6}
   .submit-btn{width:100%;margin-top:18px;background:var(--c1);color:#fff;border:none;border-radius:10px;padding:16px;font-size:1.1rem;font-weight:700;cursor:pointer}
   .submit-btn:disabled{opacity:.6}
-  .check-l{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.85rem;margin-top:10px}
+  .check-l{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.88rem;margin-top:10px}
   .check-l input{width:20px;height:20px;flex-shrink:0;margin-top:1px}
+  .check-l.invalid span{color:var(--err)}
   #okScreen{text-align:center;padding:40px 20px}
   #okScreen .big{font-size:3rem}
   .progress{position:sticky;top:0;z-index:5;height:5px;background:#dde3ea}
   .progress div{height:100%;background:var(--ok);width:0;transition:width .3s}
+  #ocrStatus{margin-top:10px;font-size:.9rem}
+  #ocrStatus.busy::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid var(--c1);border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  details.emp{margin-top:4px}
+  details.emp summary{cursor:pointer;font-weight:600;color:var(--c1);font-size:.9rem;padding:6px 0}
+  #checkPanel ul{list-style:none;margin-top:6px}
+  #checkPanel li{font-size:.85rem;padding:4px 0;border-bottom:1px solid #eef1f5;cursor:pointer}
+  #checkPanel li:hover{text-decoration:underline}
+  #checkPanel .ok{color:var(--ok);font-weight:600}
+  #checkPanel .lvl-e{color:var(--err)}
+  #checkPanel .lvl-i{color:#555}
 </style>
 </head>
 <body>
@@ -61,232 +81,372 @@
 
 <form class="wrap" id="f" novalidate>
 
+<!-- ===================== 0. DOKLADY + AUTOMATICKÉ NAČTENÍ ===================== -->
+<section id="sFiles">
+  <h2 data-i="s_files">1. Fotografie dokladů – údaje doplníme automaticky</h2>
+  <div class="hint" data-i="h_files">Vyfoťte doklady mobilem – čitelně, celý doklad, bez odlesků. Údaje z nich se automaticky předvyplní do dotazníku (žlutě označená pole) – vždy je prosím zkontrolujte. Max. 5 MB na soubor.</div>
+  <div class="f"><label data-i="l_fileId">Občanský průkaz / cestovní pas – strana s fotografií *</label>
+    <label class="file-box" id="fb1"><input type="file" name="file_id" accept="image/*,.pdf" data-slot="id_front"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
+  <div class="f"><label data-i="l_fileId2">Zadní strana dokladu (u občanského průkazu povinně)</label>
+    <label class="file-box" id="fb2"><input type="file" name="file_id2" accept="image/*,.pdf" data-slot="id_back"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
+  <div class="f"><label data-i="l_fileRes">Cizinci: doklad o pobytu / vízum / štítek dočasné ochrany / zaměstnanecká karta</label>
+    <label class="file-box" id="fb3"><input type="file" name="file_residence" accept="image/*,.pdf" multiple data-slot="residence"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
+  <div class="f"><label data-i="l_fileIns">Kartička zdravotní pojišťovny</label>
+    <label class="file-box" id="fb4"><input type="file" name="file_insurance" accept="image/*,.pdf" data-slot="insurance"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
+  <div class="f"><label data-i="l_fileOther">Jiné (potvrzení o studiu, rozhodnutí o důchodu / invaliditě, průkaz ZTP/P, rodné listy dětí…)</label>
+    <label class="file-box" id="fb5"><input type="file" name="file_other" accept="image/*,.pdf" multiple data-slot="other"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
+  <button type="button" class="btn" id="ocrBtn" data-i="b_ocr">🔍 Načíst údaje z dokladů</button>
+  <div id="ocrStatus"></div>
+</section>
+
+<!-- ===================== 1. NÁSTUP ===================== -->
 <section>
-  <h2 data-i="s_job">1. Nástup do zaměstnání</h2>
-  <label data-i="l_kind">Typ pracovního poměru <span class="req">*</span></label>
-  <div class="radio-g">
+  <h2 data-i="s_job">2. Nástup do zaměstnání</h2>
+  <div class="f"><label data-i="l_kind">Typ pracovního poměru *</label>
+  <div class="radio-g" data-group="employmentKind">
     <label><input type="radio" name="employmentKind" value="HPP" required><span data-i="k_hpp">Pracovní poměr (HPP)</span></label>
     <label><input type="radio" name="employmentKind" value="DPP"><span>DPP</span></label>
     <label><input type="radio" name="employmentKind" value="DPC"><span>DPČ</span></label>
-  </div>
-  <div class="row">
-    <div><label data-i="l_startDate">Datum nástupu <span class="req">*</span></label><input type="date" name="startDate" required></div>
-    <div><label data-i="l_position">Pracovní pozice <span class="req">*</span></label><input type="text" name="position" required></div>
+  </div></div>
+  <div class="row wrapS">
+    <div class="f"><label data-i="l_startDate">Datum nástupu *</label><input type="date" name="startDate" required></div>
+    <div class="f"><label data-i="l_position">Pracovní pozice *</label><input type="text" name="position" required maxlength="100"></div>
   </div>
 </section>
 
+<!-- ===================== 2. OSOBNÍ ÚDAJE ===================== -->
 <section>
-  <h2 data-i="s_person">2. Osobní údaje</h2>
-  <div class="row">
-    <div><label data-i="l_firstName">Jméno <span class="req">*</span></label><input type="text" name="firstName" required autocomplete="given-name"><div class="hint" data-i="h_latin">Přesně podle dokladu totožnosti (latinkou)</div></div>
-    <div><label data-i="l_surname">Příjmení <span class="req">*</span></label><input type="text" name="surname" required autocomplete="family-name"></div>
+  <h2 data-i="s_person">3. Osobní údaje</h2>
+  <div class="row wrapS">
+    <div class="f"><label data-i="l_firstName">Jméno *</label><input type="text" name="firstName" required maxlength="50" autocomplete="given-name" data-latin><div class="hint" data-i="h_latin">Přesně podle dokladu totožnosti (latinkou)</div></div>
+    <div class="f"><label data-i="l_surname">Příjmení *</label><input type="text" name="surname" required maxlength="50" autocomplete="family-name" data-latin></div>
+  </div>
+  <div class="row wrapS">
+    <div class="f"><label data-i="l_maidenName">Rodné příjmení *</label><input type="text" name="maidenName" required maxlength="50" data-latin><div class="hint" data-i="h_maiden">Příjmení při narození. Pokud jste ho neměnil/a, uveďte současné příjmení.</div></div>
+    <div class="f"><label data-i="l_formerSurnames">Další dřívější příjmení</label><input type="text" name="formerSurnames" maxlength="100" data-latin><div class="hint" data-i="h_former">Kromě rodného, oddělte čárkou</div></div>
   </div>
   <div class="row">
-    <div><label data-i="l_maidenName">Rodné příjmení</label><input type="text" name="maidenName"></div>
-    <div><label data-i="l_title">Titul</label><input type="text" name="titleBefore"></div>
+    <div class="f"><label data-i="l_title">Titul před jménem</label><input type="text" name="titleBefore" maxlength="15"></div>
+    <div class="f"><label data-i="l_titleAfter">Titul za jménem</label><input type="text" name="titleAfter" maxlength="15"></div>
   </div>
-  <label data-i="l_sex">Pohlaví <span class="req">*</span></label>
-  <div class="radio-g">
+  <div class="f"><label data-i="l_sex">Pohlaví *</label>
+  <div class="radio-g" data-group="sex">
     <label><input type="radio" name="sex" value="man" required><span data-i="sex_m">Muž</span></label>
     <label><input type="radio" name="sex" value="woman"><span data-i="sex_f">Žena</span></label>
+  </div></div>
+  <div class="row wrapS">
+    <div class="f"><label data-i="l_dob">Datum narození *</label><input type="date" name="dateOfBirth" required></div>
+    <div class="f"><label data-i="l_pob">Místo narození (obec) *</label><input type="text" name="placeOfBirth" required maxlength="45" data-latin></div>
   </div>
-  <div class="row">
-    <div><label data-i="l_dob">Datum narození <span class="req">*</span></label><input type="date" name="dateOfBirth" required></div>
-    <div><label data-i="l_pob">Místo narození <span class="req">*</span></label><input type="text" name="placeOfBirth" required></div>
+  <div class="row wrapS">
+    <div class="f"><label data-i="l_cob">Stát narození *</label><select name="countryOfBirth" required data-countries></select></div>
+    <div class="f"><label data-i="l_citizen">Státní občanství *</label><select name="citizenship" required data-countries="nocit"></select></div>
   </div>
-  <div class="row">
-    <div><label data-i="l_cob">Stát narození <span class="req">*</span></label><select name="countryOfBirth" required></select></div>
-    <div><label data-i="l_citizen">Státní občanství <span class="req">*</span></label><select name="citizenship" required></select></div>
+  <div class="f"><label data-i="l_marital">Rodinný stav *</label>
+  <select name="maritalStatus" required data-opts="MARITAL"></select></div>
+  <div class="f" id="rcBox">
+    <label data-i="l_rc">Rodné číslo</label>
+    <input type="text" name="birthNumber" inputmode="numeric" placeholder="RRMMDD/XXXX" maxlength="11">
+    <div class="hint" data-i="h_rc">Občané ČR povinně. Cizinci jen pokud jim bylo v ČR rodné číslo přiděleno.</div>
   </div>
-  <label data-i="l_marital">Rodinný stav <span class="req">*</span></label>
-  <select name="maritalStatus" required>
-    <option value=""></option>
-    <option value="single" data-i="ms_single">svobodný/á</option>
-    <option value="married" data-i="ms_married">ženatý/vdaná</option>
-    <option value="divorced" data-i="ms_divorced">rozvedený/á</option>
-    <option value="widowed" data-i="ms_widowed">vdovec/vdova</option>
-    <option value="partnership" data-i="ms_partner">registrované partnerství</option>
-  </select>
-  <div id="rcBox">
-    <label data-i="l_rc">Rodné číslo <span class="req">*</span></label>
-    <input type="text" name="birthNumber" inputmode="numeric" placeholder="800602/3214">
-    <div class="err-msg" data-i="e_rc">Rodné číslo není platné</div>
-    <div class="hint" data-i="h_rc_foreign">Cizinec: vyplňte, pouze pokud vám bylo rodné číslo v ČR přiděleno</div>
+  <div class="f hidden" id="ecpBox">
+    <label data-i="l_ecp">Evidenční číslo pojištěnce (EČP) ČSSZ</label>
+    <input type="text" name="ecp" inputmode="numeric" maxlength="10">
+    <div class="hint" data-i="h_ecp">Pouze pokud vám ho ČSSZ již přidělila (např. z předchozího zaměstnání v ČR).</div>
   </div>
-  <div class="row">
-    <div><label data-i="l_phone">Telefon <span class="req">*</span></label><input type="tel" name="phone" required placeholder="+420 / +380"></div>
-    <div><label data-i="l_email">E-mail <span class="req">*</span></label><input type="email" name="email" required></div>
+  <div class="row wrapS">
+    <div class="f"><label data-i="l_phone">Telefon *</label><input type="tel" name="phone" required placeholder="+420 / +380" maxlength="16"></div>
+    <div class="f"><label data-i="l_email">E-mail *</label><input type="email" name="email" required maxlength="98"></div>
   </div>
-  <label data-i="l_edu">Nejvyšší dosažené vzdělání <span class="req">*</span></label>
-  <select name="education" required>
-    <option value=""></option>
-    <option value="zakladni" data-i="edu_1">základní</option>
-    <option value="vyuceni" data-i="edu_2">vyučen / odborné bez maturity</option>
-    <option value="maturita" data-i="edu_3">střední s maturitou</option>
-    <option value="vos" data-i="edu_4">vyšší odborné</option>
-    <option value="vs_bc" data-i="edu_5">vysokoškolské – bakalářské</option>
-    <option value="vs_mgr" data-i="edu_6">vysokoškolské – magisterské a vyšší</option>
-  </select>
+  <div class="f"><label data-i="l_edu">Nejvyšší dosažené vzdělání *</label>
+  <select name="education" required data-opts="KKOV"></select></div>
 </section>
 
+<!-- ===================== 3. DOKLAD A POBYT ===================== -->
 <section id="docSection">
-  <h2 data-i="s_docs">3. Doklad totožnosti a pobyt</h2>
-  <div id="czDoc">
-    <label data-i="l_op">Číslo občanského průkazu <span class="req">*</span></label>
-    <input type="text" name="idCardNumber">
+  <h2 data-i="s_docs">4. Doklad totožnosti a oprávnění k práci</h2>
+  <div class="info" id="docNeedCit" data-i="i_needCit">Nejprve vyberte státní občanství v oddílu 3.</div>
+  <div id="czDoc" class="hidden">
+    <div class="f"><label data-i="l_op">Číslo občanského průkazu *</label>
+    <input type="text" name="idCardNumber" maxlength="12"></div>
   </div>
   <div id="foreignDoc" class="hidden">
-    <div class="row">
-      <div><label data-i="l_passNo">Číslo cestovního pasu <span class="req">*</span></label><input type="text" name="passportNumber"></div>
-      <div><label data-i="l_passExp">Platnost pasu do <span class="req">*</span></label><input type="date" name="passportExpiry"></div>
+    <div class="row wrapS">
+      <div class="f"><label data-i="l_docType">Typ dokladu totožnosti *</label><select name="docType" data-opts="DOCTYPE"></select></div>
+      <div class="f"><label data-i="l_passNo">Číslo dokladu *</label><input type="text" name="passportNumber" maxlength="20"></div>
     </div>
-    <label data-i="l_passCountry">Stát vydání pasu <span class="req">*</span></label>
-    <select name="passportCountry"></select>
-    <label data-i="l_resType">Typ oprávnění k pobytu v ČR <span class="req">*</span></label>
-    <select name="residenceType">
-      <option value=""></option>
-      <option value="docasna_ochrana" data-i="rt_do">Dočasná ochrana (UA)</option>
-      <option value="zamestnanecka_karta" data-i="rt_zk">Zaměstnanecká karta</option>
-      <option value="modra_karta" data-i="rt_mk">Modrá karta</option>
-      <option value="dlouhodoby_pobyt" data-i="rt_dp">Dlouhodobý pobyt / vízum nad 90 dnů</option>
-      <option value="trvaly_pobyt" data-i="rt_tp">Trvalý pobyt</option>
-      <option value="eu_obcan" data-i="rt_eu">Občan EU/EHP – bez povolení</option>
-      <option value="jine" data-i="rt_other">Jiné</option>
-    </select>
-    <div class="row">
-      <div><label data-i="l_resNo">Číslo dokladu o pobytu / víza</label><input type="text" name="residenceNumber"></div>
-      <div><label data-i="l_resExp">Platnost pobytu do</label><input type="date" name="residenceExpiry"></div>
+    <div class="row wrapS">
+      <div class="f"><label data-i="l_passCountry">Stát, který doklad vydal *</label><select name="passportCountry" data-countries></select></div>
+      <div class="f"><label data-i="l_passExp">Platnost dokladu do</label><input type="date" name="passportExpiry"></div>
+    </div>
+    <div class="f"><label data-i="l_docIssuer">Orgán, který doklad vydal *</label><input type="text" name="docIssuer" maxlength="100" data-latin>
+      <div class="hint" data-i="h_docIssuer">Např. „Ministry of Interior“, „6825“ (kód úřadu) – opište z dokladu.</div></div>
+
+    <h3 data-i="h3_work">Oprávnění k práci a pobytu v ČR</h3>
+    <div class="info hidden" id="euInfo" data-i="i_eu">Jako občan/ka EU, EHP nebo Švýcarska máte volný přístup na trh práce – pracovní povolení nepotřebujete.</div>
+    <div id="workAuthBox">
+      <div class="f"><label data-i="l_workAuth">Na základě čeho můžete v ČR pracovat? *</label>
+      <select name="workAuth" data-opts="WORKAUTH"></select></div>
+      <div class="f hidden" id="freeReasonBox"><label data-i="l_freeReason">Důvod volného přístupu na trh práce *</label>
+      <select name="freeReason" data-opts="FREEREASON"></select></div>
+      <div id="permitBox" class="hidden">
+        <div class="f"><label data-i="l_permitNo">Číslo pracovního oprávnění (karty / povolení) *</label><input type="text" name="permitNumber" maxlength="20"></div>
+        <div class="row">
+          <div class="f"><label data-i="l_permitFrom">Platnost oprávnění od *</label><input type="date" name="permitFrom"></div>
+          <div class="f"><label data-i="l_permitTo">Platnost oprávnění do *</label><input type="date" name="permitTo"></div>
+        </div>
+        <div class="f hidden" id="permitOfficeBox"><label data-i="l_permitOffice">Povolení vydala krajská pobočka ÚP ČR *</label>
+        <select name="permitOffice" data-opts="UP"></select></div>
+      </div>
+    </div>
+    <div id="stayBox">
+      <div class="f"><label data-i="l_resNo">Číslo dokladu o pobytu / víza / štítku</label><input type="text" name="residenceNumber" maxlength="20"></div>
+      <div class="row">
+        <div class="f"><label data-i="l_stayFrom">Pobyt platný od *</label><input type="date" name="stayFrom"></div>
+        <div class="f"><label data-i="l_stayTo">Pobyt platný do *</label><input type="date" name="stayTo"></div>
+      </div>
     </div>
   </div>
 </section>
 
+<!-- ===================== 4. ADRESY ===================== -->
 <section>
-  <h2 data-i="s_addr">4. Adresy</h2>
-  <label data-i="l_permAddr" style="font-size:.95rem">Trvalé bydliště <span class="req">*</span></label>
+  <h2 data-i="s_addr">5. Adresy</h2>
+  <h3 data-i="l_permAddr">Trvalé bydliště</h3>
   <div class="hint" data-i="h_permAddr">Cizinci: adresa trvalého bydliště v domovském státě, přesně jak je vedena v dokladech.</div>
-  <label data-i="l_country">Stát <span class="req">*</span></label><select name="permCountry" required></select>
-  <div class="row">
-    <div style="flex:2"><label data-i="l_street">Ulice <span class="req">*</span></label><input type="text" name="permStreet" required></div>
-    <div><label data-i="l_houseNo">Č. domu <span class="req">*</span></label><input type="text" name="permHouseNumber" required></div>
+  <div class="f"><label data-i="l_country">Stát *</label><select name="permCountry" required data-countries></select></div>
+  <div class="row wrapS">
+    <div class="f w2"><label data-i="l_street">Ulice</label><input type="text" name="permStreet" maxlength="50" data-latin></div>
+    <div class="f"><label data-i="l_houseNo">Č. popisné *</label><input type="text" name="permHouseNumber" required maxlength="12"></div>
+    <div class="f"><label data-i="l_orientNo">Č. orientační</label><input type="text" name="permOrientNumber" maxlength="4"></div>
   </div>
-  <div class="row">
-    <div style="flex:2"><label data-i="l_city">Obec / město <span class="req">*</span></label><input type="text" name="permCity" required></div>
-    <div><label data-i="l_zip">PSČ <span class="req">*</span></label><input type="text" name="permZip" required></div>
+  <div class="hint" data-i="h_houseNo">Č. popisné je číslo před lomítkem (např. 1234/5 → 1234 a 5).</div>
+  <div class="row wrapS">
+    <div class="f w2"><label data-i="l_city">Obec / město *</label><input type="text" name="permCity" required maxlength="50" data-latin></div>
+    <div class="f"><label data-i="l_zip">PSČ *</label><input type="text" name="permZip" required maxlength="11"></div>
   </div>
-  <div><label data-i="l_region">Oblast / region</label><input type="text" name="permRegion"></div>
+  <div class="f hidden" id="permRegionBox"><label data-i="l_region">Oblast / region</label><input type="text" name="permRegion" maxlength="50" data-latin></div>
 
-  <label class="check-l" style="margin-top:16px"><input type="checkbox" id="czAddrSame" checked><span data-i="l_czSame">Bydliště (kontaktní adresa) v ČR je stejné jako trvalé bydliště</span></label>
-  <div id="czAddrBox" class="hidden">
-    <label data-i="l_czAddr" style="font-size:.95rem;margin-top:14px">Bydliště / kontaktní adresa v ČR <span class="req">*</span></label>
-    <div class="row">
-      <div style="flex:2"><label data-i="l_street">Ulice</label><input type="text" name="czStreet"></div>
-      <div><label data-i="l_houseNo">Č. domu</label><input type="text" name="czHouseNumber"></div>
+  <div id="czStayBox" class="hidden">
+    <h3 data-i="l_czAddr">Adresa pobytu v ČR</h3>
+    <label class="check-l hidden" id="crossBorderL"><input type="checkbox" name="crossBorder"><span data-i="l_crossBorder">Jsem přeshraniční pracovník – bydlím v sousedním státě a do ČR jen dojíždím (adresu v ČR nemám)</span></label>
+    <div id="czStayFields">
+      <div class="row wrapS">
+        <div class="f w2"><label data-i="l_street">Ulice</label><input type="text" name="czStreet" maxlength="50" data-latin></div>
+        <div class="f"><label data-i="l_houseNo">Č. popisné *</label><input type="text" name="czHouseNumber" inputmode="numeric" maxlength="4"></div>
+        <div class="f"><label data-i="l_orientNo">Č. orientační</label><input type="text" name="czOrientNumber" maxlength="4"></div>
+      </div>
+      <div class="row wrapS">
+        <div class="f w2"><label data-i="l_city">Obec / město *</label><input type="text" name="czCity" maxlength="50" data-latin></div>
+        <div class="f"><label data-i="l_zip">PSČ *</label><input type="text" name="czZip" inputmode="numeric" maxlength="6"></div>
+      </div>
     </div>
-    <div class="row">
-      <div style="flex:2"><label data-i="l_city">Obec / město</label><input type="text" name="czCity"></div>
-      <div><label data-i="l_zip">PSČ</label><input type="text" name="czZip"></div>
+  </div>
+
+  <label class="check-l" style="margin-top:16px"><input type="checkbox" name="hasContact"><span data-i="l_hasContact">Mám jinou kontaktní (doručovací) adresu</span></label>
+  <div id="contactBox" class="hidden">
+    <div class="f"><label data-i="l_country">Stát *</label><select name="ctCountry" data-countries></select></div>
+    <div class="row wrapS">
+      <div class="f w2"><label data-i="l_street">Ulice</label><input type="text" name="ctStreet" maxlength="50" data-latin></div>
+      <div class="f"><label data-i="l_houseNo">Č. popisné *</label><input type="text" name="ctHouseNumber" maxlength="12"></div>
+      <div class="f"><label data-i="l_orientNo">Č. orientační</label><input type="text" name="ctOrientNumber" maxlength="4"></div>
+    </div>
+    <div class="row wrapS">
+      <div class="f w2"><label data-i="l_city">Obec / město *</label><input type="text" name="ctCity" maxlength="50" data-latin></div>
+      <div class="f"><label data-i="l_zip">PSČ *</label><input type="text" name="ctZip" maxlength="11"></div>
     </div>
   </div>
 </section>
 
+<!-- ===================== 5. POJIŠTĚNÍ ===================== -->
 <section>
-  <h2 data-i="s_ins">5. Zdravotní pojišťovna</h2>
-  <label data-i="l_insComp">Zdravotní pojišťovna v ČR <span class="req">*</span></label>
-  <select name="healthInsurance" required>
-    <option value=""></option>
-    <option value="111">111 – VZP</option>
-    <option value="201">201 – VoZP</option>
-    <option value="205">205 – ČPZP</option>
-    <option value="207">207 – OZP</option>
-    <option value="209">209 – ZP Škoda</option>
-    <option value="211">211 – ZPMV</option>
-    <option value="213">213 – RBP</option>
-    <option value="none" data-i="ins_none">Nejsem zatím pojištěn/a v ČR</option>
-  </select>
-  <label data-i="l_insNo">Číslo pojištěnce (pokud je odlišné od rodného čísla)</label>
-  <input type="text" name="insuranceNumber">
+  <h2 data-i="s_ins">6. Zdravotní a sociální pojištění</h2>
+  <div class="f"><label data-i="l_insComp">Zdravotní pojišťovna v ČR *</label>
+  <select name="healthInsurance" required data-opts="ZP"></select>
+  <div class="hint" data-i="h_insComp">Pokud zatím v ČR pojištěn/a nejste, vyberte pojišťovnu, ke které chcete být přihlášen/a.</div></div>
+  <div class="f"><label data-i="l_insNo">Číslo pojištěnce (z kartičky pojišťovny) – pokud se liší od rodného čísla</label>
+  <input type="text" name="insuranceNumber" maxlength="10"></div>
+
+  <label class="check-l"><input type="checkbox" name="foreignLaw"><span data-i="l_foreignLaw">Na mé sociální pojištění se vztahují předpisy jiného státu EU/EHP (mám formulář A1 nebo pracuji současně v jiném státě)</span></label>
+  <div class="f hidden" id="foreignLawBox"><label data-i="l_foreignLawState">Stát, jehož předpisy se uplatní *</label><select name="foreignLawState" data-countries="nocz"></select></div>
+
+  <label class="check-l"><input type="checkbox" name="hasForeignIns"><span data-i="l_hasForeignIns">Jsem (nebo jsem byl/a těsně před nástupem) nemocensky pojištěn/a v zahraničí</span></label>
+  <div id="foreignInsBox" class="hidden">
+    <div class="f"><label data-i="l_fiSpec">Zahraniční pojištění je *</label><select name="fiSpec" data-opts="FISPEC"></select></div>
+    <div class="row wrapS">
+      <div class="f w2"><label data-i="l_fiName">Název zahraniční pojišťovny / instituce *</label><input type="text" name="fiName" maxlength="100" data-latin></div>
+      <div class="f"><label data-i="l_country">Stát *</label><select name="fiCountry" data-countries="nocz"></select></div>
+    </div>
+    <div class="f"><label data-i="l_fiNumber">Číslo zahraničního pojištění</label><input type="text" name="fiNumber" maxlength="25"></div>
+    <div class="row wrapS">
+      <div class="f w2"><label data-i="l_street">Ulice</label><input type="text" name="fiStreet" maxlength="50" data-latin></div>
+      <div class="f"><label data-i="l_houseNo">Č. popisné</label><input type="text" name="fiHouseNumber" maxlength="12"></div>
+    </div>
+    <div class="row wrapS">
+      <div class="f w2"><label data-i="l_city">Obec / město</label><input type="text" name="fiCity" maxlength="50" data-latin></div>
+      <div class="f"><label data-i="l_zip">PSČ</label><input type="text" name="fiZip" maxlength="11"></div>
+    </div>
+  </div>
 </section>
 
+<!-- ===================== 6. VÝPLATA ===================== -->
 <section>
-  <h2 data-i="s_bank">6. Výplata mzdy</h2>
-  <label data-i="l_payMethod">Způsob výplaty <span class="req">*</span></label>
-  <div class="radio-g">
+  <h2 data-i="s_bank">7. Výplata mzdy</h2>
+  <div class="f"><label data-i="l_payMethod">Způsob výplaty *</label>
+  <div class="radio-g" data-group="payMethod">
     <label><input type="radio" name="payMethod" value="account" checked><span data-i="pm_acc">Na účet</span></label>
     <label><input type="radio" name="payMethod" value="cash"><span data-i="pm_cash">Hotově</span></label>
-  </div>
+  </div></div>
   <div id="bankBox">
-    <label data-i="l_accFormat">Formát účtu</label>
+    <div class="f"><label data-i="l_accFormat">Formát účtu</label>
     <div class="radio-g">
       <label><input type="radio" name="accFormat" value="cz" checked><span data-i="af_cz">Český účet</span></label>
       <label><input type="radio" name="accFormat" value="iban"><span>IBAN</span></label>
-    </div>
+    </div></div>
     <div id="czAcc" class="row">
-      <div style="flex:2"><label data-i="l_accNo">Číslo účtu <span class="req">*</span></label><input type="text" name="accountNumber" inputmode="numeric" placeholder="123456789"></div>
-      <div><label data-i="l_bankCode">Kód banky <span class="req">*</span></label><input type="text" name="bankCode" inputmode="numeric" placeholder="0800" maxlength="4"></div>
+      <div class="f w2"><label data-i="l_accNo">Číslo účtu *</label><input type="text" name="accountNumber" inputmode="numeric" placeholder="19-123456789" maxlength="17"></div>
+      <div class="f"><label data-i="l_bankCode">Kód banky *</label><input type="text" name="bankCode" inputmode="numeric" placeholder="0800" maxlength="4"></div>
     </div>
-    <div id="ibanAcc" class="hidden">
-      <label>IBAN <span class="req">*</span></label><input type="text" name="iban" placeholder="CZ65 0800 0000 0019 2000 0145">
+    <div id="ibanAcc" class="f hidden">
+      <label>IBAN *</label><input type="text" name="iban" placeholder="CZ65 0800 0000 0019 2000 0145" maxlength="42">
     </div>
   </div>
 </section>
 
+<!-- ===================== 7. DANĚ ===================== -->
 <section>
-  <h2 data-i="s_tax">7. Daně a prohlášení</h2>
+  <h2 data-i="s_tax">8. Daně, slevy a další skutečnosti</h2>
+  <div class="f"><label data-i="l_taxRes">Stát daňové rezidence *</label><select name="taxResidence" required data-countries></select>
+  <div class="hint" data-i="h_taxRes">Česko, pokud v ČR bydlíte nebo se zde zdržujete více než 183 dní v roce. Jinak stát, kde máte bydliště a platíte daně.</div></div>
+  <div id="taxResBox" class="hidden">
+    <div class="row wrapS">
+      <div class="f"><label data-i="l_taxIdType">Typ daňového identifikátoru *</label><select name="taxIdType" data-opts="TAXIDTYPE"></select></div>
+      <div class="f"><label data-i="l_taxIdNumber">Daňový identifikátor ve státě rezidence *</label><input type="text" name="taxIdNumber" maxlength="20"></div>
+    </div>
+    <label class="check-l"><input type="checkbox" name="resSameAsPerm" checked><span data-i="l_resSame">Adresa bydliště ve státě rezidence je stejná jako trvalé bydliště</span></label>
+    <div id="resAddrBox" class="hidden">
+      <div class="row wrapS">
+        <div class="f w2"><label data-i="l_street">Ulice</label><input type="text" name="resStreet" maxlength="50" data-latin></div>
+        <div class="f"><label data-i="l_houseNo">Č. popisné *</label><input type="text" name="resHouseNumber" maxlength="12"></div>
+        <div class="f"><label data-i="l_orientNo">Č. orientační</label><input type="text" name="resOrientNumber" maxlength="4"></div>
+      </div>
+      <div class="row wrapS">
+        <div class="f w2"><label data-i="l_city">Obec / město *</label><input type="text" name="resCity" maxlength="50" data-latin></div>
+        <div class="f"><label data-i="l_zip">PSČ *</label><input type="text" name="resZip" maxlength="11"></div>
+      </div>
+    </div>
+  </div>
+
   <label class="check-l"><input type="checkbox" name="taxDeclaration"><span data-i="l_taxDecl">Chci u tohoto zaměstnavatele podepsat Prohlášení poplatníka („růžové prohlášení“) a uplatňovat slevu na poplatníka</span></label>
   <div class="hint" data-i="h_taxDecl">Prohlášení lze mít podepsané pouze u jednoho zaměstnavatele současně.</div>
-  <label class="check-l"><input type="checkbox" name="isStudent"><span data-i="l_student">Jsem student/ka (do 26 let)</span></label>
-  <label class="check-l"><input type="checkbox" name="isPensioner"><span data-i="l_pensioner">Pobírám důchod (starobní/invalidní)</span></label>
+
+  <label class="check-l"><input type="checkbox" name="isStudent"><span data-i="l_student">Jsem student/ka (soustavná příprava na budoucí povolání)</span></label>
+  <label class="check-l hidden" id="doctoralL"><input type="checkbox" name="isDoctoral"><span data-i="l_doctoral">Studuji prezenční doktorský studijní program</span></label>
+
+  <div class="f"><label data-i="l_pension">Pobírám důchod</label><select name="pensionType" data-opts="PENSION"></select></div>
+  <div id="pensionBox" class="hidden">
+    <div class="f"><label data-i="l_pensionFrom">Důchod pobírám od *</label><input type="date" name="pensionFrom"></div>
+    <div id="oldAgeBox">
+      <label class="check-l"><input type="checkbox" name="earlyRetirement"><span data-i="l_early">Jde o předčasný starobní důchod</span></label>
+      <label class="check-l"><input type="checkbox" name="reducedAgePension"><span data-i="l_reducedAge">Jde o starobní důchod se sníženým důchodovým věkem (náročné profese)</span></label>
+    </div>
+  </div>
+
+  <div class="f"><label data-i="l_healthRestr">Zdravotní omezení (invalidita, OZZ)</label><select name="healthRestriction" data-opts="RESTR"></select></div>
+  <div id="restrBox" class="row hidden">
+    <div class="f"><label data-i="l_hrFrom">Přiznáno od *</label><input type="date" name="hrFrom"></div>
+    <div class="f"><label data-i="l_hrTo">Přiznáno do</label><input type="date" name="hrTo"></div>
+  </div>
   <label class="check-l"><input type="checkbox" name="isZTP"><span data-i="l_ztp">Jsem držitel/ka průkazu ZTP/P</span></label>
   <label class="check-l"><input type="checkbox" name="hasExecution"><span data-i="l_exec">Mám exekuci / insolvenci (srážky ze mzdy)</span></label>
   <label class="check-l"><input type="checkbox" name="otherEmployer"><span data-i="l_otherEmp">Mám současně jiného zaměstnavatele</span></label>
 
-  <label data-i="l_children" style="margin-top:16px">Děti pro daňové zvýhodnění</label>
-  <div class="hint" data-i="h_children">Vyplňte, pouze pokud budete uplatňovat daňové zvýhodnění na děti (jen s podepsaným Prohlášením).</div>
-  <div id="children"></div>
-  <button type="button" class="add-btn" id="addChild" data-i="b_addChild">+ Přidat dítě</button>
-</section>
-
-<section>
-  <h2 data-i="s_prev">8. Předchozí zaměstnání</h2>
-  <label data-i="l_prevEmp">Poslední zaměstnavatel / činnost před nástupem</label>
-  <input type="text" name="previousEmployer">
-  <label data-i="l_prevState">Před nástupem jsem byl/a</label>
-  <select name="previousState">
-    <option value=""></option>
-    <option value="zamestnanec" data-i="ps_emp">zaměstnán/a</option>
-    <option value="osvc" data-i="ps_osvc">OSVČ</option>
-    <option value="up" data-i="ps_up">v evidenci úřadu práce</option>
-    <option value="student" data-i="ps_student">student/ka</option>
-    <option value="zahranici" data-i="ps_abroad">v zahraničí</option>
-    <option value="jine" data-i="ps_other">jiné</option>
-  </select>
-</section>
-
-<section>
-  <h2 data-i="s_files">9. Přílohy – fotografie dokladů</h2>
-  <div class="hint" data-i="h_files">Vyfoťte doklady mobilem – čitelně, celý doklad, bez odlesků. Max. 5 MB na soubor.</div>
-  <label data-i="l_fileId">Občanský průkaz / cestovní pas (přední strana) <span class="req">*</span></label>
-  <label class="file-box" id="fb1"><input type="file" name="file_id" accept="image/*,.pdf"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label>
-  <label data-i="l_fileId2">Zadní strana dokladu</label>
-  <label class="file-box" id="fb2"><input type="file" name="file_id2" accept="image/*,.pdf"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label>
-  <div id="foreignFiles" class="hidden">
-    <label data-i="l_fileRes">Doklad o pobytu / vízum / štítek dočasné ochrany <span class="req">*</span></label>
-    <label class="file-box" id="fb3"><input type="file" name="file_residence" accept="image/*,.pdf"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label>
+  <div id="childrenSec" class="hidden">
+    <h3 data-i="l_children">Děti pro daňové zvýhodnění</h3>
+    <div class="hint" data-i="h_children">Vyplňte, pouze pokud budete uplatňovat daňové zvýhodnění na vyživované děti žijící s vámi ve společné domácnosti.</div>
+    <div id="children"></div>
+    <button type="button" class="btn" id="addChild" data-i="b_addChild">+ Přidat dítě</button>
+    <div id="otherParentWrap" class="hidden">
+      <label class="check-l"><input type="checkbox" name="otherParent"><span data-i="l_otherParent">Tytéž děti vyživuje ve společné domácnosti i jiná osoba (např. druhý rodič)</span></label>
+      <div id="otherParentBox" class="hidden">
+        <div class="row wrapS">
+          <div class="f"><label data-i="l_firstName">Jméno *</label><input type="text" name="opFirstName" maxlength="50" data-latin></div>
+          <div class="f"><label data-i="l_surname">Příjmení *</label><input type="text" name="opSurname" maxlength="50" data-latin></div>
+        </div>
+        <div class="row wrapS">
+          <div class="f"><label data-i="l_rcOrDob">Rodné číslo / datum narození *</label><input type="text" name="opBirthNumber" maxlength="11"></div>
+          <div class="f"><label data-i="l_opEmployer">Zaměstnavatel této osoby</label><input type="text" name="opEmployer" maxlength="100"></div>
+        </div>
+      </div>
+    </div>
   </div>
-  <label data-i="l_fileIns">Kartička zdravotní pojišťovny</label>
-  <label class="file-box" id="fb4"><input type="file" name="file_insurance" accept="image/*,.pdf"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label>
-  <label data-i="l_fileOther">Jiné (potvrzení o studiu, rozhodnutí o důchodu…)</label>
-  <label class="file-box" id="fb5"><input type="file" name="file_other" accept="image/*,.pdf" multiple><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label>
 </section>
 
+<!-- ===================== 8. PŘEDCHOZÍ ZAMĚSTNÁNÍ ===================== -->
 <section>
-  <h2 data-i="s_consent">10. Prohlášení a souhlas</h2>
+  <h2 data-i="s_prev">9. Předchozí zaměstnání</h2>
+  <div class="f"><label data-i="l_prevEmp">Poslední zaměstnavatel / činnost před nástupem</label>
+  <input type="text" name="previousEmployer" maxlength="100"></div>
+  <div class="f"><label data-i="l_prevState">Před nástupem jsem byl/a</label>
+  <select name="previousState" data-opts="PREVSTATE"></select></div>
+</section>
+
+<!-- ===================== 9. ZAMĚSTNAVATEL ===================== -->
+<section id="empSection">
+  <h2 data-i="s_emp">10. Pracovní zařazení – vyplní zaměstnavatel</h2>
+  <div class="hint" data-i="h_emp">Tyto údaje vyžaduje JMHZ. Vyplňuje je zaměstnavatel / mzdová účetní – pokud je neznáte, nechte je prázdné.</div>
+  <details class="emp" id="empDetails">
+    <summary data-i="sum_emp">Zobrazit údaje zaměstnavatele</summary>
+    <div class="row wrapS">
+      <div class="f"><label data-i="l_contractDate">Datum uzavření smlouvy (vznik PPV) *</label><input type="date" name="contractDate" data-emp></div>
+      <div class="f"><label data-i="l_empOrder">Pořadí tohoto vztahu u zaměstnavatele *</label><select name="employmentOrder" data-emp data-opts="ORDER"></select></div>
+    </div>
+    <div class="row wrapS">
+      <div class="f"><label data-i="l_fixedTerm">Doba trvání *</label><select name="fixedTerm" data-emp data-opts="TERM"></select></div>
+      <div class="f"><label data-i="l_endDate">Sjednáno do</label><input type="date" name="endDate"></div>
+      <div class="f"><label data-i="l_probation">Zkušební doba do</label><input type="date" name="probationEnd"></div>
+    </div>
+    <div class="row wrapS">
+      <div class="f"><label data-i="l_isco">Kód CZ-ISCO (5 číslic) *</label><input type="text" name="iscoCode" inputmode="numeric" maxlength="5" data-emp placeholder="93331"></div>
+      <div class="f"><label data-i="l_weeklyHours">Sjednaná týdenní pracovní doba (h)</label><input type="number" name="weeklyHours" step="0.25" min="0" max="60" placeholder="40"></div>
+    </div>
+    <div class="row wrapS">
+      <div class="f"><label data-i="l_manager">Vedoucí zaměstnanec *</label><select name="isManager" data-emp data-opts="YN"></select></div>
+      <div class="f"><label data-i="l_workMode">Pracovní režim *</label><select name="workMode" data-emp data-opts="WORKMODE"></select></div>
+    </div>
+    <div class="row wrapS">
+      <div class="f"><label data-i="l_contOp">Nepřetržitý provoz *</label><select name="continuousOp" data-emp data-opts="YN"></select></div>
+      <div class="f"><label data-i="l_smallScope">Zaměstnání malého rozsahu *</label><select name="smallScope" data-emp data-opts="YN"></select></div>
+    </div>
+    <div class="f"><label data-i="l_contractPlace">Místo výkonu práce dle smlouvy *</label><input type="text" name="contractPlace" maxlength="200" data-emp></div>
+    <div class="row wrapS">
+      <div class="f w2"><label data-i="l_workCity">Obec místa výkonu práce *</label><input type="text" name="workCity" maxlength="50" data-emp></div>
+      <div class="f"><label data-i="l_workCityCode">Kód obce (ČSÚ) *</label><input type="text" name="workCityCode" inputmode="numeric" maxlength="6" data-emp placeholder="582786"></div>
+    </div>
+    <div id="empForeignBox" class="hidden">
+      <div class="f"><label data-i="l_expectedPlaces">Předpokládaná místa výkonu práce (cizinci) *</label><input type="text" name="expectedPlaces" maxlength="500" data-emp></div>
+      <div class="f"><label data-i="l_reqEdu">Vzdělání požadované pro výkon profese (cizinci) *</label><select name="requiredEducation" data-emp data-opts="KKOV"></select></div>
+    </div>
+    <div class="f"><label data-i="l_personalNumber">Osobní číslo zaměstnance</label><input type="text" name="personalNumber" maxlength="10"></div>
+  </details>
+</section>
+
+<!-- ===================== 10. SOUHLAS ===================== -->
+<section>
+  <h2 data-i="s_consent">11. Prohlášení a souhlas</h2>
   <label class="check-l"><input type="checkbox" id="truthful" required><span data-i="l_truthful">Prohlašuji, že všechny uvedené údaje jsou pravdivé a úplné. Změny neprodleně oznámím zaměstnavateli.</span></label>
-  <label class="check-l"><input type="checkbox" id="gdpr" required><span data-i="l_gdpr">Beru na vědomí, že osobní údaje budou zpracovány pro účely vzniku pracovněprávního vztahu, mzdové a personální agendy a plnění zákonných povinností zaměstnavatele (registrace u ČSSZ, zdravotní pojišťovny, úřadu práce) dle čl. 6 odst. 1 písm. b) a c) GDPR.</span></label>
-  <label data-i="l_note">Poznámka / vzkaz pro mzdovou účetní</label>
-  <textarea name="note" rows="3"></textarea>
+  <label class="check-l"><input type="checkbox" id="gdpr" required><span data-i="l_gdpr">Beru na vědomí, že osobní údaje budou zpracovány pro účely vzniku pracovněprávního vztahu, mzdové a personální agendy a plnění zákonných povinností zaměstnavatele (jednotné měsíční hlášení zaměstnavatele – registrace u ČSSZ, zdravotní pojišťovny, úřadu práce) dle čl. 6 odst. 1 písm. b) a c) GDPR. Fotografie dokladů mohou být pro předvyplnění dotazníku automaticky zpracovány (rozpoznání textu) zpracovatelem zaměstnavatele.</span></label>
+  <div class="f"><label data-i="l_note">Poznámka / vzkaz pro mzdovou účetní</label>
+  <textarea name="note" rows="3"></textarea></div>
+
+  <div id="checkPanel" class="info" style="background:#f7f9fc;border:1px solid var(--bd)">
+    <strong data-i="chk_title">Kontrola úplnosti údajů (JMHZ / PAMICA)</strong>
+    <div id="checkSummary"></div>
+    <ul id="checkList"></ul>
+  </div>
+
   <button type="submit" class="submit-btn" id="sbtn" data-i="b_submit">Odeslat dotazník</button>
-  <div class="err-msg" id="formErr" style="text-align:center;margin-top:10px" data-i="e_form">Zkontrolujte prosím zvýrazněná pole.</div>
+  <div class="err-msg hidden" id="formErr" style="text-align:center;margin-top:10px" data-i="e_form">Zkontrolujte prosím zvýrazněná pole.</div>
 </section>
 </form>
 
@@ -299,222 +459,895 @@
 </div>
 
 <script>
-/* ===== KONFIGURACE ===== */
-const CONFIG = {
-  // Po nasazení Google Apps Scriptu sem vložte URL webové aplikace (končí /exec).
-  // Pokud zůstane prázdné, formulář nabídne stažení dat jako soubor.
-  scriptUrl: "https://script.google.com/macros/s/AKfycbyfU92nfOpWjFaT87fbxHBTJM3kmdCQNhU44S_4czXKSCHdkM_kg6rzH_LFpzqzZkNW/exec",
-  maxFileMB: 5
+"use strict";
+/* ===================================================================
+   KONFIGURACE
+   =================================================================== */
+const urlP=new URLSearchParams(location.search);
+const CONFIG={
+  // URL webové aplikace Google Apps Script (končí /exec). Prázdné = data se stáhnou jako soubory.
+  scriptUrl:"https://script.google.com/macros/s/AKfycbyfU92nfOpWjFaT87fbxHBTJM3kmdCQNhU44S_4czXKSCHdkM_kg6rzH_LFpzqzZkNW/exec",
+  maxFileMB:5,
+  // Automatické čtení celých dokladů přes Apps Script (akce "extract" → Claude API, viz apps-script/Code.gs).
+  // Zapněte (true) až po nasazení nového Code.gs s nastaveným ANTHROPIC_API_KEY – starší skript by požadavek
+  // na čtení uložil jako dotazník. Když je vypnuto nebo nedostupné, čte se lokálně jen strojová zóna (MRZ) pasů a průkazů.
+  aiExtract:false,
+  // Lokální OCR (Tesseract.js) pro čtení strojově čitelné zóny (MRZ) pasů a průkazů.
+  tesseractUrl:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+  // Údaje zaměstnavatele – lze předat i v URL (?klient=...&ico=...)
+  employer:{name:urlP.get("klient")||urlP.get("firma")||"",ico:(urlP.get("ico")||"").replace(/\D/g,"")},
+  // Režim pro zaměstnavatele / mzdovou účetní (?rezim=zamestnavatel): údaje zaměstnavatele jsou povinné.
+  employerMode:/^(zam|ucet|admin|emp)/i.test(urlP.get("rezim")||urlP.get("mode")||"")
 };
 
-/* ===== PŘEKLADY ===== */
-const I18N = {
-cs:{title:"Dotazník nového zaměstnance",s_job:"1. Nástup do zaměstnání",l_kind:"Typ pracovního poměru *",k_hpp:"Pracovní poměr (HPP)",l_startDate:"Datum nástupu *",l_position:"Pracovní pozice *",
-s_person:"2. Osobní údaje",l_firstName:"Jméno *",h_latin:"Přesně podle dokladu totožnosti (latinkou)",l_surname:"Příjmení *",l_maidenName:"Rodné příjmení",l_title:"Titul",l_sex:"Pohlaví *",sex_m:"Muž",sex_f:"Žena",l_dob:"Datum narození *",l_pob:"Místo narození *",l_cob:"Stát narození *",l_citizen:"Státní občanství *",l_marital:"Rodinný stav *",ms_single:"svobodný/á",ms_married:"ženatý/vdaná",ms_divorced:"rozvedený/á",ms_widowed:"vdovec/vdova",ms_partner:"registrované partnerství",l_rc:"Rodné číslo *",e_rc:"Rodné číslo není platné",h_rc_foreign:"Cizinec: vyplňte, pouze pokud vám bylo rodné číslo v ČR přiděleno",l_phone:"Telefon *",l_email:"E-mail *",l_edu:"Nejvyšší dosažené vzdělání *",edu_1:"základní",edu_2:"vyučen / odborné bez maturity",edu_3:"střední s maturitou",edu_4:"vyšší odborné",edu_5:"vysokoškolské – bakalářské",edu_6:"vysokoškolské – magisterské a vyšší",
-s_docs:"3. Doklad totožnosti a pobyt",l_op:"Číslo občanského průkazu *",l_passNo:"Číslo cestovního pasu *",l_passExp:"Platnost pasu do *",l_passCountry:"Stát vydání pasu *",l_resType:"Typ oprávnění k pobytu v ČR *",rt_do:"Dočasná ochrana (UA)",rt_zk:"Zaměstnanecká karta",rt_mk:"Modrá karta",rt_dp:"Dlouhodobý pobyt / vízum nad 90 dnů",rt_tp:"Trvalý pobyt",rt_eu:"Občan EU/EHP – bez povolení",rt_other:"Jiné",l_resNo:"Číslo dokladu o pobytu / víza",l_resExp:"Platnost pobytu do",
-s_addr:"4. Adresy",l_permAddr:"Trvalé bydliště *",h_permAddr:"Cizinci: adresa trvalého bydliště v domovském státě, přesně jak je vedena v dokladech.",l_country:"Stát *",l_street:"Ulice",l_houseNo:"Č. domu",l_city:"Obec / město",l_zip:"PSČ",l_region:"Oblast / region",l_czSame:"Bydliště (kontaktní adresa) v ČR je stejné jako trvalé bydliště",l_czAddr:"Bydliště / kontaktní adresa v ČR *",
-s_ins:"5. Zdravotní pojišťovna",l_insComp:"Zdravotní pojišťovna v ČR *",ins_none:"Nejsem zatím pojištěn/a v ČR",l_insNo:"Číslo pojištěnce (pokud je odlišné od rodného čísla)",
-s_bank:"6. Výplata mzdy",l_payMethod:"Způsob výplaty *",pm_acc:"Na účet",pm_cash:"Hotově",l_accFormat:"Formát účtu",af_cz:"Český účet",l_accNo:"Číslo účtu *",l_bankCode:"Kód banky *",
-s_tax:"7. Daně a prohlášení",l_taxDecl:"Chci u tohoto zaměstnavatele podepsat Prohlášení poplatníka („růžové prohlášení“) a uplatňovat slevu na poplatníka",h_taxDecl:"Prohlášení lze mít podepsané pouze u jednoho zaměstnavatele současně.",l_student:"Jsem student/ka (do 26 let)",l_pensioner:"Pobírám důchod (starobní/invalidní)",l_ztp:"Jsem držitel/ka průkazu ZTP/P",l_exec:"Mám exekuci / insolvenci (srážky ze mzdy)",l_otherEmp:"Mám současně jiného zaměstnavatele",l_children:"Děti pro daňové zvýhodnění",h_children:"Vyplňte, pouze pokud budete uplatňovat daňové zvýhodnění na děti (jen s podepsaným Prohlášením).",b_addChild:"+ Přidat dítě",c_name:"Jméno a příjmení dítěte",c_rc:"Rodné číslo / datum narození",
-s_prev:"8. Předchozí zaměstnání",l_prevEmp:"Poslední zaměstnavatel / činnost před nástupem",l_prevState:"Před nástupem jsem byl/a",ps_emp:"zaměstnán/a",ps_osvc:"OSVČ",ps_up:"v evidenci úřadu práce",ps_student:"student/ka",ps_abroad:"v zahraničí",ps_other:"jiné",
-s_files:"9. Přílohy – fotografie dokladů",h_files:"Vyfoťte doklady mobilem – čitelně, celý doklad, bez odlesků. Max. 5 MB na soubor.",l_fileId:"Občanský průkaz / cestovní pas (přední strana) *",l_fileId2:"Zadní strana dokladu",l_fileRes:"Doklad o pobytu / vízum / štítek dočasné ochrany *",l_fileIns:"Kartička zdravotní pojišťovny",l_fileOther:"Jiné (potvrzení o studiu, rozhodnutí o důchodu…)",fb_tap:"📷 Klepněte pro vyfocení / nahrání",
-s_consent:"10. Prohlášení a souhlas",l_truthful:"Prohlašuji, že všechny uvedené údaje jsou pravdivé a úplné. Změny neprodleně oznámím zaměstnavateli.",l_gdpr:"Beru na vědomí, že osobní údaje budou zpracovány pro účely vzniku pracovněprávního vztahu, mzdové a personální agendy a plnění zákonných povinností zaměstnavatele (registrace u ČSSZ, zdravotní pojišťovny, úřadu práce) dle čl. 6 odst. 1 písm. b) a c) GDPR.",l_note:"Poznámka / vzkaz pro mzdovou účetní",b_submit:"Odeslat dotazník",e_form:"Zkontrolujte prosím zvýrazněná pole.",b_sending:"Odesílám…",
-ok_title:"Dotazník byl odeslán",ok_text:"Děkujeme. Mzdová účetní vaše údaje zpracuje a v případě potřeby vás bude kontaktovat.",e_file:"Soubor je příliš velký (max. 5 MB)",dl_info:"Odeslání na server není nastaveno. Stáhl se soubor s daty – pošlete jej prosím e-mailem mzdové účetní."},
-uk:{title:"Анкета нового працівника",s_job:"1. Початок роботи",l_kind:"Тип трудових відносин *",k_hpp:"Трудовий договір (HPP)",l_startDate:"Дата початку роботи *",l_position:"Посада *",
-s_person:"2. Особисті дані",l_firstName:"Ім'я *",h_latin:"Точно як у документі (латиницею, як у паспорті)",l_surname:"Прізвище *",l_maidenName:"Дівоче прізвище",l_title:"Титул",l_sex:"Стать *",sex_m:"Чоловік",sex_f:"Жінка",l_dob:"Дата народження *",l_pob:"Місце народження *",l_cob:"Країна народження *",l_citizen:"Громадянство *",l_marital:"Сімейний стан *",ms_single:"неодружений/незаміжня",ms_married:"одружений/заміжня",ms_divorced:"розлучений/а",ms_widowed:"вдівець/вдова",ms_partner:"зареєстроване партнерство",l_rc:"Rodné číslo (чеський особистий номер) *",e_rc:"Rodné číslo недійсне",h_rc_foreign:"Іноземці: заповніть лише якщо вам було присвоєно rodné číslo в Чехії",l_phone:"Телефон *",l_email:"Ел. пошта *",l_edu:"Найвища освіта *",edu_1:"початкова",edu_2:"професійна без атестата",edu_3:"середня з атестатом",edu_4:"вища професійна",edu_5:"бакалавр",edu_6:"магістр і вище",
-s_docs:"3. Документ та дозвіл на перебування",l_op:"Номер посвідчення особи *",l_passNo:"Номер закордонного паспорта *",l_passExp:"Паспорт дійсний до *",l_passCountry:"Країна видачі паспорта *",l_resType:"Тип дозволу на перебування в ЧР *",rt_do:"Тимчасовий захист (UA)",rt_zk:"Карта працівника (zaměstnanecká karta)",rt_mk:"Блакитна карта",rt_dp:"Довгострокове перебування / віза понад 90 днів",rt_tp:"Постійне проживання",rt_eu:"Громадянин ЄС – без дозволу",rt_other:"Інше",l_resNo:"Номер документа про перебування / візи",l_resExp:"Дозвіл дійсний до",
-s_addr:"4. Адреси",l_permAddr:"Постійне місце проживання *",h_permAddr:"Іноземці: адреса постійного проживання у вашій країні, точно як у документах.",l_country:"Країна *",l_street:"Вулиця",l_houseNo:"№ буд.",l_city:"Місто / село",l_zip:"Індекс",l_region:"Область / регіон",l_czSame:"Адреса проживання в ЧР збігається з постійною адресою",l_czAddr:"Адреса проживання в ЧР *",
-s_ins:"5. Медичне страхування",l_insComp:"Медична страхова компанія в ЧР *",ins_none:"Ще не застрахований/а в ЧР",l_insNo:"Номер застрахованої особи (якщо відрізняється від rodné číslo)",
-s_bank:"6. Виплата зарплати",l_payMethod:"Спосіб виплати *",pm_acc:"На рахунок",pm_cash:"Готівкою",l_accFormat:"Формат рахунку",af_cz:"Чеський рахунок",l_accNo:"Номер рахунку *",l_bankCode:"Код банку *",
-s_tax:"7. Податки та декларація",l_taxDecl:"Хочу підписати у цього роботодавця Податкову декларацію платника («рожеву декларацію») та застосовувати знижку на платника податку",h_taxDecl:"Декларацію можна мати підписаною лише в одного роботодавця одночасно.",l_student:"Я студент/ка (до 26 років)",l_pensioner:"Отримую пенсію",l_ztp:"Маю посвідчення ZTP/P",l_exec:"Маю виконавче провадження / банкрутство (утримання із зарплати)",l_otherEmp:"Одночасно маю іншого роботодавця",l_children:"Діти для податкової пільги",h_children:"Заповніть лише якщо будете застосовувати податкову пільгу на дітей (лише з підписаною Декларацією).",b_addChild:"+ Додати дитину",c_name:"Ім'я та прізвище дитини",c_rc:"Rodné číslo / дата народження",
-s_prev:"8. Попередня зайнятість",l_prevEmp:"Останній роботодавець / діяльність перед працевлаштуванням",l_prevState:"Перед працевлаштуванням я був/була",ps_emp:"працевлаштований/а",ps_osvc:"підприємець (OSVČ)",ps_up:"на обліку в центрі зайнятості",ps_student:"студент/ка",ps_abroad:"за кордоном",ps_other:"інше",
-s_files:"9. Додатки – фото документів",h_files:"Сфотографуйте документи телефоном – чітко, весь документ, без відблисків. Макс. 5 МБ на файл.",l_fileId:"Посвідчення особи / паспорт (лицьова сторона) *",l_fileId2:"Зворотна сторона документа",l_fileRes:"Документ про перебування / віза / штамп тимчасового захисту *",l_fileIns:"Картка медичного страхування",l_fileOther:"Інше (довідка про навчання, рішення про пенсію…)",fb_tap:"📷 Натисніть, щоб сфотографувати / завантажити",
-s_consent:"10. Заява та згода",l_truthful:"Заявляю, що всі наведені дані є правдивими та повними. Про зміни негайно повідомлю роботодавця.",l_gdpr:"Приймаю до відома, що персональні дані будуть оброблені для цілей виникнення трудових відносин, кадрового та зарплатного обліку та виконання законних обов'язків роботодавця (реєстрація в ČSSZ, медичній страховій, центрі зайнятості) згідно зі ст. 6 п. 1 b) і c) GDPR.",l_note:"Примітка / повідомлення для бухгалтера",b_submit:"Надіслати анкету",e_form:"Будь ласка, перевірте виділені поля.",b_sending:"Надсилаю…",
-ok_title:"Анкету надіслано",ok_text:"Дякуємо. Бухгалтер обробить ваші дані та за потреби зв'яжеться з вами.",e_file:"Файл занадто великий (макс. 5 МБ)",dl_info:"Надсилання на сервер не налаштовано. Файл з даними завантажено – надішліть його, будь ласка, електронною поштою бухгалтеру."},
-en:{title:"New Employee Questionnaire",s_job:"1. Employment start",l_kind:"Type of employment *",k_hpp:"Employment contract (HPP)",l_startDate:"Start date *",l_position:"Job position *",
-s_person:"2. Personal details",l_firstName:"First name *",h_latin:"Exactly as in your ID document (Latin script)",l_surname:"Surname *",l_maidenName:"Birth surname",l_title:"Title",l_sex:"Sex *",sex_m:"Male",sex_f:"Female",l_dob:"Date of birth *",l_pob:"Place of birth *",l_cob:"Country of birth *",l_citizen:"Citizenship *",l_marital:"Marital status *",ms_single:"single",ms_married:"married",ms_divorced:"divorced",ms_widowed:"widowed",ms_partner:"registered partnership",l_rc:"Czech birth number (rodné číslo) *",e_rc:"Birth number is not valid",h_rc_foreign:"Foreigners: fill in only if a Czech birth number has been assigned to you",l_phone:"Phone *",l_email:"E-mail *",l_edu:"Highest education *",edu_1:"primary",edu_2:"vocational without diploma",edu_3:"secondary with diploma",edu_4:"higher vocational",edu_5:"university – bachelor",edu_6:"university – master and higher",
-s_docs:"3. Identity document & residence",l_op:"ID card number *",l_passNo:"Passport number *",l_passExp:"Passport valid until *",l_passCountry:"Passport issuing country *",l_resType:"Type of residence permit in CZ *",rt_do:"Temporary protection (UA)",rt_zk:"Employee card",rt_mk:"Blue card",rt_dp:"Long-term residence / visa over 90 days",rt_tp:"Permanent residence",rt_eu:"EU/EEA citizen – no permit needed",rt_other:"Other",l_resNo:"Residence permit / visa number",l_resExp:"Residence valid until",
-s_addr:"4. Addresses",l_permAddr:"Permanent address *",h_permAddr:"Foreigners: permanent address in your home country, exactly as stated in your documents.",l_country:"Country *",l_street:"Street",l_houseNo:"No.",l_city:"City / town",l_zip:"ZIP",l_region:"Region",l_czSame:"My address in CZ is the same as my permanent address",l_czAddr:"Address / contact address in CZ *",
-s_ins:"5. Health insurance",l_insComp:"Health insurance company in CZ *",ins_none:"Not yet insured in CZ",l_insNo:"Insured person number (if different from birth number)",
-s_bank:"6. Salary payment",l_payMethod:"Payment method *",pm_acc:"Bank account",pm_cash:"Cash",l_accFormat:"Account format",af_cz:"Czech account",l_accNo:"Account number *",l_bankCode:"Bank code *",
-s_tax:"7. Taxes & declaration",l_taxDecl:"I want to sign the Taxpayer's Declaration (\"pink declaration\") with this employer and claim the basic taxpayer relief",h_taxDecl:"The declaration may be signed with only one employer at a time.",l_student:"I am a student (under 26)",l_pensioner:"I receive a pension",l_ztp:"I hold a ZTP/P card",l_exec:"I have wage garnishment / insolvency",l_otherEmp:"I currently have another employer",l_children:"Children for tax credit",h_children:"Fill in only if you will claim the child tax credit (only with a signed Declaration).",b_addChild:"+ Add child",c_name:"Child's full name",c_rc:"Birth number / date of birth",
-s_prev:"8. Previous employment",l_prevEmp:"Last employer / activity before joining",l_prevState:"Before joining I was",ps_emp:"employed",ps_osvc:"self-employed",ps_up:"registered at the labour office",ps_student:"a student",ps_abroad:"abroad",ps_other:"other",
-s_files:"9. Attachments – photos of documents",h_files:"Photograph documents with your phone – legible, whole document, no glare. Max 5 MB per file.",l_fileId:"ID card / passport (front) *",l_fileId2:"Back side of the document",l_fileRes:"Residence permit / visa / temporary protection sticker *",l_fileIns:"Health insurance card",l_fileOther:"Other (study certificate, pension decision…)",fb_tap:"📷 Tap to take a photo / upload",
-s_consent:"10. Declaration & consent",l_truthful:"I declare that all information provided is true and complete. I will report any changes to my employer without delay.",l_gdpr:"I acknowledge that my personal data will be processed for the purposes of establishing the employment relationship, payroll and HR administration and the employer's legal obligations (registration with ČSSZ, health insurance company, labour office) under Art. 6(1)(b) and (c) GDPR.",l_note:"Note / message for the payroll accountant",b_submit:"Submit questionnaire",e_form:"Please check the highlighted fields.",b_sending:"Sending…",
-ok_title:"Questionnaire submitted",ok_text:"Thank you. The payroll accountant will process your data and contact you if needed.",e_file:"File is too large (max 5 MB)",dl_info:"Server submission is not configured. A data file was downloaded – please e-mail it to the payroll accountant."}
+/* ===================================================================
+   ČÍSELNÍKY (zdroj: MPSV/ČSSZ – Definice externí datové věty REGZEC 1.5.0.3,
+   datový slovník JMHZ 1.5.0.3; STORMWARE PAMICA XML API v2)
+   =================================================================== */
+// C_STAT – ISO 3166-1 alpha-2
+const C_STAT="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(" ");
+const TOP_COUNTRIES=["CZ","UA","SK","PL","RO","BG","MD","HU","DE","AT","VN","MN","PH","IN","KZ","UZ","GE","RS","BY","RU"];
+const EU=new Set("AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" "));
+const EEA=new Set([...EU,"IS","LI","NO"]);           // vazebník 5898 (EHP)
+const FREE_BY_CITIZENSHIP=new Set([...EEA,"CH"]);     // § 87 – kód 1
+const CROSS_BORDER=new Set(["DE","PL","SK","AT"]);    // přeshraniční pracovníci (adresa v ČR nepovinná)
+
+// [kód, cs, uk, en]
+const OPTS={
+MARITAL:[["single","svobodný/á","неодружений/незаміжня","single"],["married","ženatý/vdaná","одружений/заміжня","married"],["divorced","rozvedený/á","розлучений/а","divorced"],["widowed","vdovec/vdova","вдівець/вдова","widowed"],["registeredPartner","registrované partnerství","зареєстроване партнерство","registered partnership"]],
+KKOV:[["A","bez vzdělání","без освіти","no education"],["B","neúplné základní","неповна базова освіта","incomplete primary"],["C","základní","базова освіта (9 класів)","primary / basic"],["D","nižší střední","нижча середня","lower secondary"],["E","nižší střední odborné","нижча середня професійна","lower secondary vocational"],["H","střední odborné s výučním listem","професійна освіта з посвідченням робітника","secondary vocational with apprenticeship certificate"],["J","střední bez maturity i výučního listu","середня без атестата і без посвідчення","secondary without leaving exam or certificate"],["K","úplné střední všeobecné (gymnázium, maturita)","повна загальна середня освіта (атестат)","complete general secondary (leaving exam)"],["L","úplné střední odborné s vyučením i maturitou","повна середня професійна з атестатом і посвідченням","secondary vocational with apprenticeship and leaving exam"],["M","úplné střední odborné s maturitou","повна середня професійна з атестатом","secondary vocational with leaving exam"],["N","vyšší odborné","вища професійна освіта","higher vocational"],["P","vyšší odborné v konzervatoři","консерваторія","conservatory"],["R","vysokoškolské bakalářské","вища – бакалавр","university – bachelor"],["T","vysokoškolské magisterské","вища – магістр / спеціаліст","university – master"],["V","vysokoškolské doktorské","вища – доктор (PhD)","university – doctoral"]],
+DOCTYPE:[["P","cestovní pas","закордонний паспорт","passport"],["I","průkaz totožnosti (občanský průkaz)","посвідчення особи (ID-картка)","identity card"],["O","jiný doklad","інший документ","other document"]],
+// oprávnění k práci → JMHZ 10414/10105/10106 + PAMICA marketFreeAccess/reason/PermissionType
+WORKAUTH:[["do_ua","dočasná ochrana (Ukrajina)","тимчасовий захист (Україна)","temporary protection (Ukraine)"],["zdp_ua","zvláštní dlouhodobý pobyt (Ukrajina)","особливе довгострокове перебування (Україна)","special long-term residence (Ukraine)"],["tp","trvalý pobyt v ČR","постійне проживання в ЧР","permanent residence in CZ"],["zk","zaměstnanecká karta","карта працівника (zaměstnanecká karta)","employee card"],["mk","modrá karta","блакитна карта ЄС","EU Blue Card"],["vpz","karta vnitropodnikově převedeného zaměstnance","карта внутрішньокорпоративно переведеного працівника","intra-corporate transferee card"],["pz","povolení k zaměstnání od úřadu práce (+ vízum / pobyt)","дозвіл на працевлаштування від úřad práce (+ віза)","work permit from the labour office (+ visa / residence)"],["azyl","azyl nebo doplňková ochrana","притулок або додатковий захист","asylum or subsidiary protection"],["eu_family","rodinný příslušník občana EU / ČR","член сім'ї громадянина ЄС / ЧР","family member of an EU / Czech citizen"],["rodina","dlouhodobý pobyt za účelem společného soužití rodiny","довгострокове перебування з метою возз'єднання сім'ї","long-term residence – family reunification"],["rezident","dlouhodobě pobývající rezident jiného státu EU","довгостроковий резидент іншої країни ЄС","long-term resident of another EU state"],["student","soustavná příprava na budoucí povolání (studium)","навчання (підготовка до майбутньої професії)","studies (preparation for future profession)"],["absolvent","získané vzdělání v ČR (SŠ, VOŠ, VŠ)","здобута освіта в ЧР (середня, вища)","graduate of a Czech school"],["gb","občan Spojeného království (výstupová dohoda)","громадянин Великої Британії (угода про вихід)","UK citizen (Withdrawal Agreement)"],["free_other","jiný důvod volného přístupu na trh práce","інша підстава вільного доступу до ринку праці","other free access to the labour market"]],
+FREEREASON:[["1","§ 87 Občan EU/EHP a Švýcarska"],["2","§ 87 Občan Spojeného království (výstupová dohoda)"],["3","§ 87 Rodinný příslušník občana EU/EHP nebo Švýcarska"],["4","§ 98 a) Povolen trvalý pobyt – mimo ochranu Ukrajina"],["5","§ 98 a) Povolen trvalý pobyt – dočasná ochrana Ukrajina"],["22","§ 98 a) Zvláštní dlouhodobý pobyt"],["6","§ 98 b) Rodinný příslušník člena diplomatické mise"],["7","§ 98 c) Udělen azyl nebo doplňková ochrana"],["8","§ 98 d) Krátkodobá pracovní činnost (do 7 dnů)"],["9","§ 98 e) Mezinárodní smlouva"],["10","§ 98 j) Příprava na budoucí povolání"],["23","§ 98 k) Vyslání zaměstnavatelem usazeným v EU"],["11","§ 98 l) Dlouhodobý pobyt – společné soužití rodiny"],["12","§ 98 m) Rezident jiného státu EU"],["13","§ 98 n) Soustavná vzdělávací nebo vědecká činnost"],["14","§ 98 o) Získané SŠ, VOŠ nebo VŠ vzdělání"],["15","§ 98 p) Dlouhodobý pobyt za účelem ochrany"],["16","§ 98 r) Duchovní církve registrované v ČR"],["17","§ 98 s) Vnitropodnikově převedený zaměstnanec (z EU)"],["18","§ 98 t) Výkon práce v zájmu ČR"],["19","§ 98 u) Občan státu nevyžadujícího pracovní oprávnění"],["20","§ 98 v) Umělecká činnost"],["21","§ 98a Vyslání – zvyšování dovedností"]],
+UP:[["HMP","Krajská pobočka pro hl. m. Prahu"],["JMK","Krajská pobočka v Brně"],["JCK","Krajská pobočka v Českých Budějovicích"],["HKK","Krajská pobočka v Hradci Králové"],["VYK","Krajská pobočka v Jihlavě"],["KVK","Krajská pobočka v Karlových Varech"],["LBK","Krajská pobočka v Liberci"],["OLK","Krajská pobočka v Olomouci"],["MSK","Krajská pobočka v Ostravě"],["PAK","Krajská pobočka v Pardubicích"],["PMK","Krajská pobočka v Plzni"],["SCK","Krajská pobočka v Příbrami"],["ULK","Krajská pobočka v Ústí nad Labem"],["ZLK","Krajská pobočka ve Zlíně"]],
+ZP:[["111","111 – VZP"],["201","201 – VoZP"],["205","205 – ČPZP"],["207","207 – OZP"],["209","209 – ZP Škoda"],["211","211 – ZPMV"],["213","213 – RBP"]],
+FISPEC:[["S","současné – jsem v zahraničí pojištěn/a i nyní","поточне – я застрахований/а за кордоном і зараз","current – I am still insured abroad"],["P","poslední – pojištění skončilo před nástupem","останнє – страхування закінчилося перед працевлаштуванням","last – insurance ended before this job"]],
+TAXIDTYPE:[["D","daňové identifikační číslo (TIN)","податковий номер (ІПН / TIN)","tax identification number (TIN)"],["R","rodné / osobní číslo","особистий номер","personal identification number"],["S","číslo sociálního pojištění","номер соціального страхування","social security number"],["J","jiné","інше","other"]],
+PENSION:[["","nepobírám","не отримую","no pension"],["1","starobní","за віком","old-age"],["8","invalidní 1. nebo 2. stupně","по інвалідності 1 або 2 ступеня","disability 1st or 2nd degree"],["2","invalidní 3. stupně","по інвалідності 3 ступеня","disability 3rd degree"],["A","zahraniční – starobní","іноземна – за віком","foreign – old-age"],["C","zahraniční – invalidní 1. nebo 2. stupně","іноземна – інвалідність 1/2 ступеня","foreign – disability 1st/2nd degree"],["B","zahraniční – invalidní 3. stupně","іноземна – інвалідність 3 ступеня","foreign – disability 3rd degree"]],
+RESTR:[["","žádné","немає","none"],["4","invalidita I. stupně","інвалідність I ступеня","disability 1st degree"],["3","invalidita II. stupně","інвалідність II ступеня","disability 2nd degree"],["1","invalidita III. stupně","інвалідність III ступеня","disability 3rd degree"],["2","invalidita III. stupně – výdělečná činnost za zcela mimořádných podmínek","інвалідність III ступеня – робота за виняткових умов","disability 3rd degree – work only under exceptional conditions"],["5","pouze status OZZ (osoba zdravotně znevýhodněná)","лише статус OZZ (особа з обмеженими можливостями)","health-disadvantaged person status (OZZ) only"]],
+PREVSTATE:[["","",""," "],["zamestnanec","zaměstnán/a","працевлаштований/а","employed"],["osvc","OSVČ","підприємець (OSVČ)","self-employed"],["up","v evidenci úřadu práce","на обліку в центрі зайнятості","registered at the labour office"],["student","student/ka","студент/ка","a student"],["zahranici","v zahraničí","за кордоном","abroad"],["jine","jiné","інше","other"]],
+ORDER:[["1","1. (první)","1.","1st"],["2","2.","2.","2nd"],["3","3.","3.","3rd"],["4","4.","4.","4th"],["5","5.","5.","5th"]],
+TERM:[["indef","na dobu neurčitou","безстроково","indefinite"],["def","na dobu určitou","на визначений строк","fixed term"]],
+YN:[["N","ne","ні","no"],["A","ano","так","yes"]],
+WORKMODE:[["1","jednosměnný","однозмінний","single shift"],["2","dvousměnný","двозмінний","two shifts"],["3","vícesměnný","багатозмінний","multi-shift"],["4","neuvedeno","не вказано","not specified"]],
+CHILDORDER:[["1","1. dítě","1-ша дитина","1st child"],["2","2. dítě","2-га дитина","2nd child"],["3","3. a další dítě","3-тя і наступна","3rd and further child"]]
+};
+const WORKAUTH_MAP={ // free=A/N, reason (10105), permit (10106)
+  do_ua:{free:true,reason:"5"},zdp_ua:{free:true,reason:"22"},tp:{free:true,reason:"4"},azyl:{free:true,reason:"7"},
+  eu_family:{free:true,reason:"3"},rodina:{free:true,reason:"11"},rezident:{free:true,reason:"12"},student:{free:true,reason:"10"},
+  absolvent:{free:true,reason:"14"},gb:{free:true,reason:"2"},free_other:{free:true,reason:null},
+  zk:{free:false,permit:"2"},mk:{free:false,permit:"4"},vpz:{free:false,permit:"3"},pz:{free:false,permit:"1"}
+};
+const PAMICA_PERMIT={"1":"workPermit","2":"employeeCard","3":"IntraCorporateCard","4":"blueCard"};
+const TAXID_PAMICA={D:"TaxIdentificationNumber",R:"BirthNumber",S:"SSN",J:"Other"};
+const DOCTYPE_PAMICA={P:"Passport",I:"IdCard",O:"Other"};
+
+/* ===================================================================
+   PŘEKLADY
+   =================================================================== */
+const I18N={
+cs:{title:"Dotazník nového zaměstnance",
+s_files:"1. Fotografie dokladů – údaje doplníme automaticky",h_files:"Vyfoťte doklady mobilem – čitelně, celý doklad, bez odlesků. Údaje z nich se automaticky předvyplní do dotazníku (žlutě označená pole) – vždy je prosím zkontrolujte. Max. 5 MB na soubor.",l_fileId:"Občanský průkaz / cestovní pas – strana s fotografií *",l_fileId2:"Zadní strana dokladu (u občanského průkazu povinně)",l_fileRes:"Cizinci: doklad o pobytu / vízum / štítek dočasné ochrany / zaměstnanecká karta",l_fileIns:"Kartička zdravotní pojišťovny",l_fileOther:"Jiné (potvrzení o studiu, rozhodnutí o důchodu / invaliditě, průkaz ZTP/P, rodné listy dětí…)",fb_tap:"📷 Klepněte pro vyfocení / nahrání",b_ocr:"🔍 Načíst údaje z dokladů",
+ocr_busy:"Čtu údaje z dokladů… (může trvat až minutu)",ocr_busyLocal:"Čtu strojově čitelnou zónu dokladu (MRZ)…",ocr_done:"Načteno {n} údajů. Zkontrolujte prosím žlutě označená pole a doplňte zbytek.",ocr_none:"Z dokladů se nepodařilo nic spolehlivě přečíst. Vyplňte prosím údaje ručně.",ocr_nofile:"Nejprve nahrajte fotografii dokladu.",ocr_fail:"Automatické čtení není dostupné. Vyplňte prosím údaje ručně.",ocr_warn:"Upozornění: ",auto_note:"načteno z dokladu – zkontrolujte",
+s_job:"2. Nástup do zaměstnání",l_kind:"Typ pracovního poměru *",k_hpp:"Pracovní poměr (HPP)",l_startDate:"Datum nástupu *",l_position:"Pracovní pozice *",
+s_person:"3. Osobní údaje",l_firstName:"Jméno *",h_latin:"Přesně podle dokladu totožnosti (latinkou)",l_surname:"Příjmení *",l_maidenName:"Rodné příjmení *",h_maiden:"Příjmení při narození. Pokud jste ho neměnil/a, uveďte současné příjmení.",l_formerSurnames:"Další dřívější příjmení",h_former:"Kromě rodného, oddělte čárkou",l_title:"Titul před jménem",l_titleAfter:"Titul za jménem",l_sex:"Pohlaví *",sex_m:"Muž",sex_f:"Žena",l_dob:"Datum narození *",l_pob:"Místo narození (obec) *",l_cob:"Stát narození *",l_citizen:"Státní občanství *",l_marital:"Rodinný stav *",l_rc:"Rodné číslo",h_rc:"Občané ČR povinně. Cizinci jen pokud jim bylo v ČR rodné číslo přiděleno.",l_ecp:"Evidenční číslo pojištěnce (EČP) ČSSZ",h_ecp:"Pouze pokud vám ho ČSSZ již přidělila (např. z předchozího zaměstnání v ČR).",l_phone:"Telefon *",l_email:"E-mail *",l_edu:"Nejvyšší dosažené vzdělání *",
+s_docs:"4. Doklad totožnosti a oprávnění k práci",i_needCit:"Nejprve vyberte státní občanství v oddílu 3.",l_op:"Číslo občanského průkazu *",l_docType:"Typ dokladu totožnosti *",l_passNo:"Číslo dokladu *",l_passCountry:"Stát, který doklad vydal *",l_passExp:"Platnost dokladu do",l_docIssuer:"Orgán, který doklad vydal *",h_docIssuer:"Např. „Ministry of Interior“, „6825“ (kód úřadu) – opište z dokladu.",h3_work:"Oprávnění k práci a pobytu v ČR",i_eu:"Jako občan/ka EU, EHP nebo Švýcarska máte volný přístup na trh práce – pracovní povolení nepotřebujete.",l_workAuth:"Na základě čeho můžete v ČR pracovat? *",l_freeReason:"Důvod volného přístupu na trh práce *",l_permitNo:"Číslo pracovního oprávnění (karty / povolení) *",l_permitFrom:"Platnost oprávnění od *",l_permitTo:"Platnost oprávnění do *",l_permitOffice:"Povolení vydala krajská pobočka ÚP ČR *",l_resNo:"Číslo dokladu o pobytu / víza / štítku",l_stayFrom:"Pobyt platný od *",l_stayTo:"Pobyt platný do *",
+s_addr:"5. Adresy",l_permAddr:"Trvalé bydliště",h_permAddr:"Cizinci: adresa trvalého bydliště v domovském státě, přesně jak je vedena v dokladech.",l_country:"Stát *",l_street:"Ulice",l_houseNo:"Č. popisné *",l_orientNo:"Č. orientační",h_houseNo:"Č. popisné je číslo před lomítkem (např. 1234/5 → 1234 a 5).",l_city:"Obec / město *",l_zip:"PSČ *",l_region:"Oblast / region",l_czAddr:"Adresa pobytu v ČR",l_crossBorder:"Jsem přeshraniční pracovník – bydlím v sousedním státě a do ČR jen dojíždím (adresu v ČR nemám)",l_hasContact:"Mám jinou kontaktní (doručovací) adresu",
+s_ins:"6. Zdravotní a sociální pojištění",l_insComp:"Zdravotní pojišťovna v ČR *",h_insComp:"Pokud zatím v ČR pojištěn/a nejste, vyberte pojišťovnu, ke které chcete být přihlášen/a.",l_insNo:"Číslo pojištěnce (z kartičky pojišťovny) – pokud se liší od rodného čísla",l_foreignLaw:"Na mé sociální pojištění se vztahují předpisy jiného státu EU/EHP (mám formulář A1 nebo pracuji současně v jiném státě)",l_foreignLawState:"Stát, jehož předpisy se uplatní *",l_hasForeignIns:"Jsem (nebo jsem byl/a těsně před nástupem) nemocensky pojištěn/a v zahraničí",l_fiSpec:"Zahraniční pojištění je *",l_fiName:"Název zahraniční pojišťovny / instituce *",l_fiNumber:"Číslo zahraničního pojištění",
+s_bank:"7. Výplata mzdy",l_payMethod:"Způsob výplaty *",pm_acc:"Na účet",pm_cash:"Hotově",l_accFormat:"Formát účtu",af_cz:"Český účet",l_accNo:"Číslo účtu *",l_bankCode:"Kód banky *",
+s_tax:"8. Daně, slevy a další skutečnosti",l_taxRes:"Stát daňové rezidence *",h_taxRes:"Česko, pokud v ČR bydlíte nebo se zde zdržujete více než 183 dní v roce. Jinak stát, kde máte bydliště a platíte daně.",l_taxIdType:"Typ daňového identifikátoru *",l_taxIdNumber:"Daňový identifikátor ve státě rezidence *",l_resSame:"Adresa bydliště ve státě rezidence je stejná jako trvalé bydliště",l_taxDecl:"Chci u tohoto zaměstnavatele podepsat Prohlášení poplatníka („růžové prohlášení“) a uplatňovat slevu na poplatníka",h_taxDecl:"Prohlášení lze mít podepsané pouze u jednoho zaměstnavatele současně.",l_student:"Jsem student/ka (soustavná příprava na budoucí povolání)",l_doctoral:"Studuji prezenční doktorský studijní program",l_pension:"Pobírám důchod",l_pensionFrom:"Důchod pobírám od *",l_early:"Jde o předčasný starobní důchod",l_reducedAge:"Jde o starobní důchod se sníženým důchodovým věkem (náročné profese)",l_healthRestr:"Zdravotní omezení (invalidita, OZZ)",l_hrFrom:"Přiznáno od *",l_hrTo:"Přiznáno do",l_ztp:"Jsem držitel/ka průkazu ZTP/P",l_exec:"Mám exekuci / insolvenci (srážky ze mzdy)",l_otherEmp:"Mám současně jiného zaměstnavatele",l_children:"Děti pro daňové zvýhodnění",h_children:"Vyplňte, pouze pokud budete uplatňovat daňové zvýhodnění na vyživované děti žijící s vámi ve společné domácnosti.",b_addChild:"+ Přidat dítě",c_first:"Jméno dítěte *",c_last:"Příjmení dítěte *",c_rc:"Rodné číslo dítěte",c_dob:"Datum narození *",c_order:"Pořadí pro daňové zvýhodnění *",c_ztp:"Dítě je držitelem průkazu ZTP/P",l_otherParent:"Tytéž děti vyživuje ve společné domácnosti i jiná osoba (např. druhý rodič)",l_rcOrDob:"Rodné číslo / datum narození *",l_opEmployer:"Zaměstnavatel této osoby",
+s_prev:"9. Předchozí zaměstnání",l_prevEmp:"Poslední zaměstnavatel / činnost před nástupem",l_prevState:"Před nástupem jsem byl/a",
+s_emp:"10. Pracovní zařazení – vyplní zaměstnavatel",h_emp:"Tyto údaje vyžaduje JMHZ. Vyplňuje je zaměstnavatel / mzdová účetní – pokud je neznáte, nechte je prázdné.",sum_emp:"Zobrazit údaje zaměstnavatele",l_contractDate:"Datum uzavření smlouvy (vznik PPV) *",l_empOrder:"Pořadí tohoto vztahu u zaměstnavatele *",l_fixedTerm:"Doba trvání *",l_endDate:"Sjednáno do",l_probation:"Zkušební doba do",l_isco:"Kód CZ-ISCO (5 číslic) *",l_weeklyHours:"Sjednaná týdenní pracovní doba (h)",l_manager:"Vedoucí zaměstnanec *",l_workMode:"Pracovní režim *",l_contOp:"Nepřetržitý provoz *",l_smallScope:"Zaměstnání malého rozsahu *",l_contractPlace:"Místo výkonu práce dle smlouvy *",l_workCity:"Obec místa výkonu práce *",l_workCityCode:"Kód obce (ČSÚ) *",l_expectedPlaces:"Předpokládaná místa výkonu práce (cizinci) *",l_reqEdu:"Vzdělání požadované pro výkon profese (cizinci) *",l_personalNumber:"Osobní číslo zaměstnance",
+s_consent:"11. Prohlášení a souhlas",l_truthful:"Prohlašuji, že všechny uvedené údaje jsou pravdivé a úplné. Změny neprodleně oznámím zaměstnavateli.",l_gdpr:"Beru na vědomí, že osobní údaje budou zpracovány pro účely vzniku pracovněprávního vztahu, mzdové a personální agendy a plnění zákonných povinností zaměstnavatele (jednotné měsíční hlášení zaměstnavatele – registrace u ČSSZ, zdravotní pojišťovny, úřadu práce) dle čl. 6 odst. 1 písm. b) a c) GDPR. Fotografie dokladů mohou být pro předvyplnění dotazníku automaticky zpracovány (rozpoznání textu) zpracovatelem zaměstnavatele.",l_note:"Poznámka / vzkaz pro mzdovou účetní",
+chk_title:"Kontrola úplnosti údajů (JMHZ / PAMICA)",chk_ok:"✓ Všechny povinné údaje jsou vyplněny.",chk_missing:"Chybí nebo je chybně {n} údajů:",chk_emp:"Doplní zaměstnavatel ({n}):",
+b_submit:"Odeslat dotazník",e_form:"Zkontrolujte prosím zvýrazněná pole.",b_sending:"Odesílám…",
+ok_title:"Dotazník byl odeslán",ok_text:"Děkujeme. Mzdová účetní vaše údaje zpracuje a v případě potřeby vás bude kontaktovat.",e_file:"Soubor je příliš velký (max. 5 MB)",dl_info:"Odeslání na server není nastaveno. Stáhly se soubory s daty – pošlete je prosím e-mailem mzdové účetní.",
+e_req:"Povinný údaj",e_rc:"Rodné číslo není platné",e_rcDob:"Rodné číslo neodpovídá datu narození",e_rcSex:"Rodné číslo neodpovídá pohlaví",e_latin:"Použijte latinku (bez azbuky)",e_zipCz:"PSČ musí mít 5 číslic a nezačínat 0, 8 ani 9",e_numCz:"U české adresy jen číslo (max. 4 číslice, bez lomítka)",e_email:"Neplatný e-mail",e_phone:"Neplatné telefonní číslo",e_acc:"Neplatné číslo účtu",e_bank:"Kód banky má 4 číslice",e_iban:"Neplatný IBAN",e_dateOrder:"Datum „do“ musí být po datu „od“",e_isco:"Kód CZ-ISCO má 5 číslic",e_obec:"Kód obce má 6 číslic",e_age:"Zaměstnanci musí být alespoň 15 let (u DPP 14 let)",e_expired:"Platnost končí před datem nástupu",e_ecp:"EČP má 10 číslic",e_dpp:"U DPP nelze označit zaměstnání malého rozsahu",e_cyr:"Použijte latinku"},
+uk:{title:"Анкета нового працівника",
+s_files:"1. Фото документів – дані заповнимо автоматично",h_files:"Сфотографуйте документи телефоном – чітко, весь документ, без відблисків. Дані з них автоматично заповняться в анкеті (поля жовтого кольору) – обов'язково перевірте їх. Макс. 5 МБ на файл.",l_fileId:"Посвідчення особи / паспорт – сторінка з фото *",l_fileId2:"Зворотна сторона документа (для ID-картки обов'язково)",l_fileRes:"Іноземці: документ про перебування / віза / наклейка тимчасового захисту / карта працівника",l_fileIns:"Картка медичного страхування",l_fileOther:"Інше (довідка про навчання, рішення про пенсію / інвалідність, посвідчення ZTP/P, свідоцтва про народження дітей…)",fb_tap:"📷 Натисніть, щоб сфотографувати / завантажити",b_ocr:"🔍 Зчитати дані з документів",
+ocr_busy:"Зчитую дані з документів… (може тривати до хвилини)",ocr_busyLocal:"Зчитую машинозчитувану зону документа (MRZ)…",ocr_done:"Зчитано {n} даних. Перевірте поля жовтого кольору та заповніть решту.",ocr_none:"Не вдалося надійно зчитати дані. Заповніть, будь ласка, вручну.",ocr_nofile:"Спочатку завантажте фото документа.",ocr_fail:"Автоматичне зчитування недоступне. Заповніть, будь ласка, вручну.",ocr_warn:"Увага: ",auto_note:"зчитано з документа – перевірте",
+s_job:"2. Початок роботи",l_kind:"Тип трудових відносин *",k_hpp:"Трудовий договір (HPP)",l_startDate:"Дата початку роботи *",l_position:"Посада *",
+s_person:"3. Особисті дані",l_firstName:"Ім'я *",h_latin:"Точно як у документі (латиницею, як у паспорті)",l_surname:"Прізвище *",l_maidenName:"Прізвище при народженні *",h_maiden:"Якщо не змінювали – вкажіть поточне прізвище.",l_formerSurnames:"Інші попередні прізвища",h_former:"Крім прізвища при народженні, через кому",l_title:"Науковий ступінь перед ім'ям",l_titleAfter:"Науковий ступінь після імені",l_sex:"Стать *",sex_m:"Чоловік",sex_f:"Жінка",l_dob:"Дата народження *",l_pob:"Місце народження (населений пункт) *",l_cob:"Країна народження *",l_citizen:"Громадянство *",l_marital:"Сімейний стан *",l_rc:"Rodné číslo (чеський особистий номер)",h_rc:"Громадяни ЧР – обов'язково. Іноземці – лише якщо вам присвоїли rodné číslo в Чехії.",l_ecp:"Реєстраційний номер застрахованої особи (EČP) ČSSZ",h_ecp:"Лише якщо ČSSZ вже вам його присвоїла (напр. з попередньої роботи в ЧР).",l_phone:"Телефон *",l_email:"Ел. пошта *",l_edu:"Найвища освіта *",
+s_docs:"4. Документ та дозвіл на роботу",i_needCit:"Спочатку виберіть громадянство в розділі 3.",l_op:"Номер посвідчення особи *",l_docType:"Тип документа *",l_passNo:"Номер документа *",l_passCountry:"Країна, що видала документ *",l_passExp:"Документ дійсний до",l_docIssuer:"Орган, що видав документ *",h_docIssuer:"Напр. „6825“ (код органу) – перепишіть з документа латиницею.",h3_work:"Дозвіл на роботу та перебування в ЧР",i_eu:"Як громадянин/ка ЄС, ЄЕЗ або Швейцарії ви маєте вільний доступ до ринку праці.",l_workAuth:"На якій підставі ви можете працювати в ЧР? *",l_freeReason:"Підстава вільного доступу до ринку праці *",l_permitNo:"Номер дозволу (карти) *",l_permitFrom:"Дозвіл дійсний з *",l_permitTo:"Дозвіл дійсний до *",l_permitOffice:"Дозвіл видало обласне відділення úřad práce *",l_resNo:"Номер документа про перебування / візи / наклейки",l_stayFrom:"Перебування дійсне з *",l_stayTo:"Перебування дійсне до *",
+s_addr:"5. Адреси",l_permAddr:"Постійне місце проживання",h_permAddr:"Іноземці: адреса постійного проживання у вашій країні, точно як у документах (латиницею).",l_country:"Країна *",l_street:"Вулиця",l_houseNo:"№ будинку *",l_orientNo:"№ орієнтаційний",h_houseNo:"У чеській адресі č. popisné – число перед скісною рискою (1234/5 → 1234 і 5).",l_city:"Населений пункт *",l_zip:"Індекс *",l_region:"Область / регіон",l_czAddr:"Адреса проживання в ЧР",l_crossBorder:"Я транскордонний працівник – живу в сусідній країні й лише їжджу на роботу до ЧР",l_hasContact:"Маю іншу контактну (поштову) адресу",
+s_ins:"6. Медичне та соціальне страхування",l_insComp:"Медична страхова компанія в ЧР *",h_insComp:"Якщо ви ще не застраховані в ЧР, виберіть компанію, до якої хочете бути зареєстровані.",l_insNo:"Номер застрахованої особи (з картки) – якщо відрізняється від rodné číslo",l_foreignLaw:"На моє соціальне страхування поширюються правила іншої країни ЄС/ЄЕЗ (маю форму A1 або працюю одночасно в іншій країні)",l_foreignLawState:"Країна, правила якої застосовуються *",l_hasForeignIns:"Я застрахований/а (або був/була безпосередньо перед працевлаштуванням) на випадок хвороби за кордоном",l_fiSpec:"Іноземне страхування *",l_fiName:"Назва іноземної страхової установи *",l_fiNumber:"Номер іноземного страхування",
+s_bank:"7. Виплата зарплати",l_payMethod:"Спосіб виплати *",pm_acc:"На рахунок",pm_cash:"Готівкою",l_accFormat:"Формат рахунку",af_cz:"Чеський рахунок",l_accNo:"Номер рахунку *",l_bankCode:"Код банку *",
+s_tax:"8. Податки, пільги та інше",l_taxRes:"Країна податкового резидентства *",h_taxRes:"Чехія, якщо ви живете в ЧР або перебуваєте тут понад 183 дні на рік. Інакше – країна, де ви живете та сплачуєте податки.",l_taxIdType:"Тип податкового ідентифікатора *",l_taxIdNumber:"Податковий ідентифікатор у країні резидентства *",l_resSame:"Адреса в країні резидентства збігається з постійною адресою",l_taxDecl:"Хочу підписати у цього роботодавця Податкову декларацію платника («рожеву декларацію») та застосовувати знижку на платника податку",h_taxDecl:"Декларацію можна мати підписаною лише в одного роботодавця одночасно.",l_student:"Я студент/ка (навчання – підготовка до майбутньої професії)",l_doctoral:"Навчаюся в аспірантурі (денна форма)",l_pension:"Отримую пенсію",l_pensionFrom:"Пенсію отримую з *",l_early:"Це дострокова пенсія за віком",l_reducedAge:"Пенсія за віком зі зниженим пенсійним віком",l_healthRestr:"Обмеження здоров'я (інвалідність, OZZ)",l_hrFrom:"Встановлено з *",l_hrTo:"Встановлено до",l_ztp:"Маю посвідчення ZTP/P",l_exec:"Маю виконавче провадження / банкрутство (утримання із зарплати)",l_otherEmp:"Одночасно маю іншого роботодавця",l_children:"Діти для податкової пільги",h_children:"Заповніть лише якщо будете застосовувати податкову пільгу на дітей, які живуть з вами.",b_addChild:"+ Додати дитину",c_first:"Ім'я дитини *",c_last:"Прізвище дитини *",c_rc:"Rodné číslo дитини",c_dob:"Дата народження *",c_order:"Порядок дитини для пільги *",c_ztp:"Дитина має посвідчення ZTP/P",l_otherParent:"Тих самих дітей утримує в спільному домогосподарстві й інша особа (напр. другий з батьків)",l_rcOrDob:"Rodné číslo / дата народження *",l_opEmployer:"Роботодавець цієї особи",
+s_prev:"9. Попередня зайнятість",l_prevEmp:"Останній роботодавець / діяльність перед працевлаштуванням",l_prevState:"Перед працевлаштуванням я був/була",
+s_emp:"10. Посадові дані – заповнює роботодавець",h_emp:"Ці дані вимагає JMHZ. Заповнює роботодавець / бухгалтер – якщо ви їх не знаєте, залиште порожніми.",sum_emp:"Показати дані роботодавця",l_contractDate:"Дата укладення договору *",l_empOrder:"Порядковий номер відносин у роботодавця *",l_fixedTerm:"Строк *",l_endDate:"Укладено до",l_probation:"Випробувальний строк до",l_isco:"Код CZ-ISCO (5 цифр) *",l_weeklyHours:"Тижнева робоча тривалість (год)",l_manager:"Керівник *",l_workMode:"Режим роботи *",l_contOp:"Безперервне виробництво *",l_smallScope:"Зайнятість малого обсягу *",l_contractPlace:"Місце роботи за договором *",l_workCity:"Населений пункт місця роботи *",l_workCityCode:"Код населеного пункту (ČSÚ) *",l_expectedPlaces:"Передбачувані місця роботи (іноземці) *",l_reqEdu:"Освіта, необхідна для професії (іноземці) *",l_personalNumber:"Табельний номер",
+s_consent:"11. Заява та згода",l_truthful:"Заявляю, що всі наведені дані є правдивими та повними. Про зміни негайно повідомлю роботодавця.",l_gdpr:"Приймаю до відома, що персональні дані будуть оброблені для цілей виникнення трудових відносин, кадрового та зарплатного обліку та виконання законних обов'язків роботодавця (єдине щомісячне звітування роботодавця – реєстрація в ČSSZ, медичній страховій, центрі зайнятості) згідно зі ст. 6 п. 1 b) і c) GDPR. Фото документів можуть бути автоматично оброблені (розпізнавання тексту) обробником роботодавця для попереднього заповнення анкети.",l_note:"Примітка / повідомлення для бухгалтера",
+chk_title:"Перевірка повноти даних (JMHZ / PAMICA)",chk_ok:"✓ Усі обов'язкові дані заповнено.",chk_missing:"Відсутні або неправильні дані ({n}):",chk_emp:"Доповнить роботодавець ({n}):",
+b_submit:"Надіслати анкету",e_form:"Будь ласка, перевірте виділені поля.",b_sending:"Надсилаю…",
+ok_title:"Анкету надіслано",ok_text:"Дякуємо. Бухгалтер обробить ваші дані та за потреби зв'яжеться з вами.",e_file:"Файл занадто великий (макс. 5 МБ)",dl_info:"Надсилання на сервер не налаштовано. Файли з даними завантажено – надішліть їх, будь ласка, електронною поштою бухгалтеру.",
+e_req:"Обов'язкове поле",e_rc:"Rodné číslo недійсне",e_rcDob:"Rodné číslo не відповідає даті народження",e_rcSex:"Rodné číslo не відповідає статі",e_latin:"Пишіть латиницею (не кирилицею)",e_zipCz:"Чеський індекс – 5 цифр, не починається з 0, 8, 9",e_numCz:"Для чеської адреси лише число (до 4 цифр, без скісної риски)",e_email:"Недійсна ел. пошта",e_phone:"Недійсний номер телефону",e_acc:"Недійсний номер рахунку",e_bank:"Код банку – 4 цифри",e_iban:"Недійсний IBAN",e_dateOrder:"Дата «до» має бути пізніше дати «з»",e_isco:"Код CZ-ISCO має 5 цифр",e_obec:"Код населеного пункту має 6 цифр",e_age:"Працівнику має бути щонайменше 15 років (DPP – 14)",e_expired:"Строк дії закінчується до дати початку роботи",e_ecp:"EČP має 10 цифр",e_dpp:"Для DPP не можна позначити зайнятість малого обсягу",e_cyr:"Пишіть латиницею"},
+en:{title:"New Employee Questionnaire",
+s_files:"1. Photos of documents – we will fill in the data automatically",h_files:"Photograph your documents with your phone – legible, whole document, no glare. Data will be pre-filled into the questionnaire automatically (fields highlighted in yellow) – please always check them. Max 5 MB per file.",l_fileId:"ID card / passport – page with photo *",l_fileId2:"Back side of the document (mandatory for ID cards)",l_fileRes:"Foreigners: residence permit / visa / temporary protection sticker / employee card",l_fileIns:"Health insurance card",l_fileOther:"Other (study certificate, pension / disability decision, ZTP/P card, children's birth certificates…)",fb_tap:"📷 Tap to take a photo / upload",b_ocr:"🔍 Read data from documents",
+ocr_busy:"Reading data from documents… (may take up to a minute)",ocr_busyLocal:"Reading the machine readable zone (MRZ)…",ocr_done:"{n} items read. Please check the fields highlighted in yellow and fill in the rest.",ocr_none:"Nothing could be read reliably. Please fill in the data manually.",ocr_nofile:"Please upload a photo of your document first.",ocr_fail:"Automatic reading is not available. Please fill in the data manually.",ocr_warn:"Note: ",auto_note:"read from document – please check",
+s_job:"2. Employment start",l_kind:"Type of employment *",k_hpp:"Employment contract (HPP)",l_startDate:"Start date *",l_position:"Job position *",
+s_person:"3. Personal details",l_firstName:"First name *",h_latin:"Exactly as in your ID document (Latin script)",l_surname:"Surname *",l_maidenName:"Surname at birth *",h_maiden:"If it has never changed, enter your current surname.",l_formerSurnames:"Other previous surnames",h_former:"Other than at birth, comma separated",l_title:"Title before name",l_titleAfter:"Title after name",l_sex:"Sex *",sex_m:"Male",sex_f:"Female",l_dob:"Date of birth *",l_pob:"Place of birth (town) *",l_cob:"Country of birth *",l_citizen:"Citizenship *",l_marital:"Marital status *",l_rc:"Czech birth number (rodné číslo)",h_rc:"Mandatory for Czech citizens. Foreigners only if one was assigned in CZ.",l_ecp:"ČSSZ insured person number (EČP)",h_ecp:"Only if ČSSZ has already assigned one (e.g. from a previous job in CZ).",l_phone:"Phone *",l_email:"E-mail *",l_edu:"Highest education *",
+s_docs:"4. Identity document & work authorisation",i_needCit:"Please select your citizenship in section 3 first.",l_op:"ID card number *",l_docType:"Type of identity document *",l_passNo:"Document number *",l_passCountry:"Issuing country *",l_passExp:"Valid until",l_docIssuer:"Issuing authority *",h_docIssuer:"E.g. „Ministry of Interior“ or the authority code – copy it from the document.",h3_work:"Authorisation to work and stay in CZ",i_eu:"As an EU, EEA or Swiss citizen you have free access to the labour market – no work permit needed.",l_workAuth:"On what basis may you work in CZ? *",l_freeReason:"Reason for free access to the labour market *",l_permitNo:"Work authorisation (card / permit) number *",l_permitFrom:"Authorisation valid from *",l_permitTo:"Authorisation valid until *",l_permitOffice:"Permit issued by the regional labour office branch *",l_resNo:"Residence permit / visa / sticker number",l_stayFrom:"Residence valid from *",l_stayTo:"Residence valid until *",
+s_addr:"5. Addresses",l_permAddr:"Permanent address",h_permAddr:"Foreigners: permanent address in your home country, exactly as stated in your documents.",l_country:"Country *",l_street:"Street",l_houseNo:"House No. *",l_orientNo:"Street No.",h_houseNo:"In Czech addresses the house number is the one before the slash (1234/5 → 1234 and 5).",l_city:"City / town *",l_zip:"Postcode *",l_region:"Region",l_czAddr:"Address of stay in CZ",l_crossBorder:"I am a cross-border worker – I live in a neighbouring country and commute to CZ",l_hasContact:"I have a different contact (postal) address",
+s_ins:"6. Health & social insurance",l_insComp:"Health insurance company in CZ *",h_insComp:"If you are not insured in CZ yet, choose the company you want to be registered with.",l_insNo:"Insured person number (from the card) – if different from birth number",l_foreignLaw:"Social security legislation of another EU/EEA state applies to me (I have an A1 form or work in another state at the same time)",l_foreignLawState:"State whose legislation applies *",l_hasForeignIns:"I am (or was right before this job) covered by sickness insurance abroad",l_fiSpec:"The foreign insurance is *",l_fiName:"Name of the foreign insurer / institution *",l_fiNumber:"Foreign insurance number",
+s_bank:"7. Salary payment",l_payMethod:"Payment method *",pm_acc:"Bank account",pm_cash:"Cash",l_accFormat:"Account format",af_cz:"Czech account",l_accNo:"Account number *",l_bankCode:"Bank code *",
+s_tax:"8. Taxes, allowances & other facts",l_taxRes:"State of tax residence *",h_taxRes:"Czechia if you live in CZ or stay here more than 183 days a year. Otherwise the state where you live and pay taxes.",l_taxIdType:"Type of tax identifier *",l_taxIdNumber:"Tax identifier in the state of residence *",l_resSame:"My address in the state of residence is the same as my permanent address",l_taxDecl:"I want to sign the Taxpayer's Declaration (\"pink declaration\") with this employer and claim the basic taxpayer relief",h_taxDecl:"The declaration may be signed with only one employer at a time.",l_student:"I am a student (systematic preparation for a future profession)",l_doctoral:"I study a full-time doctoral programme",l_pension:"I receive a pension",l_pensionFrom:"Pension received since *",l_early:"It is an early old-age pension",l_reducedAge:"It is an old-age pension with reduced retirement age",l_healthRestr:"Health restriction (disability, OZZ)",l_hrFrom:"Granted from *",l_hrTo:"Granted until",l_ztp:"I hold a ZTP/P card",l_exec:"I have wage garnishment / insolvency",l_otherEmp:"I currently have another employer",l_children:"Children for tax credit",h_children:"Fill in only if you will claim the child tax credit for children living with you.",b_addChild:"+ Add child",c_first:"Child's first name *",c_last:"Child's surname *",c_rc:"Child's birth number",c_dob:"Date of birth *",c_order:"Order for the tax credit *",c_ztp:"The child holds a ZTP/P card",l_otherParent:"Another person in the household also supports the same children (e.g. the other parent)",l_rcOrDob:"Birth number / date of birth *",l_opEmployer:"This person's employer",
+s_prev:"9. Previous employment",l_prevEmp:"Last employer / activity before joining",l_prevState:"Before joining I was",
+s_emp:"10. Job classification – filled in by the employer",h_emp:"Required by JMHZ. Filled in by the employer / payroll accountant – leave empty if you do not know.",sum_emp:"Show employer data",l_contractDate:"Contract date *",l_empOrder:"Order of this relationship with the employer *",l_fixedTerm:"Duration *",l_endDate:"Agreed until",l_probation:"Probation until",l_isco:"CZ-ISCO code (5 digits) *",l_weeklyHours:"Agreed weekly working hours",l_manager:"Managerial employee *",l_workMode:"Shift mode *",l_contOp:"Continuous operation *",l_smallScope:"Small-scope employment *",l_contractPlace:"Place of work per contract *",l_workCity:"Municipality of the place of work *",l_workCityCode:"Municipality code (ČSÚ) *",l_expectedPlaces:"Expected places of work (foreigners) *",l_reqEdu:"Education required for the job (foreigners) *",l_personalNumber:"Personnel number",
+s_consent:"11. Declaration & consent",l_truthful:"I declare that all information provided is true and complete. I will report any changes to my employer without delay.",l_gdpr:"I acknowledge that my personal data will be processed for establishing the employment relationship, payroll and HR administration and the employer's legal obligations (unified monthly employer report – registration with ČSSZ, health insurer, labour office) under Art. 6(1)(b) and (c) GDPR. Photos of documents may be processed automatically (text recognition) by the employer's processor to pre-fill this form.",l_note:"Note / message for the payroll accountant",
+chk_title:"Completeness check (JMHZ / PAMICA)",chk_ok:"✓ All mandatory data are filled in.",chk_missing:"Missing or invalid ({n}):",chk_emp:"To be completed by the employer ({n}):",
+b_submit:"Submit questionnaire",e_form:"Please check the highlighted fields.",b_sending:"Sending…",
+ok_title:"Questionnaire submitted",ok_text:"Thank you. The payroll accountant will process your data and contact you if needed.",e_file:"File is too large (max 5 MB)",dl_info:"Server submission is not configured. Data files were downloaded – please e-mail them to the payroll accountant.",
+e_req:"Required",e_rc:"Birth number is not valid",e_rcDob:"Birth number does not match the date of birth",e_rcSex:"Birth number does not match the sex",e_latin:"Please use Latin script",e_zipCz:"Czech postcode: 5 digits, not starting with 0, 8 or 9",e_numCz:"Czech address: number only (max 4 digits, no slash)",e_email:"Invalid e-mail",e_phone:"Invalid phone number",e_acc:"Invalid account number",e_bank:"Bank code has 4 digits",e_iban:"Invalid IBAN",e_dateOrder:"The \"until\" date must be after the \"from\" date",e_isco:"CZ-ISCO code has 5 digits",e_obec:"Municipality code has 6 digits",e_age:"Employee must be at least 15 (DPP: 14)",e_expired:"Validity ends before the start date",e_ecp:"EČP has 10 digits",e_dpp:"Small-scope employment cannot apply to DPP",e_cyr:"Please use Latin script"}
 };
 
-/* ===== STÁTY ===== */
-const COUNTRIES=[["CZ","Česko / Czechia"],["UA","Україна / Ukraine"],["SK","Slovensko / Slovakia"],["PL","Polska / Poland"],["RO","România / Romania"],["BG","България / Bulgaria"],["MD","Moldova"],["HU","Magyarország / Hungary"],["DE","Deutschland / Germany"],["AT","Österreich / Austria"],["BY","Беларусь / Belarus"],["RU","Россия / Russia"],["KZ","Қазақстан / Kazakhstan"],["UZ","Oʻzbekiston / Uzbekistan"],["GE","საქართველო / Georgia"],["AM","Հայաստան / Armenia"],["VN","Việt Nam / Vietnam"],["MN","Монгол / Mongolia"],["RS","Srbija / Serbia"],["MK","Македонија / N. Macedonia"],["IN","India"],["PH","Philippines"],["OTHER","— jiný / інша / other —"]];
-
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+/* ===================================================================
+   POMOCNÉ FUNKCE
+   =================================================================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=n=>document.querySelector(`#f [name="${n}"]`);
 let lang="cs";
+const T=k=>(I18N[lang][k]??I18N.cs[k]??k);
+const LI={cs:1,uk:2,en:3};
+const val=n=>{const e=F(n);if(!e)return"";if(e.type==="checkbox")return e.checked;if(e.type==="radio"){const c=document.querySelector(`#f [name="${n}"]:checked`);return c?c.value:"";}return (e.value||"").trim();};
+const digits=s=>String(s||"").replace(/\D/g,"");
+const show=(sel,on)=>{const e=typeof sel==="string"?$(sel):sel;if(e)e.classList.toggle("hidden",!on);};
+const isCz=()=>val("citizenship")==="CZ";
+const isForeign=()=>!!val("citizenship")&&!isCz();
+const isFreeByCit=()=>FREE_BY_CITIZENSHIP.has(val("citizenship"));
+function countryName(c){
+  try{return new Intl.DisplayNames([lang==="uk"?"uk":lang],{type:"region"}).of(c)||c;}catch(e){return c;}
+}
 
+/* ---- výplň selectů ---- */
+function fillCountrySelect(s){
+  const cur=s.value,mode=s.dataset.countries;
+  const coll=new Intl.Collator(lang);
+  let codes=C_STAT.filter(c=>!(mode==="nocz"&&c==="CZ"));
+  const top=TOP_COUNTRIES.filter(c=>codes.includes(c));
+  const rest=codes.filter(c=>!top.includes(c)).map(c=>[c,countryName(c)]).sort((a,b)=>coll.compare(a[1],b[1]));
+  let h='<option value=""></option>'+top.map(c=>`<option value="${c}">${countryName(c)}</option>`).join("")+'<option disabled>──────────</option>'+rest.map(([c,n])=>`<option value="${c}">${n}</option>`).join("");
+  if(mode==="nocit")h+=`<option value="XX">${lang==="cs"?"bez státního občanství":lang==="uk"?"без громадянства":"stateless"}</option>`;
+  s.innerHTML=h;s.value=cur;
+}
+function fillOptSelect(s){
+  const list=OPTS[s.dataset.opts],cur=s.value;
+  const hasEmpty=list.some(o=>o[0]==="");
+  s.innerHTML=(hasEmpty?"":'<option value=""></option>')+list.map(o=>`<option value="${o[0]}">${o[LI[lang]]??o[1]}</option>`).join("");
+  s.value=cur;
+}
+
+/* ---- jazyk ---- */
 function applyLang(l){
   lang=l;document.documentElement.lang=l;
   $$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===l));
-  $$("[data-i]").forEach(el=>{const t=I18N[l][el.dataset.i];if(t)el.innerHTML=t.replace(/\*/g,'<span class="req">*</span>');});
+  $$("[data-i]").forEach(el=>{const t=I18N[l][el.dataset.i];if(t)el.innerHTML=esc(t).replace(/\*$/,'<span class="req">*</span>');});
+  $$("select[data-countries]").forEach(fillCountrySelect);
+  $$("select[data-opts]").forEach(fillOptSelect);
+  $$("#children .child").forEach(relabelChild);
+  $$(".auto-note").forEach(n=>n.textContent=T("auto_note"));
+  runCheck(false);
 }
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 $$(".lang button").forEach(b=>b.onclick=()=>applyLang(b.dataset.lang));
 
-/* stát selecty */
-["countryOfBirth","citizenship","passportCountry","permCountry"].forEach(n=>{
-  const s=document.querySelector(`[name=${n}]`);if(!s)return;
-  s.innerHTML='<option value=""></option>'+COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
-});
-document.querySelector("[name=permCountry]").value="CZ";
-
-/* klient z URL: ?klient=Nazev */
-const urlP=new URLSearchParams(location.search);
-const klient=urlP.get("klient")||urlP.get("firma")||"";
-if(klient)$("#clientName").textContent=klient;
-
-/* občanství → přepínání sekcí */
-const citizenSel=document.querySelector("[name=citizenship]");
-function updateForeign(){
-  const cz=citizenSel.value==="CZ";
-  $("#czDoc").classList.toggle("hidden",!cz);
-  $("#foreignDoc").classList.toggle("hidden",cz);
-  $("#foreignFiles").classList.toggle("hidden",cz);
-  document.querySelector("[name=idCardNumber]").required=cz;
-  ["passportNumber","passportExpiry","passportCountry","residenceType"].forEach(n=>document.querySelector(`[name=${n}]`).required=!cz&&citizenSel.value!=="");
-  document.querySelector("[name=birthNumber]").required=cz;
+/* ===================================================================
+   VIDITELNOST SEKCÍ
+   =================================================================== */
+function refresh(){
+  const cit=val("citizenship"),cz=cit==="CZ",foreign=!!cit&&!cz;
+  show("#docNeedCit",!cit);
+  show("#czDoc",cz);show("#foreignDoc",foreign);
+  show("#ecpBox",foreign);
+  const freeCit=isFreeByCit();
+  show("#euInfo",foreign&&freeCit);show("#workAuthBox",foreign&&!freeCit);
+  const wa=val("workAuth"),m=WORKAUTH_MAP[wa]||{};
+  show("#freeReasonBox",wa==="free_other");
+  show("#permitBox",foreign&&!freeCit&&m.free===false);
+  show("#permitOfficeBox",m.permit==="1");
+  show("#stayBox",foreign);
+  // adresy
+  const pc=val("permCountry");
+  show("#permRegionBox",pc&&pc!=="CZ");
+  show("#czStayBox",pc&&pc!=="CZ");
+  show("#crossBorderL",CROSS_BORDER.has(pc));
+  if(!CROSS_BORDER.has(pc)&&F("crossBorder").checked)F("crossBorder").checked=false;
+  show("#czStayFields",!val("crossBorder"));
+  show("#contactBox",val("hasContact"));
+  // pojištění
+  show("#foreignLawBox",val("foreignLaw"));
+  show("#foreignInsBox",val("hasForeignIns"));
+  // výplata
+  const acc=val("payMethod")==="account";show("#bankBox",acc);
+  const iban=val("accFormat")==="iban";show("#czAcc",!iban);show("#ibanAcc",iban);
+  // daně
+  const tr=val("taxResidence");show("#taxResBox",tr&&tr!=="CZ");show("#resAddrBox",tr&&tr!=="CZ"&&!val("resSameAsPerm"));
+  show("#doctoralL",val("isStudent"));
+  const pt=val("pensionType");show("#pensionBox",!!pt);show("#oldAgeBox",pt==="1");
+  show("#restrBox",!!val("healthRestriction"));
+  show("#childrenSec",val("taxDeclaration"));
+  show("#otherParentWrap",$$("#children .child").length>0);
+  show("#otherParentBox",val("otherParent"));
+  // zaměstnavatel
+  show("#empForeignBox",foreign);
 }
-citizenSel.onchange=updateForeign;
 
-/* CZ adresa toggle */
-$("#czAddrSame").onchange=e=>{
-  $("#czAddrBox").classList.toggle("hidden",e.target.checked);
-  ["czStreet","czHouseNumber","czCity","czZip"].forEach(n=>document.querySelector(`[name=${n}]`).required=!e.target.checked);
-};
-
-/* výplata */
-$$("[name=payMethod]").forEach(r=>r.onchange=()=>{$("#bankBox").classList.toggle("hidden",document.querySelector("[name=payMethod]:checked").value!=="account");});
-$$("[name=accFormat]").forEach(r=>r.onchange=()=>{
-  const iban=document.querySelector("[name=accFormat]:checked").value==="iban";
-  $("#czAcc").classList.toggle("hidden",iban);$("#ibanAcc").classList.toggle("hidden",!iban);
-});
-
-/* validace rodného čísla */
-function validRC(rc){
-  rc=rc.replace(/\D/g,"");
-  if(rc.length<9||rc.length>10)return false;
-  if(rc.length===10&&(+rc)%11!==0)return false;
-  let m=+rc.substr(2,2);if(m>50)m-=50;if(m>20)m-=20;
-  return m>=1&&m<=12;
-}
-const rcInput=document.querySelector("[name=birthNumber]");
-rcInput.onblur=()=>{
-  const bad=rcInput.value&&!validRC(rcInput.value);
-  rcInput.classList.toggle("invalid",bad);
-  rcInput.parentElement.querySelector(".err-msg").style.display=bad?"block":"none";
-};
-/* RČ → autodoplnění data narození a pohlaví */
-rcInput.oninput=()=>{
-  const rc=rcInput.value.replace(/\D/g,"");
-  if(rc.length>=6){
-    let y=+rc.substr(0,2),m=+rc.substr(2,2),d=+rc.substr(4,2),f=false;
-    if(m>50){m-=50;f=true}if(m>20){m-=20}
-    y+= (rc.length===9? (y<54?1900:1800) : (y<54?2000:1900));
-    if(m>=1&&m<=12&&d>=1&&d<=31){
-      const dob=document.querySelector("[name=dateOfBirth]");
-      if(!dob.value)dob.value=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-      const sx=document.querySelector(`[name=sex][value=${f?"woman":"man"}]`);
-      if(!document.querySelector("[name=sex]:checked"))sx.checked=true;
-    }
-  }
-};
-
-/* děti */
+/* ===================================================================
+   DĚTI
+   =================================================================== */
 let childN=0;
-$("#addChild").onclick=()=>{
-  childN++;
-  const d=document.createElement("div");d.className="child";
-  d.innerHTML=`<button type="button" class="rm">✕</button>
-    <label>${I18N[lang].c_name}</label><input type="text" name="child_name_${childN}">
-    <label>${I18N[lang].c_rc}</label><input type="text" name="child_rc_${childN}">`;
-  d.querySelector(".rm").onclick=()=>d.remove();
-  $("#children").appendChild(d);
-};
+function relabelChild(d){
+  const n=d.dataset.n;
+  d.querySelector(".lb-first").innerHTML=lbl("c_first");d.querySelector(".lb-last").innerHTML=lbl("c_last");
+  d.querySelector(".lb-rc").innerHTML=lbl("c_rc");d.querySelector(".lb-dob").innerHTML=lbl("c_dob");
+  d.querySelector(".lb-order").innerHTML=lbl("c_order");d.querySelector(".lb-ztp").textContent=T("c_ztp");
+  const s=d.querySelector(`[name=child_order_${n}]`);fillOptSelect(s);
+}
+function lbl(k){return esc(T(k)).replace(/\*$/,'<span class="req">*</span>');}
+function addChild(pref){
+  childN++;const n=childN;
+  const d=document.createElement("div");d.className="child";d.dataset.n=n;
+  d.innerHTML=`<button type="button" class="rm" aria-label="remove">✕</button>
+    <div class="row wrapS"><div class="f"><label class="lb-first"></label><input type="text" name="child_first_${n}" maxlength="32" data-latin></div>
+    <div class="f"><label class="lb-last"></label><input type="text" name="child_last_${n}" maxlength="32" data-latin></div></div>
+    <div class="row wrapS"><div class="f"><label class="lb-rc"></label><input type="text" name="child_rc_${n}" inputmode="numeric" maxlength="11"></div>
+    <div class="f"><label class="lb-dob"></label><input type="date" name="child_dob_${n}"></div></div>
+    <div class="f"><label class="lb-order"></label><select name="child_order_${n}" data-opts="CHILDORDER"></select></div>
+    <label class="check-l"><input type="checkbox" name="child_ztp_${n}"><span class="lb-ztp"></span></label>`;
+  d.querySelector(".rm").onclick=()=>{d.remove();refresh();runCheck(false);};
+  $("#children").appendChild(d);relabelChild(d);
+  const cnt=$$("#children .child").length;d.querySelector(`[name=child_order_${n}]`).value=String(Math.min(cnt,3));
+  const rc=d.querySelector(`[name=child_rc_${n}]`);
+  rc.addEventListener("input",()=>{const p=parseRC(rc.value);const dob=d.querySelector(`[name=child_dob_${n}]`);if(p&&!dob.value)dob.value=p.dob;});
+  if(pref)Object.entries(pref).forEach(([k,v])=>{const e=d.querySelector(`[name=child_${k}_${n}]`);if(e)e.type==="checkbox"?e.checked=!!v:e.value=v;});
+  refresh();
+}
+$("#addChild").onclick=()=>addChild();
+function getChildren(){
+  return $$("#children .child").map(c=>{const n=c.dataset.n,g=k=>{const e=c.querySelector(`[name=child_${k}_${n}]`);return e.type==="checkbox"?e.checked:e.value.trim();};
+    return {name:(g("first")+" "+g("last")).trim(),firstName:g("first"),surname:g("last"),birthNumber:g("rc"),dateOfBirth:g("dob"),order:g("order"),ztp:g("ztp")};}).filter(c=>c.firstName||c.surname);
+}
+
+/* ===================================================================
+   VALIDACE – rodné číslo, účty, adresy
+   =================================================================== */
+function parseRC(rc){
+  rc=digits(rc);
+  if(rc.length<9||rc.length>10)return null;
+  let y=+rc.substr(0,2),m=+rc.substr(2,2),d=+rc.substr(4,2),female=false;
+  if(m>70){m-=70;female=true}else if(m>50){m-=50;female=true}else if(m>20){m-=20}
+  if(d>40)d-=40; // cizinci s náhradním RČ
+  if(rc.length===9){if(y>=54)return null;y+=1900;}
+  else{
+    const num=+rc.substr(0,9),c=+rc[9];let mod=num%11;if(mod===10)mod=0;
+    if(mod!==c)return null;
+    y+=y<54?2000:1900;
+  }
+  if(m<1||m>12||d<1||d>31)return null;
+  const dt=new Date(Date.UTC(y,m-1,d));if(dt.getUTCMonth()!==m-1)return null;
+  return {dob:`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`,female};
+}
+function formatRC(rc){rc=digits(rc);return rc.length>6?rc.slice(0,6)+"/"+rc.slice(6):rc;}
+function validCzAccount(acc){
+  const m=String(acc).replace(/\s/g,"").match(/^(?:(\d{1,6})-)?(\d{2,10})$/);if(!m)return false;
+  const w=[6,3,7,9,10,5,8,4,2,1];
+  const chk=(s,len)=>{s=s.padStart(len,"0");const ww=w.slice(10-len);let sum=0;for(let i=0;i<len;i++)sum+=(+s[i])*ww[i];return sum%11===0;};
+  return (!m[1]||chk(m[1],6))&&chk(m[2],10)&&+m[2]>0;
+}
+function validIBAN(iban){
+  iban=iban.replace(/\s/g,"").toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban))return false;
+  const r=(iban.slice(4)+iban.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);
+  let mod=0;for(const ch of r)mod=(mod*10+(+ch))%97;return mod===1;
+}
+const CYR=/[Ѐ-ӿ]/;
+function ageAt(dob,date){const a=new Date(dob),b=new Date(date);let y=b.getFullYear()-a.getFullYear();if(b.getMonth()<a.getMonth()||(b.getMonth()===a.getMonth()&&b.getDate()<a.getDate()))y--;return y;}
+
+/* ===================================================================
+   KONTROLA ÚPLNOSTI (podmínky REGZEC – akce A1 a PAMICA)
+   =================================================================== */
+// level: "e" = chyba zaměstnance (blokuje odeslání), "i" = doplní zaměstnavatel (blokuje jen v režimu zaměstnavatele)
+function collectIssues(){
+  const I=[];
+  const add=(name,key,level="e")=>{const el=typeof name==="string"?F(name):name;if(el)I.push({el,key,level});};
+  const req=(name,level)=>{if(!val(name))add(name,"e_req",level);};
+  const vis=n=>{const e=F(n);return e&&e.closest(".hidden")===null;};
+  const reqV=(name,level)=>{if(vis(name))req(name,level);};
+  const cit=val("citizenship"),cz=cit==="CZ",foreign=!!cit&&!cz;
+
+  ["employmentKind","startDate","position","firstName","surname","maidenName","sex","dateOfBirth","placeOfBirth","countryOfBirth","citizenship","maritalStatus","phone","email","education",
+   "permCountry","permHouseNumber","permCity","permZip","healthInsurance","taxResidence"].forEach(n=>req(n));
+  // latinka
+  $$("#f [data-latin]").forEach(e=>{if(e.value&&CYR.test(e.value)&&e.closest(".hidden")===null)add(e,"e_latin");});
+  // RČ
+  const rc=val("birthNumber");
+  if(cz&&!rc)add("birthNumber","e_req");
+  if(rc){const p=parseRC(rc);if(!p)add("birthNumber","e_rc");else{
+    if(val("dateOfBirth")&&p.dob!==val("dateOfBirth"))add("birthNumber","e_rcDob");
+    if(val("sex")&&(p.female!==(val("sex")==="woman")))add("birthNumber","e_rcSex");}}
+  if(val("ecp")&&digits(val("ecp")).length!==10)add("ecp","e_ecp");
+  if(val("email")&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(val("email")))add("email","e_email");
+  if(val("phone")&&!/^\+?[\d\s()-]{9,16}$/.test(val("phone")))add("phone","e_phone");
+  if(val("dateOfBirth")&&val("startDate")){const a=ageAt(val("dateOfBirth"),val("startDate"));if(a<(val("employmentKind")==="DPP"?14:15))add("dateOfBirth","e_age");}
+  // doklady
+  if(cz)req("idCardNumber");
+  if(foreign){
+    ["docType","passportNumber","passportCountry","docIssuer"].forEach(n=>req(n));
+    if(val("passportExpiry")&&val("startDate")&&val("passportExpiry")<val("startDate"))add("passportExpiry","e_expired");
+    if(!isFreeByCit()){
+      req("workAuth");
+      reqV("freeReason");
+      ["permitNumber","permitFrom","permitTo","permitOffice"].forEach(n=>reqV(n));
+      if(val("permitFrom")&&val("permitTo")&&val("permitTo")<=val("permitFrom"))add("permitTo","e_dateOrder");
+      if(vis("permitTo")&&val("permitTo")&&val("startDate")&&val("permitTo")<val("startDate"))add("permitTo","e_expired");
+    }
+    if(!EEA.has(cit)){req("stayFrom");req("stayTo");}
+    if(val("stayFrom")&&val("stayTo")&&val("stayTo")<=val("stayFrom"))add("stayTo","e_dateOrder");
+    if(val("stayTo")&&val("startDate")&&val("stayTo")<val("startDate"))add("stayTo","e_expired");
+  }
+  // adresy
+  addrCheck("perm",val("permCountry"),true,add);
+  if(vis("czCity")){addrCheck("cz","CZ",true,add);}
+  if(val("hasContact")){req("ctCountry");addrCheck("ct",val("ctCountry"),true,add);}
+  // pojištění
+  if(val("foreignLaw"))req("foreignLawState");
+  if(val("hasForeignIns")){["fiSpec","fiName","fiCountry"].forEach(n=>req(n));if(val("fiStreet")||val("fiHouseNumber"))addrCheck("fi",val("fiCountry"),true,add,true);}
+  // výplata
+  if(val("payMethod")==="account"){
+    if(val("accFormat")==="iban"){if(!val("iban"))add("iban","e_req");else if(!validIBAN(val("iban")))add("iban","e_iban");}
+    else{if(!val("accountNumber"))add("accountNumber","e_req");else if(!validCzAccount(val("accountNumber")))add("accountNumber","e_acc");
+      if(!val("bankCode"))add("bankCode","e_req");else if(!/^\d{4}$/.test(val("bankCode")))add("bankCode","e_bank");}
+  }
+  // daňová rezidence
+  if(val("taxResidence")&&val("taxResidence")!=="CZ"){req("taxIdType");req("taxIdNumber");if(!val("resSameAsPerm"))addrCheck("res",val("taxResidence"),true,add);}
+  // důchod, zdravotní omezení
+  if(val("pensionType"))req("pensionFrom");
+  if(val("healthRestriction")){req("hrFrom");if(val("hrTo")&&val("hrFrom")&&val("hrTo")<=val("hrFrom"))add("hrTo","e_dateOrder");}
+  // děti
+  if(val("taxDeclaration")){
+    $$("#children .child").forEach(c=>{const n=c.dataset.n,g=k=>c.querySelector(`[name=child_${k}_${n}]`);
+      ["first","last","dob","order"].forEach(k=>{if(!g(k).value.trim())add(g(k),"e_req");});
+      if(g("rc").value){const p=parseRC(g("rc").value);if(!p)add(g("rc"),"e_rc");else if(g("dob").value&&p.dob!==g("dob").value)add(g("rc"),"e_rcDob");}
+      if(CYR.test(g("first").value+g("last").value))add(g("first"),"e_latin");});
+    if(val("otherParent"))["opFirstName","opSurname","opBirthNumber"].forEach(n=>reqV(n));
+  }
+  // údaje zaměstnavatele
+  const E="i";
+  ["contractDate","employmentOrder","fixedTerm","iscoCode","isManager","workMode","continuousOp","smallScope","contractPlace","workCity","workCityCode"].forEach(n=>req(n,E));
+  if(foreign){req("expectedPlaces",E);req("requiredEducation",E);}
+  if(val("iscoCode")&&!/^\d{5}$/.test(val("iscoCode")))add("iscoCode","e_isco",E);
+  if(val("workCityCode")&&!/^\d{6}$/.test(val("workCityCode")))add("workCityCode","e_obec",E);
+  if(val("employmentKind")==="DPP"&&val("smallScope")==="A")add("smallScope","e_dpp",E);
+  if(val("fixedTerm")==="def"&&!val("endDate"))add("endDate","e_req",E);
+  // souhlasy
+  ["truthful","gdpr"].forEach(id=>{const e=$("#"+id);if(!e.checked)I.push({el:e,key:"e_req",level:"e"});});
+  return I;
+}
+// Pravidla adresy REGZEC: č. p., obec, PSČ (+ stát) jsou povinné; u CZ adresy č. p. max 4 číslice, PSČ 5 číslic (ne 0/8/9)
+function addrCheck(p,country,required,add,noStreetReq){
+  const g=k=>val(p+k);const has=["Street","HouseNumber","City","Zip"].some(k=>g(k));
+  if(!required&&!has)return;
+  ["HouseNumber","City","Zip"].forEach(k=>{if(!g(k))add(p+k,"e_req");});
+  if(country==="CZ"){
+    if(g("HouseNumber")&&!/^\d{1,4}$/.test(g("HouseNumber")))add(p+"HouseNumber","e_numCz");
+    if(g("Zip")&&!/^[1-7]\d{4}$/.test(g("Zip").replace(/\s/g,"")))add(p+"Zip","e_zipCz");
+    if(F(p+"OrientNumber")&&g("OrientNumber")&&!/^\d{1,3}[a-zA-Z]?$/.test(g("OrientNumber")))add(p+"OrientNumber","e_numCz");
+  }
+}
+
+function fieldLabel(el){
+  const f=el.closest(".f");let t=f?.querySelector("label")?.textContent||el.closest("label")?.textContent||el.name||"";
+  return t.replace(/\*\s*$/,"").trim().slice(0,80);
+}
+function clearMarks(){
+  $$("#f .invalid").forEach(e=>e.classList.remove("invalid"));
+  $$("#f .err-msg.dyn").forEach(e=>e.remove());
+}
+function runCheck(mark){
+  const issues=collectIssues();
+  const blocking=issues.filter(i=>i.level==="e"||CONFIG.employerMode),info=issues.filter(i=>i.level==="i"&&!CONFIG.employerMode);
+  const list=$("#checkList");list.innerHTML="";
+  $("#checkSummary").innerHTML=blocking.length?`<span class="lvl-e">${esc(T("chk_missing").replace("{n}",blocking.length))}</span>`:`<span class="ok">${esc(T("chk_ok"))}</span>`;
+  const seen=new Set();
+  const addLi=(i,cls)=>{const k=(i.el.name||i.el.id)+i.key;if(seen.has(k))return;seen.add(k);
+    const li=document.createElement("li");li.className=cls;li.textContent=`${cls==="lvl-e"?"✗":"ℹ"} ${fieldLabel(i.el)} – ${T(i.key)}`;
+    li.onclick=()=>focusField(i.el);list.appendChild(li);};
+  blocking.slice(0,40).forEach(i=>addLi(i,"lvl-e"));
+  if(info.length){const h=document.createElement("li");h.className="lvl-i";h.style.fontWeight="600";h.textContent=T("chk_emp").replace("{n}",info.length);list.appendChild(h);info.forEach(i=>addLi(i,"lvl-i"));}
+  if(mark){
+    clearMarks();
+    blocking.forEach(i=>{
+      let target=i.el;
+      if(target.type==="radio")target=target.closest(".radio-g");
+      else if(target.type==="checkbox")target=target.closest(".check-l")||target;
+      target.classList.add("invalid");
+      if(i.el.type!=="checkbox"&&i.el.type!=="radio"){
+        const box=i.el.closest(".f");if(box&&!box.querySelector(".err-msg.dyn")){const m=document.createElement("div");m.className="err-msg dyn";m.textContent=T(i.key);box.appendChild(m);}
+      }
+    });
+  }
+  return blocking;
+}
+function focusField(el){
+  const det=el.closest("details");if(det)det.open=true;
+  const t=el.type==="radio"?el.closest(".radio-g"):el;
+  window.scrollTo({top:t.getBoundingClientRect().top+scrollY-110,behavior:"smooth"});
+  setTimeout(()=>{try{el.focus({preventScroll:true});}catch(e){}},350);
+}
+
+/* progress bar */
+function updateProgress(){
+  const all=collectIssues().filter(i=>i.level==="e").length;
+  const base=26;$("#pbar").style.width=Math.max(0,Math.round((1-Math.min(all,base)/base)*100))+"%";
+}
+
+/* ===================================================================
+   UDÁLOSTI
+   =================================================================== */
+let chkT;
+document.addEventListener("input",e=>{
+  if(e.target.classList?.contains("auto")){e.target.classList.remove("auto");e.target.closest(".f")?.querySelector(".auto-note")?.remove();}
+  if(e.target.closest?.("#f")&&e.target.classList.contains("invalid")){e.target.classList.remove("invalid");e.target.closest(".f")?.querySelector(".err-msg.dyn")?.remove();}
+  clearTimeout(chkT);chkT=setTimeout(()=>{runCheck(false);updateProgress();},250);
+});
+document.addEventListener("change",e=>{
+  if(!e.target.closest?.("#f"))return;
+  if(e.isTrusted)delete e.target.dataset.dflt;
+  refresh();
+  if(e.target.type==="radio")e.target.closest(".radio-g")?.classList.remove("invalid");
+  clearTimeout(chkT);chkT=setTimeout(()=>{runCheck(false);updateProgress();},150);
+});
+// RČ → datum narození a pohlaví
+F("birthNumber").addEventListener("input",()=>{
+  const p=parseRC(F("birthNumber").value);if(!p)return;
+  if(!val("dateOfBirth"))F("dateOfBirth").value=p.dob;
+  if(!val("sex"))document.querySelector(`#f [name=sex][value=${p.female?"woman":"man"}]`).checked=true;
+});
+F("birthNumber").addEventListener("blur",()=>{const v=F("birthNumber").value;if(parseRC(v))F("birthNumber").value=formatRC(v);});
+// rodné příjmení = příjmení, pokud nevyplněno
+F("surname").addEventListener("blur",()=>{if(!val("maidenName")&&val("surname")){F("maidenName").value=val("surname");}});
+// stát narození / trvalého bydliště / rezidence podle občanství
+F("citizenship").addEventListener("change",()=>{
+  const c=val("citizenship");if(!c||c==="XX")return;
+  const dflt=(n,v)=>{const e=F(n);if(!e.value||e.dataset.dflt){e.value=v;e.dataset.dflt="1";}};
+  dflt("countryOfBirth",c);
+  if(c!=="CZ"){dflt("passportCountry",c);dflt("docType",EU.has(c)?"I":"P");}
+  if(c!=="CZ"&&F("permCountry").dataset.dflt&&!val("permCity"))dflt("permCountry",c);
+  refresh();
+});
+F("workAuth").addEventListener("change",()=>{
+  const m=WORKAUTH_MAP[val("workAuth")];if(m&&m.reason&&val("workAuth")!=="free_other")F("freeReason").value=m.reason;
+});
+F("employmentKind").closest(".radio-g").addEventListener("change",()=>{if(val("employmentKind")==="DPP"&&!val("smallScope"))F("smallScope").value="N";});
+F("fixedTerm").addEventListener("change",refresh);
 
 /* file boxy */
 $$(".file-box input").forEach(inp=>{
   inp.onchange=()=>{
     const box=inp.closest(".file-box");
     for(const f of inp.files){
-      if(f.size>CONFIG.maxFileMB*1048576){alert(I18N[lang].e_file);inp.value="";box.classList.remove("has");return;}
+      if(f.size>CONFIG.maxFileMB*1048576){alert(T("e_file"));inp.value="";box.classList.remove("has");return;}
     }
-    box.classList.toggle("has",inp.files.length>0);
-    if(inp.files.length)box.querySelector("span").textContent="✓ "+[...inp.files].map(f=>f.name).join(", ");
+    box.classList.toggle("has",inp.files.length>0);box.classList.remove("invalid");
+    const sp=box.querySelector("span");
+    if(inp.files.length){sp.removeAttribute("data-i");sp.textContent="✓ "+[...inp.files].map(f=>f.name).join(", ");}
+    scheduleExtract();
   };
 });
 
-/* progress bar */
-document.addEventListener("input",()=>{
-  const reqs=[...$$("#f [required]")].filter(e=>e.offsetParent!==null||e.type==="radio");
-  const done=reqs.filter(e=>e.type==="checkbox"?e.checked:e.type==="radio"?document.querySelector(`[name=${e.name}]:checked`):e.value).length;
-  $("#pbar").style.width=(reqs.length?Math.round(done/reqs.length*100):0)+"%";
-});
+/* ===================================================================
+   ČTENÍ DOKLADŮ
+   1) Apps Script (akce "extract") → Claude (vision) – čte celé doklady
+   2) záložně lokálně Tesseract.js – jen strojově čitelná zóna (MRZ)
+   =================================================================== */
+let extractT,extracting=false;
+function scheduleExtract(){clearTimeout(extractT);extractT=setTimeout(()=>extractFromDocs(),900);}
+$("#ocrBtn").onclick=()=>extractFromDocs(true);
 
-/* soubor → base64 */
+function setStatus(msg,busy){const s=$("#ocrStatus");s.textContent=msg||"";s.classList.toggle("busy",!!busy);}
+
+/* zmenšení obrázku před odesláním ke čtení */
+function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{res(i);};i.onerror=rej;i.src=u;});}
+async function shrink(file,max=2000,q=0.85){
+  const img=await loadImage(file);
+  const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return {canvas:c,data:c.toDataURL("image/jpeg",q).split(",")[1],type:"image/jpeg"};
+}
 const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({name:f.name,type:f.type,data:r.result.split(",")[1]});r.onerror=rej;r.readAsDataURL(f);});
 
-/* odeslání */
+function docFiles(){
+  const out=[];
+  $$(".file-box input").forEach(inp=>{for(const f of inp.files)out.push({slot:inp.dataset.slot,file:f});});
+  return out;
+}
+
+async function extractFromDocs(manual){
+  const files=docFiles().filter(x=>x.slot!=="other"||manual);
+  if(!files.length){if(manual)setStatus(T("ocr_nofile"));return;}
+  if(extracting)return;extracting=true;$("#ocrBtn").disabled=true;
+  let result=null,warn="";
+  try{
+    if(CONFIG.scriptUrl&&CONFIG.aiExtract){
+      setStatus(T("ocr_busy"),true);
+      try{
+        const payload={action:"extract",lang,files:[]};
+        for(const x of files){
+          if(x.file.type==="application/pdf"){const b=await toB64(x.file);payload.files.push({slot:x.slot,name:x.file.name,type:"application/pdf",data:b.data});}
+          else if(x.file.type.startsWith("image/")){const s=await shrink(x.file);payload.files.push({slot:x.slot,name:x.file.name,type:s.type,data:s.data});}
+        }
+        const r=await fetch(CONFIG.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+        const j=await r.json();
+        if(j&&j.ok&&j.fields){result=j.fields;warn=j.warnings||"";}
+      }catch(e){console.warn("AI extract failed",e);}
+    }
+    if(!result){
+      setStatus(T("ocr_busyLocal"),true);
+      try{result=await localMRZ(files);}catch(e){console.warn("MRZ failed",e);}
+    }
+    if(!result){setStatus(T("ocr_fail"));return;}
+    const n=applyExtracted(result);
+    setStatus((n?T("ocr_done").replace("{n}",n):T("ocr_none"))+(warn?" "+T("ocr_warn")+warn:""));
+  }finally{extracting=false;$("#ocrBtn").disabled=false;}
+}
+
+/* Vložení načtených údajů – jen do prázdných (nebo dříve automaticky vyplněných) polí */
+const EXTRACT_FIELDS=["firstName","surname","maidenName","titleBefore","titleAfter","sex","dateOfBirth","placeOfBirth","countryOfBirth","citizenship","maritalStatus","birthNumber",
+ "idCardNumber","docType","passportNumber","passportExpiry","passportCountry","docIssuer","workAuth","residenceNumber","stayFrom","stayTo","permitNumber","permitFrom","permitTo","permitOffice",
+ "permCountry","permStreet","permHouseNumber","permOrientNumber","permCity","permZip","permRegion","czStreet","czHouseNumber","czOrientNumber","czCity","czZip","healthInsurance","insuranceNumber"];
+function setField(name,v){
+  const el=F(name);if(!el||v==null||v==="")return false;
+  v=String(v).trim();if(!v)return false;
+  if(el.type==="radio"){
+    if(document.querySelector(`#f [name=${name}]:checked`)&&!el.closest(".radio-g").classList.contains("auto"))return false;
+    const r=document.querySelector(`#f [name=${name}][value="${CSS.escape(v)}"]`);if(!r)return false;r.checked=true;markAuto(r.closest(".radio-g"));return true;
+  }
+  if(el.value&&!el.classList.contains("auto")&&!el.dataset.dflt)return false;
+  if(el.tagName==="SELECT"&&![...el.options].some(o=>o.value===v))return false;
+  if(el.type==="date"&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+  el.value=v;delete el.dataset.dflt;markAuto(el);return true;
+}
+function markAuto(el){
+  el.classList.add("auto");
+  const box=el.closest(".f");if(box&&!box.querySelector(".auto-note")){const n=document.createElement("div");n.className="auto-note";n.textContent=T("auto_note");box.appendChild(n);}
+}
+function applyExtracted(r){
+  let n=0;
+  // občanství a stát jako první (ovlivní zobrazené sekce)
+  ["citizenship","permCountry"].forEach(k=>{if(setField(k,r[k]))n++;});
+  F("citizenship").dispatchEvent(new Event("change",{bubbles:true}));
+  refresh();
+  if(r.birthNumber)r.birthNumber=formatRC(r.birthNumber);
+  if(r.permZip&&r.permCountry==="CZ")r.permZip=digits(r.permZip);
+  if(r.czZip)r.czZip=digits(r.czZip);
+  for(const k of EXTRACT_FIELDS){if(k==="citizenship"||k==="permCountry")continue;if(setField(k,r[k]))n++;}
+  if(r.workAuth)F("workAuth").dispatchEvent(new Event("change",{bubbles:true}));
+  if(!val("maidenName")&&val("surname")){F("maidenName").value=val("surname");}
+  if(Array.isArray(r.children)&&r.children.length&&!$$("#children .child").length&&val("taxDeclaration")){r.children.forEach(c=>addChild({first:c.firstName,last:c.surname,rc:c.birthNumber,dob:c.dateOfBirth}));}
+  refresh();runCheck(false);updateProgress();
+  return n;
+}
+
+/* ---------- lokální čtení MRZ (ICAO 9303: TD1 – průkazy/pobytové karty, TD3 – pasy) ---------- */
+const ISO3={CZE:"CZ",UKR:"UA",SVK:"SK",POL:"PL",ROU:"RO",BGR:"BG",MDA:"MD",HUN:"HU",DEU:"DE",D:"DE",AUT:"AT",BLR:"BY",RUS:"RU",KAZ:"KZ",UZB:"UZ",GEO:"GE",ARM:"AM",AZE:"AZ",VNM:"VN",MNG:"MN",SRB:"RS",MKD:"MK",BIH:"BA",MNE:"ME",ALB:"AL",IND:"IN",PHL:"PH",GBR:"GB",GBD:"GB",USA:"US",TUR:"TR",ITA:"IT",FRA:"FR",ESP:"ES",PRT:"PT",NLD:"NL",BEL:"BE",HRV:"HR",SVN:"SI",LTU:"LT",LVA:"LV",EST:"EE",GRC:"GR",CHN:"CN",THA:"TH",IDN:"ID",KGZ:"KG",TJK:"TJ",TKM:"TM",NPL:"NP",BGD:"BD",PAK:"PK",LKA:"LK",NGA:"NG",EGY:"EG",MAR:"MA",TUN:"TN",BRA:"BR",MEX:"MX",COL:"CO",KOR:"KR",JPN:"JP",IRN:"IR",IRQ:"IQ",SYR:"SY",AFG:"AF",ISR:"IL",CHE:"CH",NOR:"NO",SWE:"SE",DNK:"DK",FIN:"FI",IRL:"IE",LUX:"LU",CYP:"CY",MLT:"MT",ISL:"IS",LIE:"LI",XXK:"XK",RKS:"XK",CAN:"CA",AUS:"AU"};
+function mrzCheck(s){const w=[7,3,1];let sum=0;for(let i=0;i<s.length;i++){const c=s[i];let v=c==="<"?0:/\d/.test(c)?+c:c.charCodeAt(0)-55;sum+=v*w[i%3];}return String(sum%10);}
+function mrzDate(s,future){if(!/^\d{6}$/.test(s))return"";let y=+s.slice(0,2);const now=new Date().getFullYear()%100;
+  y+=future?2000:(y>now?1900:2000);return `${y}-${s.slice(2,4)}-${s.slice(4,6)}`;}
+function mrzNames(s){const[a,b]=s.split("<<");const cap=x=>(x||"").split("<").filter(Boolean).map(w=>w[0]+w.slice(1).toLowerCase()).join(" ");return{surname:cap(a),firstName:cap(b)};}
+function fixDigits(s){return s.replace(/O/g,"0").replace(/I/g,"1").replace(/S/g,"5").replace(/B/g,"8").replace(/Z/g,"2");}
+function parseMRZ(text){
+  const lines=text.toUpperCase().replace(/[ \t«]/g,"").split(/\n+/).map(l=>l.replace(/[^A-Z0-9<]/g,"")).filter(l=>l.length>=28);
+  // TD3: 2×44
+  for(let i=0;i+1<lines.length;i++){
+    const l1=lines[i],l2=lines[i+1];
+    if(l1.length>=42&&l1[0]==="P"&&l2.length>=42){
+      const a=l1.padEnd(44,"<").slice(0,44),b=l2.padEnd(44,"<").slice(0,44);
+      const num=b.slice(0,9),dob=fixDigits(b.slice(13,19)),exp=fixDigits(b.slice(21,27));
+      if(mrzCheck(num)!==fixDigits(b[9])||mrzCheck(dob)!==fixDigits(b[19])||mrzCheck(exp)!==fixDigits(b[27]))continue;
+      const nm=mrzNames(a.slice(5));const issuing=a.slice(2,5).replace(/</g,""),nat=b.slice(10,13).replace(/</g,"");
+      const pn=b.slice(28,42).replace(/</g,"");
+      const r={...nm,docType:"P",passportNumber:num.replace(/</g,""),passportCountry:ISO3[issuing]||"",citizenship:ISO3[nat]||"",dateOfBirth:mrzDate(dob,false),
+        sex:b[20]==="F"?"woman":b[20]==="M"?"man":"",passportExpiry:mrzDate(exp,true)};
+      if(r.citizenship==="CZ"&&/^\d{9,10}$/.test(pn)&&parseRC(pn))r.birthNumber=pn;
+      return r;
+    }
+  }
+  // TD1: 3×30
+  for(let i=0;i+2<lines.length;i++){
+    const a=lines[i].padEnd(30,"<").slice(0,30),b=lines[i+1].padEnd(30,"<").slice(0,30),c=lines[i+2].padEnd(30,"<").slice(0,30);
+    if(!/^[ACI]/.test(a))continue;
+    const num=a.slice(5,14),dob=fixDigits(b.slice(0,6)),exp=fixDigits(b.slice(8,14));
+    if(mrzCheck(num)!==fixDigits(a[14])||mrzCheck(dob)!==fixDigits(b[6])||mrzCheck(exp)!==fixDigits(b[14]))continue;
+    const issuing=ISO3[a.slice(2,5).replace(/</g,"")]||"",nat=ISO3[b.slice(15,18).replace(/</g,"")]||"";
+    const r={...mrzNames(c),dateOfBirth:mrzDate(dob,false),sex:b[7]==="F"?"woman":b[7]==="M"?"man":"",citizenship:nat};
+    const docNo=num.replace(/</g,"");
+    if(issuing==="CZ"&&nat==="CZ"){r.idCardNumber=docNo;}
+    else if(issuing==="CZ"){r.residenceNumber=docNo;r.stayTo=mrzDate(exp,true);}
+    else{r.docType="I";r.passportNumber=docNo;r.passportCountry=issuing;r.passportExpiry=mrzDate(exp,true);}
+    return r;
+  }
+  return null;
+}
+let tessP=null;
+function loadTesseract(){
+  if(window.Tesseract)return Promise.resolve();
+  if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement("script");s.src=CONFIG.tesseractUrl;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  return tessP;
+}
+async function localMRZ(files){
+  const imgs=files.filter(x=>x.file.type.startsWith("image/")&&x.slot!=="insurance"&&x.slot!=="other");
+  if(!imgs.length)return null;
+  await loadTesseract();
+  const worker=await Tesseract.createWorker("eng");
+  await worker.setParameters({tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",tessedit_pageseg_mode:"6"});
+  const merged={};
+  try{
+    for(const x of imgs){
+      const {canvas}=await shrink(x.file,1800,0.95);
+      for(const frac of [0.42,0.6]){ // spodní část dokladu, kde bývá MRZ
+        const c=document.createElement("canvas");c.width=canvas.width;c.height=Math.round(canvas.height*frac);
+        const ctx=c.getContext("2d");ctx.filter="grayscale(1) contrast(1.6)";ctx.drawImage(canvas,0,canvas.height-c.height,c.width,c.height,0,0,c.width,c.height);
+        const {data}=await worker.recognize(c);
+        const r=parseMRZ(data.text||"");
+        if(r){for(const[k,v]of Object.entries(r))if(v&&!merged[k])merged[k]=v;break;}
+      }
+    }
+  }finally{await worker.terminate();}
+  return Object.keys(merged).length?merged:null;
+}
+
+/* ===================================================================
+   SESTAVENÍ DAT – JMHZ (REGZEC akce A1) a PAMICA XML (API v2)
+   =================================================================== */
+function collectData(){
+  const form=$("#f");
+  const d={};
+  new FormData(form).forEach((v,k)=>{if(!(v instanceof File)&&!k.startsWith("child_"))d[k]=typeof v==="string"?v.trim():v;});
+  $$("#f input[type=checkbox][name]").forEach(c=>{if(!c.name.startsWith("child_"))d[c.name]=c.checked;});
+  d.children=d.taxDeclaration?getChildren():[];
+  if(d.birthNumber)d.birthNumber=formatRC(d.birthNumber);
+  d.isPensioner=!!d.pensionType;
+  d.czAddrSame=d.permCountry==="CZ"; // kompatibilita se staršími verzemi skriptu
+  return d;
+}
+function relCode(d){ // druh výdělečné činnosti (10239) dle pořadí vztahu
+  const o=Math.max(1,Math.min(+(d.employmentOrder||1),10))-1;
+  if(d.employmentKind==="DPP")return ["T","U","V","W","X","Y","Z","ZA","ZB","ZC"][o];
+  if(d.employmentKind==="DPC")return "ABCDEFGHIJ"[o];
+  return String(Math.min(o+1,9));
+}
+function statusCode(d){ // postavení v zaměstnání NKPZ (10249)
+  const def=d.fixedTerm==="def";
+  return d.employmentKind==="DPP"?(def?"1222":"1221"):d.employmentKind==="DPC"?(def?"1212":"1211"):(def?"1112":"1111");
+}
+function authInfo(d){
+  const cit=d.citizenship;
+  if(!cit||cit==="CZ")return{};
+  if(FREE_BY_CITIZENSHIP.has(cit))return{free:true,reason:"1"};
+  const m=WORKAUTH_MAP[d.workAuth]||{};
+  if(m.free)return{free:true,reason:d.workAuth==="free_other"?d.freeReason:m.reason};
+  if(m.free===false)return{free:false,permit:m.permit};
+  return{};
+}
+const AN=b=>b?"A":"N";
+function addrOf(d,p,country){return{country:country??d[p+"Country"],street:d[p+"Street"]||"",num:d[p+"HouseNumber"]||"",onum:d[p+"OrientNumber"]||"",city:d[p+"City"]||"",zip:(country??d[p+"Country"])==="CZ"?digits(d[p+"Zip"]):(d[p+"Zip"]||"")};}
+
+/* REGZEC – atributy hlášení o nástupu (akce A1), ID dle Definice externí datové věty 1.5.0.3 */
+function buildRegzec(d){
+  const A=[];const put=(id,name,v)=>{if(v!==undefined&&v!==null&&v!=="")A.push({id,name,value:String(v)});};
+  const cz=d.citizenship==="CZ",foreign=d.citizenship&&!cz,auth=authInfo(d);
+  put("10008","Číslo akce","1");
+  put("10120","Název zaměstnavatele",CONFIG.employer.name);
+  put("10053","Příjmení",d.surname);put("10054","Jméno",d.firstName);put("10055","Titul",[d.titleBefore,d.titleAfter].filter(Boolean).join(" "));
+  put("10063","Rodné příjmení",d.maidenName||d.surname);put("10064","Dřívější příjmení",d.formerSurnames);
+  put("10057","Rodné číslo / EČP",digits(d.birthNumber)||digits(d.ecp));
+  put("10056","Datum narození",d.dateOfBirth);put("10066","Místo narození",d.placeOfBirth);put("10065","Stát narození",d.countryOfBirth);
+  put("10059","Pohlaví",d.sex==="woman"?"Ž":d.sex==="man"?"M":"");
+  put("10067","Státní občanství",d.citizenship);
+  const pa=addrOf(d,"perm");
+  put("10077","Trvalý pobyt – ulice",pa.street);put("10078","Trvalý pobyt – č. p.",pa.num);put("10079","Trvalý pobyt – č. o.",pa.onum);put("10080","Trvalý pobyt – obec",pa.city);put("10082","Trvalý pobyt – PSČ",pa.zip);put("10083","Trvalý pobyt – stát",pa.country);
+  if(d.permCountry!=="CZ"&&!d.crossBorder){const a=addrOf(d,"cz","CZ");put("10513","Pobyt v ČR – ulice",a.street);put("10514","Pobyt v ČR – č. p.",a.num);put("10515","Pobyt v ČR – č. o.",a.onum);put("10516","Pobyt v ČR – obec",a.city);put("10517","Pobyt v ČR – PSČ",a.zip);}
+  if(d.hasContact){const a=addrOf(d,"ct");put("10506","Kontaktní adresa – ulice",a.street);put("10507","Kontaktní adresa – č. p.",a.num);put("10508","Kontaktní adresa – č. o.",a.onum);put("10509","Kontaktní adresa – obec",a.city);put("10510","Kontaktní adresa – PSČ",a.zip);put("10511","Kontaktní adresa – stát",a.country);}
+  put("10068","Kód státu rezidentství",d.taxResidence);
+  if(d.taxResidence&&d.taxResidence!=="CZ"){
+    put("10061","Typ daňové identifikace",d.taxIdType);put("10062","Daňový identifikátor",d.taxIdNumber);
+    const a=d.resSameAsPerm?pa:addrOf(d,"res",d.taxResidence);
+    put("10519","Adresa rezidence – ulice",a.street);put("10520","Adresa rezidence – č. p.",a.num);put("10521","Adresa rezidence – č. o.",a.onum);put("10523","Adresa rezidence – obec",a.city);put("10522","Adresa rezidence – PSČ",a.zip);put("10524","Adresa rezidence – stát",d.taxResidence);
+  }
+  if(foreign){put("10069","Typ dokladu",d.docType);put("10070","Číslo dokladu",d.passportNumber);put("10071","Orgán, který vydal doklad",d.docIssuer);put("10072","Stát, který vydal doklad",d.passportCountry);}
+  put("10223","Datum nástupu do zaměstnání",d.startDate);
+  put("10227","Vznik zaměstnání",d.contractDate);
+  put("10239","Druh výdělečné činnosti",relCode(d));
+  put("10502","Bližší určení zaměstnání","1");
+  put("10243","Zaměstnání malého rozsahu",d.employmentKind==="DPP"?"N":d.smallScope);
+  put("10249","Postavení v zaměstnání",d.fixedTerm?statusCode(d):"");
+  put("10255","Pracovní režim",d.workMode);put("10407","Nepřetržitý provoz",d.continuousOp);
+  put("10234","Profese podle CZ-ISCO",d.iscoCode);put("10235","Název profese",d.position);put("10238","Vedoucí zaměstnanec",d.isManager);
+  if(foreign){put("10248","Vzdělání požadované pro výkon profese",d.requiredEducation);put("10526","Předpokládaná místa výkonu práce",d.expectedPlaces);}
+  put("10527","Místo výkonu práce dle smlouvy",d.contractPlace);put("10528","Název obce",d.workCity);put("10529","Kód obce",d.workCityCode);
+  put("10102","Kód zdravotní pojišťovny",d.healthInsurance);
+  if(d.hasForeignIns){put("10092","Cizozemský nositel – specifikace",d.fiSpec);put("10093","Cizozemský nositel – název",d.fiName);put("10094","Cizozemský nositel – ulice",d.fiStreet);put("10095","Cizozemský nositel – č. p.",d.fiHouseNumber);put("10097","Cizozemský nositel – obec",d.fiCity);put("10098","Cizozemský nositel – PSČ",d.fiZip);put("10099","Cizozemský nositel – stát",d.fiCountry);put("10100","Cizozemské číslo pojištění",d.fiNumber);}
+  if(d.pensionType){put("10113","Druh pobíraného důchodu",d.pensionType);put("10114","Důchod pobírán od",d.pensionFrom);}
+  put("10115","Poživatel předčasného starobního důchodu",AN(d.pensionType==="1"&&d.earlyRetirement));
+  put("10504","Starobní důchod se sníženým důchodovým věkem",AN(d.pensionType==="1"&&d.reducedAgePension));
+  put("10091","Nejvyšší dosažené vzdělání (KKOV)",d.education);
+  if(d.healthRestriction){put("10085","Typ zdravotního omezení",d.healthRestriction);put("10086","Zdravotní omezení od",d.hrFrom);put("10087","Zdravotní omezení do",d.hrTo);}
+  put("10090","Držitel karty ZTP/P",AN(d.isZTP));
+  if(foreign){
+    put("10414","Volný přístup na trh práce",auth.free===undefined?"":AN(auth.free));
+    if(auth.free)put("10105","Důvod pro volný přístup",auth.reason);
+    if(auth.free===false){put("10106","Druh pracovního oprávnění",auth.permit);put("10108","Identifikátor pracovního oprávnění",d.permitNumber);put("10109","Trvání oprávnění od",d.permitFrom);put("10110","Trvání oprávnění do",d.permitTo);if(auth.permit==="1")put("10107","Vydala krajská pobočka ÚP",d.permitOffice);}
+    put("10568","Platnost pobytu od",d.stayFrom);put("10569","Platnost pobytu do",d.stayTo);
+  }
+  put("10427","Příslušnost k cizím právním předpisům",AN(d.foreignLaw));if(d.foreignLaw)put("10428","Kód státu",d.foreignLawState);
+  // údaje pro výpočet zálohy na daň (měsíční hlášení)
+  put("10419","Prohlášení poplatníka",AN(d.taxDeclaration));
+  if(d.taxDeclaration&&d.isStudent)put("10566","Doktorský studijní program",AN(d.isDoctoral));
+  return A;
+}
+
+/* PAMICA – XML import personalistiky (API v2: data.xsd / employee.xsd / empType.xsd) */
+function xmlEsc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));}
+function X(tag,v,max){if(v===undefined||v===null||v===""||v===false&&typeof v!=="boolean")return"";if(typeof v==="boolean")v=v?"true":"false";v=String(v);if(max)v=v.slice(0,max);return `<emp:${tag}>${xmlEsc(v)}</emp:${tag}>`;}
+function XB(tag,inner){return inner?`<emp:${tag}>${inner}</emp:${tag}>`:"";}
+function pamicaAddr(a){
+  const hn=[a.num,a.onum].filter(Boolean).join("/");
+  return X("city",a.city,45)+X("zip",a.country==="CZ"&&/^\d{5}$/.test(a.zip)?a.zip.slice(0,3)+" "+a.zip.slice(3):a.zip,7)+X("street",a.street,64)+X("houseNumber",hn,10)+X("country",a.country,2);
+}
+function buildPamicaXml(d,extId){
+  const cz=d.citizenship==="CZ",foreign=d.citizenship&&!cz,auth=authInfo(d);
+  const start=d.startDate||"";
+  const notes=[];
+  // jméno, adresy
+  let x=X("externalIdentifier",extId,40);
+  x+=XB("name",X("firstName",d.firstName,32)+X("surname",d.surname,32)+X("maidenName",d.maidenName||d.surname,32)+X("otherNames",d.formerSurnames,100)+X("academicDegree",d.titleBefore,15)+X("academicDegreeBehindName",d.titleAfter,15));
+  x+=XB("address",pamicaAddr(addrOf(d,"perm")));
+  if(d.hasContact)x+=XB("contactAddress",pamicaAddr(addrOf(d,"ct")));
+  if(d.payMethod==="account"){
+    const acc=d.accFormat==="iban"?d.iban.replace(/\s/g,"").toUpperCase():d.accountNumber.replace(/\s/g,"");
+    x+=XB("bankAccounts",XB("bankAccount",X("accountNumber",acc,34)+(d.accFormat==="iban"?"":X("bankNumber",d.bankCode,11))+X("defaultAccount",true)));
+  }
+  // osobní údaje
+  x+=XB("personalInformation",
+    X("dateOfBirth",d.dateOfBirth)+X("placeOfBirth",d.placeOfBirth,45)+X("countryOfBirth",d.countryOfBirth,2)+X("citizenship",d.citizenship==="XX"?"":d.citizenship,2)+
+    X("sex",d.sex)+X("maritalStatus",d.maritalStatus)+X("personalNumber",d.personalNumber,10)+X("birthNumber",d.birthNumber,11)+
+    (cz?X("identityCardNumber",d.idCardNumber,12):"")+X("isResident",(d.taxResidence||"CZ")==="CZ")+
+    X("phoneNumber",d.phone.replace(/[^\d+]/g,""),16)+X("email",d.email,98)+X("education",d.education));
+  x+=XB("wagePayment",X("supplementPaymentMethod",d.payMethod==="cash"?"InCash":"ToAccount"));
+  if(d.citizenship&&d.citizenship!=="XX")x+=XB("ispv",X("citizenship",d.citizenship,2));
+  x+=XB("insurance",XB("healthInsurances",XB("healthInsurance",X("insuranceCompany",d.healthInsurance)+X("startDate",start))));
+  // cizinec
+  let fo="";
+  if(foreign){
+    fo+=X("identityDocumentNumber",d.passportNumber,64)+X("identityDocumentType",DOCTYPE_PAMICA[d.docType])+X("issuedByDocument",d.docIssuer,250)+X("countryOfIssue",d.passportCountry,2);
+    fo+=X("insuranceNumber",digits(d.insuranceNumber),10)+X("socialInsuranceNumber",digits(d.ecp),10)+X("educatedProfession",d.requiredEducation);
+    if(auth.free!==undefined)fo+=X("marketFreeAccess",!!auth.free);
+    if(auth.free&&/^([1-9]|1\d|2[01])$/.test(auth.reason||""))fo+=X("reason",auth.reason);
+    else if(auth.free&&auth.reason)notes.push(`Důvod volného přístupu na trh práce (JMHZ 10105): ${auth.reason}`);
+    if(auth.free===false){fo+=X("PermissionType",PAMICA_PERMIT[auth.permit])+X("credentialNumber",d.permitNumber,50)+X("issuedOn",d.permitFrom)+X("validUntil",d.permitTo);
+      if(auth.permit==="1"&&d.permitOffice)fo+=XB("issuedByBranch",`<typ:ids>${xmlEsc(d.permitOffice)}</typ:ids>`);}
+    if(d.stayFrom||d.stayTo)notes.push(`Platnost pobytu (JMHZ 10568/10569): ${d.stayFrom||"?"} – ${d.stayTo||"?"}`+(d.residenceNumber?`, doklad č. ${d.residenceNumber}`:""));
+  }
+  if(d.foreignLaw)fo+=X("foreignLaws",true)+X("stateCode",d.foreignLawState,2);
+  if(d.permCountry!=="CZ"&&!d.crossBorder&&d.czCity)fo+=XB("localAddress",pamicaAddr(addrOf(d,"cz","CZ")));
+  let fi="";
+  if(d.hasForeignIns){fi+=X("company",d.fiName,100)+X("insuranceNumber",d.fiNumber,25)+X("country",d.fiCountry,2);
+    if(d.fiCity)fi+=XB("companyAddress",pamicaAddr({country:d.fiCountry,street:d.fiStreet,num:d.fiHouseNumber,city:d.fiCity,zip:d.fiZip}));
+    notes.push(`Cizozemský nositel pojištění (JMHZ 10092): ${d.fiSpec==="S"?"S – současný":"P – poslední"}`);}
+  if(d.taxResidence&&d.taxResidence!=="CZ"){fi+=X("taxIdentificationNumber",d.taxIdNumber,18)+X("taxIdentificationType",TAXID_PAMICA[d.taxIdType]);
+    if(!d.hasForeignIns)fi=X("country",d.taxResidence,2)+fi;
+    const ra=d.resSameAsPerm?addrOf(d,"perm"):addrOf(d,"res",d.taxResidence);
+    notes.push(`Daňová rezidence (JMHZ 10068): ${d.taxResidence}; adresa: ${[ra.street,[ra.num,ra.onum].filter(Boolean).join("/"),ra.zip,ra.city].filter(Boolean).join(" ")}`);}
+  if(fi)fo+=XB("foreignInsurance",fi);
+  x+=XB("foreigner",fo);
+  // daně a slevy
+  let tx="";const tp=(type,extra="")=>{tx+=XB("taxInsurancePremium",X("startDate",start)+X("type",type)+extra);};
+  if(d.taxDeclaration){
+    tp("discountPayer");
+    if(d.healthRestriction==="3"||d.healthRestriction==="4")tp("discountDisability1stOr2ndLevel");
+    if(d.healthRestriction==="1"||d.healthRestriction==="2")tp("discountDisability3rdLevel");
+    if(d.isZTP)tp("discountOwnDisability");
+    if(d.isStudent)tp("discountOwnStudies");
+    (d.children||[]).forEach(c=>{
+      const t={"1":"taxReductionOnChild","2":"taxReductionOn2ndChild","3":"taxReductionOn3rdChild"}[c.order]||"taxReductionOnChild";
+      tp(c.ztp?t.replace("Child","DisabledChild").replace("2ndDisabledChild","2ndDisabledChild"):t,X("firstName",c.firstName,32)+X("surname",c.surname,32)+X("birthNumber",c.birthNumber?formatRC(c.birthNumber):"",11));
+      if(!c.birthNumber&&c.dateOfBirth)notes.push(`Dítě ${c.firstName} ${c.surname}: datum narození ${c.dateOfBirth}`);
+    });
+    if(d.otherParent){tp("dependentPerson",X("firstName",d.opFirstName,32)+X("surname",d.opSurname,32)+(parseRC(d.opBirthNumber)?X("birthNumber",formatRC(d.opBirthNumber),11):""));
+      notes.push(`Druhá vyživující osoba: ${d.opFirstName} ${d.opSurname}, ${d.opBirthNumber}${d.opEmployer?", zaměstnavatel "+d.opEmployer:""}`);}
+  }
+  x+=XB("taxesInsurancePremium",tx);
+  // OSSZ – důchod, student
+  x+=XB("ossz",(d.pensionType?X("pension",d.pensionType)+X("pensionDrawnFrom",d.pensionFrom):"")+X("isStudent",!!d.isStudent)+
+    (d.pensionType==="1"?X("earlyRetirement",!!d.earlyRetirement)+X("earlyRetirementReducedAge",!!d.reducedAgePension):""));
+  // pracovní poměr
+  const isco=/^\d{5}$/.test(d.iscoCode||"")?d.iscoCode:"";
+  let em=X("externalIdentifier",extId+"-1",40)+X("kind",relCode(d))+X("name",d.position,48)+
+    X("startDate",d.contractDate||start)+X("commencementDate",start)+X("testTimeEndDate",d.probationEnd)+(d.fixedTerm==="def"?X("fixedTermContract",d.endDate):"")+
+    (d.weeklyHours?X("workingHoursPerWeek",(+d.weeklyHours).toFixed(2)):"")+
+    XB("ispv",(d.fixedTerm?X("employmentStatus",statusCode(d)):"")+X("ISCOEmploymentClassification",isco)+(d.isManager?X("isManager",d.isManager==="A"):""))+
+    X("workingMode",d.workMode)+(d.continuousOp?X("continuousOperation",d.continuousOp==="A"):"")+X("detailedInformation","1");
+  x+=XB("employments",XB("extendedEmployment",em));
+  // zdravotní omezení
+  if(d.healthRestriction||d.isZTP)x+=XB("healthRestrictions",(d.healthRestriction?X("healthGrantFrom",d.hrFrom)+X("healthGrantUntil",d.hrTo)+X("restriction",d.healthRestriction):"")+X("ZTPP",!!d.isZTP));
+  // JMHZ údaje bez prvku v XSD PAMICA → poznámka
+  if(d.contractPlace||d.workCity)notes.push(`Místo výkonu práce dle smlouvy (JMHZ 10527–10529): ${d.contractPlace||""}; obec ${d.workCity||""} (${d.workCityCode||""})`);
+  if(foreign&&d.expectedPlaces)notes.push(`Předpokládaná místa výkonu práce (JMHZ 10526): ${d.expectedPlaces}`);
+  notes.push(`Zaměstnání malého rozsahu (JMHZ 10243): ${d.employmentKind==="DPP"?"N":(d.smallScope||"?")}`);
+  if(d.formerSurnames)notes.push(`Dřívější příjmení: ${d.formerSurnames}`);
+  if(d.hasExecution)notes.push("Zaměstnanec uvádí exekuci / insolvenci (srážky ze mzdy).");
+  if(d.otherEmployer)notes.push("Zaměstnanec má současně jiného zaměstnavatele.");
+  if(d.taxDeclaration)notes.push("Zaměstnanec chce podepsat Prohlášení poplatníka (JMHZ 10419/10575 – datum podpisu doplní zaměstnavatel).");
+  if(d.isDoctoral)notes.push("Prezenční doktorský studijní program (JMHZ 10566).");
+  if(d.previousEmployer||d.previousState)notes.push(`Před nástupem: ${d.previousState||""} ${d.previousEmployer||""}`.trim());
+  if(d.note)notes.push(`Vzkaz zaměstnance: ${d.note}`);
+  x+=X("note",notes.join("\n"));
+  const packId=extId.slice(0,64);
+  const ico=/^\d{8}$/.test(CONFIG.employer.ico)?` ico="${CONFIG.employer.ico}"`:"";
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<dat:dataPack xmlns:dat="http://www.stormware.cz/schema/pamica/version_2/data.xsd" xmlns:emp="http://www.stormware.cz/schema/pamica/version_2/employee.xsd" xmlns:typ="http://www.stormware.cz/schema/pamica/version_2/empType.xsd" version="2.0" id="${xmlEsc(packId)}"${ico} application="Dotaznik noveho zamestnance" note="${xmlEsc((d.surname+" "+d.firstName).trim())}">\n<dat:dataPackItem version="2.0" id="${xmlEsc(packId)}-1">\n<emp:employee version="2.0">${x}</emp:employee>\n</dat:dataPackItem>\n</dat:dataPack>\n`;
+}
+function makeExtId(d){
+  const ascii=s=>(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"").slice(0,12);
+  return `DZ${(d.startDate||"").replace(/-/g,"")}-${ascii(d.surname)}${ascii(d.firstName).slice(0,1)}-${Math.random().toString(36).slice(2,6)}`.slice(0,40);
+}
+
+/* ===================================================================
+   ODESLÁNÍ
+   =================================================================== */
 $("#f").onsubmit=async e=>{
   e.preventDefault();
-  const form=e.target;
-  let bad=false;
-  [...form.querySelectorAll("[required]")].forEach(el=>{
-    const visible=el.offsetParent!==null||el.type==="radio";
-    const ok=!visible||(el.type==="checkbox"?el.checked:el.type==="radio"?!!form.querySelector(`[name=${el.name}]:checked`):!!el.value.trim());
-    el.classList.toggle("invalid",!ok);if(!ok)bad=true;
-  });
-  if(rcInput.value&&!validRC(rcInput.value)){rcInput.classList.add("invalid");bad=true;}
-  $("#formErr").style.display=bad?"block":"none";
-  if(bad){window.scrollTo({top:document.querySelector(".invalid").getBoundingClientRect().top+scrollY-100,behavior:"smooth"});return;}
+  refresh();
+  const blocking=runCheck(true);
+  // povinná fotografie dokladu
+  const fid=F("file_id");if(!fid.files.length){fid.closest(".file-box").classList.add("invalid");blocking.unshift({el:fid,key:"e_req",level:"e"});}
+  show("#formErr",blocking.length>0);
+  if(blocking.length){focusField(blocking[0].el);return;}
 
-  const btn=$("#sbtn");btn.disabled=true;btn.textContent=I18N[lang].b_sending;
-
-  const data={_meta:{klient,lang,submitted:new Date().toISOString(),ua:navigator.userAgent}};
-  new FormData(form).forEach((v,k)=>{if(!(v instanceof File))data[k]=v;});
-  ["taxDeclaration","isStudent","isPensioner","isZTP","hasExecution","otherEmployer"].forEach(k=>data[k]=form[k].checked);
-  data.czAddrSame=$("#czAddrSame").checked;
-  /* děti */
-  data.children=[];
-  $$("#children .child").forEach(c=>{
-    const n=c.querySelector("[name^=child_name]").value,r=c.querySelector("[name^=child_rc]").value;
-    if(n)data.children.push({name:n,birthNumber:r});
-  });
-  /* soubory */
+  const btn=$("#sbtn");btn.disabled=true;btn.textContent=T("b_sending");
+  const d=collectData();
+  const extId=makeExtId(d);
+  const data={_meta:{klient:CONFIG.employer.name,ico:CONFIG.employer.ico,lang,submitted:new Date().toISOString(),ua:navigator.userAgent,externalId:extId,version:"2027.1"},...d};
+  const info=collectIssues().filter(i=>i.level==="i").map(i=>({field:i.el.name,label:fieldLabel(i.el),problem:I18N.cs[i.key]}));
+  data.jmhz={schema:"REGZEC27 1.5.0.3",action:"A1",attributes:buildRegzec(d),missingForEmployer:info};
+  data.pamica={schema:"PAMICA XML API v2 (data.xsd/employee.xsd)",externalIdentifier:extId,xml:buildPamicaXml(d,extId)};
   data.files=[];
-  for(const inp of $$(".file-box input")){
-    for(const f of inp.files){data.files.push({field:inp.name,...await toB64(f)});}
-  }
+  for(const inp of $$(".file-box input")){for(const f of inp.files){data.files.push({field:inp.name,...await toB64(f)});}}
 
   if(CONFIG.scriptUrl){
     try{
       const r=await fetch(CONFIG.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
       const j=await r.json();
       if(!j.ok)throw new Error(j.error||"server error");
-      $("#f").classList.add("hidden");$("#okScreen").classList.remove("hidden");window.scrollTo(0,0);
+      done();
     }catch(err){
       alert("Chyba odeslání / Помилка / Error: "+err.message);
-      btn.disabled=false;btn.textContent=I18N[lang].b_submit;
+      btn.disabled=false;btn.textContent=T("b_submit");
     }
   }else{
-    /* fallback: stáhnout JSON */
-    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-    const a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);
-    a.download=`dotaznik_${(data.surname||"zamestnanec")}_${(data.firstName||"")}.json`.replace(/\s+/g,"_");
-    a.click();
-    alert(I18N[lang].dl_info);
-    $("#f").classList.add("hidden");$("#okScreen").classList.remove("hidden");window.scrollTo(0,0);
+    const base=`dotaznik_${(d.surname||"zamestnanec")}_${(d.firstName||"")}`.replace(/\s+/g,"_");
+    download(base+".json",JSON.stringify(data,null,2),"application/json");
+    download(base+"_PAMICA.xml",data.pamica.xml,"application/xml");
+    alert(T("dl_info"));done();
   }
 };
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function done(){$("#f").classList.add("hidden");$("#okScreen").classList.remove("hidden");window.scrollTo(0,0);}
 
-applyLang("cs");
-updateForeign();
+/* ===================================================================
+   INICIALIZACE
+   =================================================================== */
+if(CONFIG.employer.name)$("#clientName").textContent=CONFIG.employer.name;
+applyLang(["uk","en"].includes(urlP.get("lang"))?urlP.get("lang"):"cs");
+["permCountry","taxResidence"].forEach(n=>{F(n).value="CZ";F(n).dataset.dflt="1";});
+// předvyplnění z URL: ?position=Skladník&iscoCode=93331&workCity=Brno&workCityCode=582786…
+urlP.forEach((v,k)=>{const el=F(k);if(!el||el.type==="file")return;
+  if(el.type==="radio"){const r=document.querySelector(`#f [name="${k}"][value="${CSS.escape(v)}"]`);if(r)r.checked=true;}
+  else if(el.type==="checkbox")el.checked=/^(1|true|a|ano|yes)$/i.test(v);
+  else el.value=v;});
+if(CONFIG.employerMode)$("#empDetails").open=true;
+refresh();runCheck(false);updateProgress();
+
+// pro automatické testy
+window.__dz={parseRC,parseMRZ,validCzAccount,validIBAN,buildRegzec,buildPamicaXml,collectData,collectIssues,applyExtracted,makeExtId,CONFIG};
 </script>
 </body>
 </html>
