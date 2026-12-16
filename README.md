@@ -4,17 +4,31 @@ Webový dotazník pro nástup nového zaměstnance (čeština / ukrajinština / 
 Jeden soubor `index.html` bez závislostí, data se odesílají do Google Apps Script
 (`apps-script/Code.gs`).
 
+## Průběh pro zaměstnance
+
+0. **Výběr jazyka** (čeština / ukrajinština / angličtina) – úvodní obrazovka, s `?lang=` se přeskočí.
+1. **Připravte si…** – zaměstnanec zvolí občanství (ČR / EU-EHP-Švýcarsko / jiná země) a dostane
+   seznam dokladů a údajů, které bude potřebovat (doklady, číslo účtu, pojišťovna, děti, studium,
+   důchod…). Seznam se liší podle skupiny – pro cizince obsahuje doklad o pobytu, povolení
+   k zaměstnání, TIN apod. Zde zaměstnanec potvrzuje informaci o zpracování osobních údajů.
+2. **Vyfocení dokladů** – každý doklad zvlášť (OP přední/zadní strana, pas, pobyt, povolení,
+   kartička pojišťovny, další). Po stisku „Uložit doklady a načíst údaje“:
+   1. **uložení** – fotografie (JPEG do 3000 px, PDF beze změny) se hned uloží do složky
+      zaměstnance na Google Disku (archiv pro případné kontroly úřadů); vyžaduje se výslovný
+      souhlas s pořizováním kopií dokladů,
+   2. **kontrola čitelnosti** – příliš malé fotky (< 1000 px) se odmítnou hned v prohlížeči,
+      ostatní posoudí Claude; nečitelný doklad se označí s konkrétní radou („rozmazané,
+      vyfoťte znovu…“) a tlačítkem **Vyfotit znovu** – nová fotka nahradí nečitelnou i v archivu,
+   3. **vytěžení** – údaje ze všech dokladů se načtou jedním dotazem a předvyplní do formuláře
+      (žlutá pole – vyplňují se jen prázdná pole). Bez API klíče / se starším skriptem se čte
+      jen strojově čitelná zóna (MRZ) lokálně v prohlížeči (Tesseract.js).
+3. **Formulář** k doplnění a kontrole, panel „Kontrola úplnosti“, odeslání.
+
 ## Co dotazník umí
 
-1. **Načtení údajů z dokladů** – zaměstnanec nejdřív vyfotí doklady (OP / pas, doklad o pobytu,
-   kartičku pojišťovny…) a údaje se předvyplní do formuláře. Předvyplněná pole jsou žlutá,
-   dokud je zaměstnanec nezkontroluje / neupraví. Vyplňují se jen prázdná pole.
-   - **Celé doklady** (adresa, pobyt, oprávnění k práci, pojišťovna…): Apps Script → Claude API
-     (vision, strukturovaný výstup). Zapíná se `CONFIG.aiExtract = true` v `index.html`
-     po nasazení nového `Code.gs` s klíčem `ANTHROPIC_API_KEY`.
-   - **Záložně lokálně v prohlížeči**: strojově čitelná zóna (MRZ) pasů a průkazů (Tesseract.js
-     z CDN, ICAO 9303 TD1/TD3 včetně kontrolních číslic) – jméno, příjmení, datum narození,
-     pohlaví, občanství, číslo a platnost dokladu. Funguje i bez API klíče.
+1. **Načtení údajů z dokladů** – viz výše. Zapíná se `CONFIG.aiExtract` v `index.html` (výchozí
+   zapnuto); pokud nasazený Apps Script neodpoví `version ≥ 2`, dotazník se automaticky chová
+   postaru (doklady se pošlou až s dotazníkem, čte se jen MRZ).
 2. **Úplnost údajů pro JMHZ a PAMICA** – formulář se přizpůsobuje občanství, adrese a situaci
    zaměstnance a hlídá podmínky registrace zaměstnance (REGZEC, akce A1 – nástup) a údaje
    pro měsíční hlášení (prohlášení poplatníka, slevy, děti). Panel „Kontrola úplnosti“
@@ -45,16 +59,24 @@ index.html?klient=Firma%20s.r.o.&ico=12345678&position=Skladník&iscoCode=93331
 
 ## Nastavení Apps Script
 
-1. Vytvořte projekt Apps Script, vložte `apps-script/Code.gs` (nebo z něj převezměte
-   `extractDocuments_()` + `callClaude_()` do stávajícího skriptu a v `doPost` přidejte větev
-   `action === "extract"`).
+1. Do projektu Apps Script vložte `apps-script/Code.gs` (nahradí stávající `doPost`/`doGet`).
 2. Vlastnosti skriptu: `ANTHROPIC_API_KEY`, `DRIVE_FOLDER_ID`, volitelně `SHEET_ID`, `NOTIFY_EMAIL`,
-   `EXTRACT_LIMIT_HOUR` (výchozí 40 čtení / hod).
-3. Nasadit jako webovou aplikaci (spouštět jako „Já“, přístup „Kdokoli“), URL vložit do
-   `CONFIG.scriptUrl`, pak `CONFIG.aiExtract = true`.
+   `EXTRACT_LIMIT_HOUR` (výchozí 40 čtení / hod), `UPLOAD_LIMIT_HOUR` (300 souborů / hod),
+   `DRAFT_DAYS` (30), `CLAUDE_MODEL`.
+3. *Nasadit → Spravovat nasazení → Upravit → Nová verze* (URL zůstane stejná; spouštět jako „Já“,
+   přístup „Kdokoli“). Otevřením URL `/exec` v prohlížeči ověříte, že vrací `"version":2`.
+4. *Spouštěče → Přidat spouštěč* → funkce `cleanupDrafts`, časový, 1× denně – smaže složky
+   `_ROZPRACOVÁNO …` (zaměstnanec nafotil doklady, ale dotazník neodeslal) starší než `DRAFT_DAYS`.
+
+Složka zaměstnance (v `DRIVE_FOLDER_ID`) se vytvoří při uložení první fotky jako
+`_ROZPRACOVÁNO <datum> [id]`, po odeslání se přejmenuje na `<datum> – Příjmení Jméno – klient [id]`
+a obsahuje fotky dokladů, `vytezeni.json` (co bylo přečteno automaticky), `dotaznik.json`
+a `PAMICA_*.xml`. Nahrazené (nečitelné) fotky jdou do koše.
 
 Čtení dokladů posílá fotografie dokladů do Claude API (Anthropic) – zpracovatel osobních údajů;
 zaměstnavatel by s ním měl mít ošetřené zpracování (DPA) a uvést ho v informacích o zpracování.
+Pořizování kopií občanského průkazu / pasu je podmíněno souhlasem držitele (proto samostatný
+souhlas v kroku 2); doporučujeme nechat texty souhlasů zkontrolovat pověřencem / právníkem.
 
 ## Import do PAMICA a JMHZ
 

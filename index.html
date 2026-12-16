@@ -65,6 +65,23 @@
   #checkPanel .ok{color:var(--ok);font-weight:600}
   #checkPanel .lvl-e{color:var(--err)}
   #checkPanel .lvl-i{color:#555}
+  .bigLang{display:flex;flex-direction:column;gap:12px;margin:18px auto 6px;max-width:320px}
+  .bigLang button{font-size:1.2rem;padding:18px;border:2px solid var(--c1);background:#fff;color:var(--c1);border-radius:12px;font-weight:700;cursor:pointer}
+  .bigLang button:hover{background:var(--c2)}
+  ul.prep{margin:6px 0 0 22px;font-size:.92rem}
+  ul.prep li{margin:6px 0}
+  .slot{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:12px}
+  .slot.invalid{border-color:var(--err);background:#fff5f5}
+  .slot>.lab{font-weight:600;font-size:.88rem}
+  .ent{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px;border-radius:8px;background:#f7f9fc;border:1px solid transparent}
+  .ent img,.ent .pdf{width:56px;height:56px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#e8ecf2;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+  .ent .ent-t{flex:1;min-width:0;font-size:.82rem;word-break:break-word}
+  .ent .ent-s{font-size:.8rem;margin-top:2px;color:#555}
+  .ent.st-ok .ent-s,.ent.st-saved .ent-s{color:var(--ok);font-weight:600}
+  .ent.st-bad{background:#fff5f5;border-color:var(--err)}
+  .ent.st-bad .ent-s,.ent.st-err .ent-s{color:var(--err);font-weight:600}
+  .ent button{border:none;background:none;cursor:pointer;font-size:.85rem;color:var(--c1);font-weight:600;flex-shrink:0}
+  .ent.st-bad .retake{background:var(--c1);color:#fff;border-radius:6px;padding:6px 8px}
 </style>
 </head>
 <body>
@@ -77,27 +94,62 @@
     <button type="button" data-lang="en">English</button>
   </div>
 </header>
-<div class="progress"><div id="pbar"></div></div>
+<div class="progress hidden"><div id="pbar"></div></div>
 
-<form class="wrap" id="f" novalidate>
-
-<!-- ===================== 0. DOKLADY + AUTOMATICKÉ NAČTENÍ ===================== -->
-<section id="sFiles">
-  <h2 data-i="s_files">1. Fotografie dokladů – údaje doplníme automaticky</h2>
-  <div class="hint" data-i="h_files">Vyfoťte doklady mobilem – čitelně, celý doklad, bez odlesků. Údaje z nich se automaticky předvyplní do dotazníku (žlutě označená pole) – vždy je prosím zkontrolujte. Max. 5 MB na soubor.</div>
-  <div class="f"><label data-i="l_fileId">Občanský průkaz / cestovní pas – strana s fotografií *</label>
-    <label class="file-box" id="fb1"><input type="file" name="file_id" accept="image/*,.pdf" data-slot="id_front"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
-  <div class="f"><label data-i="l_fileId2">Zadní strana dokladu (u občanského průkazu povinně)</label>
-    <label class="file-box" id="fb2"><input type="file" name="file_id2" accept="image/*,.pdf" data-slot="id_back"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
-  <div class="f"><label data-i="l_fileRes">Cizinci: doklad o pobytu / vízum / štítek dočasné ochrany / zaměstnanecká karta</label>
-    <label class="file-box" id="fb3"><input type="file" name="file_residence" accept="image/*,.pdf" multiple data-slot="residence"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
-  <div class="f"><label data-i="l_fileIns">Kartička zdravotní pojišťovny</label>
-    <label class="file-box" id="fb4"><input type="file" name="file_insurance" accept="image/*,.pdf" data-slot="insurance"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
-  <div class="f"><label data-i="l_fileOther">Jiné (potvrzení o studiu, rozhodnutí o důchodu / invaliditě, průkaz ZTP/P, rodné listy dětí…)</label>
-    <label class="file-box" id="fb5"><input type="file" name="file_other" accept="image/*,.pdf" multiple data-slot="other"><span data-i="fb_tap">📷 Klepněte pro vyfocení / nahrání</span></label></div>
-  <button type="button" class="btn" id="ocrBtn" data-i="b_ocr">🔍 Načíst údaje z dokladů</button>
-  <div id="ocrStatus"></div>
+<!-- ===================== KROK 0: JAZYK ===================== -->
+<div class="wrap step" id="stepLang">
+<section style="text-align:center">
+  <h2 style="border:none">Vyberte jazyk · Оберіть мову · Choose your language</h2>
+  <div class="bigLang">
+    <button type="button" data-golang="cs">Čeština</button>
+    <button type="button" data-golang="uk">Українська</button>
+    <button type="button" data-golang="en">English</button>
+  </div>
 </section>
+</div>
+
+<!-- ===================== KROK 1: CO SI PŘIPRAVIT ===================== -->
+<div class="wrap step hidden" id="stepPrep">
+<section>
+  <h2 data-i="p_title">Než začnete</h2>
+  <div class="f"><label data-i="p_group">Jaké máte státní občanství? *</label>
+  <div class="radio-g" id="grpSel">
+    <label><input type="radio" name="grp" value="cz"><span data-i="g_cz">Česká republika</span></label>
+    <label><input type="radio" name="grp" value="eu"><span data-i="g_eu">jiný stát EU / EHP / Švýcarsko</span></label>
+    <label><input type="radio" name="grp" value="tc"><span data-i="g_tc">jiný stát (např. Ukrajina)</span></label>
+  </div></div>
+  <div id="prepList" class="hidden">
+    <h3 data-i="p_intro">Připravte si prosím:</h3>
+    <ul class="prep" id="prepUl"></ul>
+    <h3 data-i="p_ifApplies">Pokud se vás týká:</h3>
+    <ul class="prep" id="prepUl2"></ul>
+    <div class="info" data-i="p_time">Doklady vyfoťte mobilem. Vyplnění zabere asi 10–15 minut.</div>
+  </div>
+  <label class="check-l" id="gdprL"><input type="checkbox" id="gdpr"><span data-i="l_gdpr">Beru na vědomí zpracování osobních údajů.</span></label>
+  <button type="button" class="submit-btn" id="prepNext" data-i="b_ready">Mám vše připraveno – pokračovat →</button>
+  <div class="err-msg hidden" id="prepErr" style="text-align:center;margin-top:10px"></div>
+</section>
+</div>
+
+<!-- ===================== KROK 2: DOKLADY – uložení, kontrola čitelnosti, vytěžení ===================== -->
+<div class="wrap step hidden" id="stepDocs">
+<section>
+  <h2 data-i="s_files">1. Vyfoťte doklady</h2>
+  <div class="hint" data-i="h_files">Vyfoťte každý doklad zvlášť.</div>
+  <div id="slots"></div>
+  <label class="check-l" id="copyConsentL"><input type="checkbox" id="copyConsent"><span data-i="l_copy">Souhlasím s uložením kopií dokladů.</span></label>
+  <button type="button" class="submit-btn" id="docsNext" data-i="b_docsNext">Uložit doklady a načíst údaje →</button>
+  <div id="ocrStatus"></div>
+  <div id="docsAfter" class="hidden"><button type="button" class="btn" id="skipFix" data-i="b_skipFix">Pokračovat bez opravy</button></div>
+</section>
+</div>
+
+<!-- ===================== KROK 3: FORMULÁŘ ===================== -->
+<form class="wrap step hidden" id="f" novalidate>
+<div class="info" id="formTop" style="margin-top:14px">
+  <button type="button" class="btn" id="backDocs" data-i="b_back" style="margin:0 0 6px">← Zpět k dokladům</button>
+  <div id="formIntro"></div>
+</div>
 
 <!-- ===================== 1. NÁSTUP ===================== -->
 <section>
@@ -435,7 +487,6 @@
 <section>
   <h2 data-i="s_consent">11. Prohlášení a souhlas</h2>
   <label class="check-l"><input type="checkbox" id="truthful" required><span data-i="l_truthful">Prohlašuji, že všechny uvedené údaje jsou pravdivé a úplné. Změny neprodleně oznámím zaměstnavateli.</span></label>
-  <label class="check-l"><input type="checkbox" id="gdpr" required><span data-i="l_gdpr">Beru na vědomí, že osobní údaje budou zpracovány pro účely vzniku pracovněprávního vztahu, mzdové a personální agendy a plnění zákonných povinností zaměstnavatele (jednotné měsíční hlášení zaměstnavatele – registrace u ČSSZ, zdravotní pojišťovny, úřadu práce) dle čl. 6 odst. 1 písm. b) a c) GDPR. Fotografie dokladů mohou být pro předvyplnění dotazníku automaticky zpracovány (rozpoznání textu) zpracovatelem zaměstnavatele.</span></label>
   <div class="f"><label data-i="l_note">Poznámka / vzkaz pro mzdovou účetní</label>
   <textarea name="note" rows="3"></textarea></div>
 
@@ -467,11 +518,11 @@ const urlP=new URLSearchParams(location.search);
 const CONFIG={
   // URL webové aplikace Google Apps Script (končí /exec). Prázdné = data se stáhnou jako soubory.
   scriptUrl:"https://script.google.com/macros/s/AKfycbyfU92nfOpWjFaT87fbxHBTJM3kmdCQNhU44S_4czXKSCHdkM_kg6rzH_LFpzqzZkNW/exec",
-  maxFileMB:5,
-  // Automatické čtení celých dokladů přes Apps Script (akce "extract" → Claude API, viz apps-script/Code.gs).
-  // Zapněte (true) až po nasazení nového Code.gs s nastaveným ANTHROPIC_API_KEY – starší skript by požadavek
-  // na čtení uložil jako dotazník. Když je vypnuto nebo nedostupné, čte se lokálně jen strojová zóna (MRZ) pasů a průkazů.
-  aiExtract:false,
+  maxPdfMB:10,
+  // Ukládání fotografií dokladů hned po nafocení a jejich čtení (kontrola čitelnosti + vytěžení) přes Apps Script
+  // (apps-script/Code.gs → Claude API). Použije se jen tehdy, když skript na scriptUrl hlásí verzi 2 a výš;
+  // se starším skriptem se fotky pošlou až s dotazníkem a čte se lokálně jen strojová zóna (MRZ) pasů a průkazů.
+  aiExtract:true,
   // Lokální OCR (Tesseract.js) pro čtení strojově čitelné zóny (MRZ) pasů a průkazů.
   tesseractUrl:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
   // Údaje zaměstnavatele – lze předat i v URL (?klient=...&ico=...)
@@ -580,6 +631,70 @@ ok_title:"Questionnaire submitted",ok_text:"Thank you. The payroll accountant wi
 e_req:"Required",e_rc:"Birth number is not valid",e_rcDob:"Birth number does not match the date of birth",e_rcSex:"Birth number does not match the sex",e_latin:"Please use Latin script",e_zipCz:"Czech postcode: 5 digits, not starting with 0, 8 or 9",e_numCz:"Czech address: number only (max 4 digits, no slash)",e_email:"Invalid e-mail",e_phone:"Invalid phone number",e_acc:"Invalid account number",e_bank:"Bank code has 4 digits",e_iban:"Invalid IBAN",e_dateOrder:"The \"until\" date must be after the \"from\" date",e_isco:"CZ-ISCO code has 5 digits",e_obec:"Municipality code has 6 digits",e_age:"Employee must be at least 15 (DPP: 14)",e_expired:"Validity ends before the start date",e_ecp:"EČP has 10 digits",e_dpp:"Small-scope employment cannot apply to DPP",e_cyr:"Please use Latin script"}
 };
 
+
+/* Texty průvodce (jazyk → příprava → doklady). Přepisují stejnojmenné klíče výše. */
+const I18N_X={
+cs:{p_title:"Než začnete",p_group:"Jaké máte státní občanství? *",g_cz:"Česká republika",g_eu:"jiný stát EU / EHP / Švýcarsko",g_tc:"jiný stát (např. Ukrajina)",
+p_intro:"Připravte si prosím:",p_ifApplies:"Pokud se vás týká, připravte si také:",p_time:"Doklady budete fotit mobilem. Vyplnění zabere asi 10–15 minut.",b_ready:"Mám vše připraveno – pokračovat →",
+e_grp:"Vyberte prosím státní občanství.",e_gdpr:"Potvrďte prosím, že berete na vědomí zpracování osobních údajů.",
+l_gdpr:"Beru na vědomí, že mé osobní údaje a kopie dokladů budou zpracovány a uloženy v mé osobní složce u zaměstnavatele pro účely vzniku pracovněprávního vztahu, mzdové a personální agendy a plnění zákonných povinností zaměstnavatele (jednotné měsíční hlášení zaměstnavatele – ČSSZ, zdravotní pojišťovna, úřad práce; kontroly úřadů) dle čl. 6 odst. 1 písm. b) a c) GDPR. Pro předvyplnění dotazníku budou fotografie dokladů automaticky zpracovány (rozpoznání textu) zpracovatelem zaměstnavatele.",
+s_files:"1. Vyfoťte doklady",h_files:"Vyfoťte každý doklad zvlášť: celý, ostře, na rovné tmavé podložce, při dobrém světle a bez odlesků. Fotografie se uloží do vaší osobní složky u zaměstnavatele a údaje z nich se automaticky doplní do dotazníku.",
+l_copy:"Souhlasím, aby zaměstnavatel pořídil a uložil kopie mých dokladů (občanský průkaz / cestovní pas a další nahrané doklady) do mé osobní složky.",e_copy:"Pro uložení fotografií dokladů potřebujeme váš souhlas (zaškrtněte políčko).",
+b_docsNext:"Uložit doklady a načíst údaje →",d_saving:"Ukládám doklady ({i}/{n})…",d_checking:"Kontroluji čitelnost a čtu údaje z dokladů… (může trvat až minutu)",
+d_bad:"Některé doklady nejsou dobře čitelné. Vyfoťte je prosím znovu (tlačítko „Vyfotit znovu“) a pak znovu klepněte na „Uložit doklady a načíst údaje“.",d_missing:"Nahrajte prosím povinné doklady (označené *).",
+b_skipFix:"Pokračovat bez opravy",b_retake:"📷 Vyfotit znovu",st_new:"připraveno k uložení",st_saved:"✓ uloženo",st_ok:"✓ uloženo, čitelné",st_err:"⚠ zatím neuloženo – uloží se při odeslání dotazníku",
+st_lowres:"Nízké rozlišení – vyfoťte doklad zblízka, aby vyplnil celý snímek.",st_unreadable:"Doklad je špatně čitelný – vyfoťte ho prosím znovu.",
+b_back:"← Zpět k dokladům",e_pdf:"PDF je příliš velké (max. 10 MB)",d_done:"Údaje z dokladů jsou předvyplněné (žlutá pole) – zkontrolujte je prosím a doplňte zbytek.",d_noread:"Doklady jsou uložené. Údaje prosím vyplňte ručně.",
+sl_idFront_cz:"Občanský průkaz – přední strana",sl_idBack_cz:"Občanský průkaz – zadní strana",sl_idFront_eu:"Pas nebo průkaz totožnosti – strana s fotografií",sl_idBack_eu:"Průkaz totožnosti – zadní strana (u pasu nevyplňujte)",sl_idFront_tc:"Cestovní pas – strana s fotografií",
+sl_res_eu:"Potvrzení o přechodném pobytu v ČR (máte-li)",sl_res_tc:"Doklad o pobytu v ČR – přední strana",sl_res_tc_h:"Průkaz o povolení k pobytu, zaměstnanecká nebo modrá karta, vízum, štítek / doklad dočasné ochrany…",sl_resBack:"Doklad o pobytu – zadní strana",
+sl_permit:"Povolení k zaměstnání od úřadu práce (máte-li)",sl_ins:"Kartička zdravotní pojišťovny",sl_ins_eu:"Kartička zdravotní pojišťovny / EHIC / formulář A1",sl_other:"Další doklady (potvrzení o studiu, rozhodnutí o důchodu či invaliditě, průkaz ZTP/P, rodné listy dětí…)"},
+uk:{p_title:"Перш ніж почати",p_group:"Яке у вас громадянство? *",g_cz:"Чеська Республіка",g_eu:"інша країна ЄС / ЄЕЗ / Швейцарія",g_tc:"інша країна (напр. Україна)",
+p_intro:"Підготуйте, будь ласка:",p_ifApplies:"Якщо це стосується вас, підготуйте також:",p_time:"Документи ви будете фотографувати телефоном. Заповнення займе приблизно 10–15 хвилин.",b_ready:"Усе готово – продовжити →",
+e_grp:"Виберіть, будь ласка, громадянство.",e_gdpr:"Підтвердіть, будь ласка, що ви ознайомилися з обробкою персональних даних.",
+l_gdpr:"Приймаю до відома, що мої персональні дані та копії документів будуть оброблені та збережені в моїй особовій справі в роботодавця для цілей виникнення трудових відносин, кадрового та зарплатного обліку та виконання законних обов'язків роботодавця (єдине щомісячне звітування роботодавця – ČSSZ, медична страхова, úřad práce; перевірки державних органів) згідно зі ст. 6 п. 1 b) і c) GDPR. Для попереднього заповнення анкети фото документів будуть автоматично оброблені (розпізнавання тексту) обробником роботодавця.",
+s_files:"1. Сфотографуйте документи",h_files:"Фотографуйте кожен документ окремо: повністю, чітко, на рівній темній поверхні, при гарному освітленні та без відблисків. Фото збережуться у вашій особовій справі в роботодавця, а дані з них автоматично заповняться в анкеті.",
+l_copy:"Погоджуюся, щоб роботодавець зробив і зберіг копії моїх документів (паспорт / посвідчення особи та інші завантажені документи) в моїй особовій справі.",e_copy:"Для збереження фото документів потрібна ваша згода (поставте позначку).",
+b_docsNext:"Зберегти документи та зчитати дані →",d_saving:"Зберігаю документи ({i}/{n})…",d_checking:"Перевіряю читабельність і зчитую дані з документів… (може тривати до хвилини)",
+d_bad:"Деякі документи погано читаються. Сфотографуйте їх ще раз (кнопка «Сфотографувати знову») і знову натисніть «Зберегти документи та зчитати дані».",d_missing:"Завантажте, будь ласка, обов'язкові документи (позначені *).",
+b_skipFix:"Продовжити без виправлення",b_retake:"📷 Сфотографувати знову",st_new:"готово до збереження",st_saved:"✓ збережено",st_ok:"✓ збережено, читається",st_err:"⚠ ще не збережено – збережеться під час надсилання анкети",
+st_lowres:"Низька роздільна здатність – сфотографуйте документ ближче, щоб він заповнив увесь кадр.",st_unreadable:"Документ погано читається – сфотографуйте його ще раз.",
+b_back:"← Назад до документів",e_pdf:"PDF занадто великий (макс. 10 МБ)",d_done:"Дані з документів заповнено (поля жовтого кольору) – перевірте їх і доповніть решту.",d_noread:"Документи збережено. Заповніть, будь ласка, дані вручну.",
+sl_idFront_cz:"Посвідчення особи ЧР – лицьова сторона",sl_idBack_cz:"Посвідчення особи ЧР – зворотна сторона",sl_idFront_eu:"Паспорт або ID-картка – сторінка з фото",sl_idBack_eu:"ID-картка – зворотна сторона (для паспорта не потрібно)",sl_idFront_tc:"Закордонний паспорт – сторінка з фото",
+sl_res_eu:"Підтвердження про тимчасове перебування в ЧР (якщо маєте)",sl_res_tc:"Документ про перебування в ЧР – лицьова сторона",sl_res_tc_h:"Дозвіл на проживання, карта працівника або блакитна карта, віза, наклейка / документ тимчасового захисту…",sl_resBack:"Документ про перебування – зворотна сторона",
+sl_permit:"Дозвіл на працевлаштування від úřad práce (якщо маєте)",sl_ins:"Картка медичного страхування",sl_ins_eu:"Картка медичного страхування / EHIC / форма A1",sl_other:"Інші документи (довідка про навчання, рішення про пенсію чи інвалідність, посвідчення ZTP/P, свідоцтва про народження дітей…)"},
+en:{p_title:"Before you start",p_group:"What is your citizenship? *",g_cz:"Czech Republic",g_eu:"another EU / EEA country or Switzerland",g_tc:"another country (e.g. Ukraine)",
+p_intro:"Please have ready:",p_ifApplies:"If it applies to you, also have ready:",p_time:"You will photograph the documents with your phone. Filling in takes about 10–15 minutes.",b_ready:"I have everything – continue →",
+e_grp:"Please select your citizenship.",e_gdpr:"Please confirm that you acknowledge the processing of personal data.",
+l_gdpr:"I acknowledge that my personal data and copies of my documents will be processed and stored in my personnel file for establishing the employment relationship, payroll and HR administration and the employer's legal obligations (unified monthly employer report – ČSSZ, health insurer, labour office; inspections by authorities) under Art. 6(1)(b) and (c) GDPR. To pre-fill this form, photos of documents will be processed automatically (text recognition) by the employer's processor.",
+s_files:"1. Photograph your documents",h_files:"Photograph each document separately: the whole document, sharp, on a flat dark surface, in good light and without glare. The photos are stored in your personnel file and the data is filled into the form automatically.",
+l_copy:"I agree that the employer may make and keep copies of my documents (identity card / passport and other uploaded documents) in my personnel file.",e_copy:"We need your consent to store the photos of your documents (tick the box).",
+b_docsNext:"Save documents and read data →",d_saving:"Saving documents ({i}/{n})…",d_checking:"Checking legibility and reading your documents… (may take up to a minute)",
+d_bad:"Some documents are hard to read. Please photograph them again (\"Retake photo\" button) and tap \"Save documents and read data\" again.",d_missing:"Please upload the required documents (marked *).",
+b_skipFix:"Continue without fixing",b_retake:"📷 Retake photo",st_new:"ready to save",st_saved:"✓ saved",st_ok:"✓ saved and legible",st_err:"⚠ not saved yet – it will be saved when you submit the form",
+st_lowres:"Low resolution – take the photo closer so the document fills the frame.",st_unreadable:"The document is hard to read – please take the photo again.",
+b_back:"← Back to documents",e_pdf:"PDF is too large (max 10 MB)",d_done:"Data from your documents has been filled in (yellow fields) – please check it and complete the rest.",d_noread:"Your documents are saved. Please fill in the data manually.",
+sl_idFront_cz:"Czech ID card – front",sl_idBack_cz:"Czech ID card – back",sl_idFront_eu:"Passport or ID card – photo page",sl_idBack_eu:"ID card – back side (not needed for a passport)",sl_idFront_tc:"Passport – photo page",
+sl_res_eu:"Certificate of temporary residence in CZ (if you have one)",sl_res_tc:"Czech residence document – front",sl_res_tc_h:"Residence permit card, employee card or EU Blue Card, visa, temporary protection sticker / document…",sl_resBack:"Residence document – back",
+sl_permit:"Work permit from the labour office (if you have one)",sl_ins:"Health insurance card",sl_ins_eu:"Health insurance card / EHIC / A1 form",sl_other:"Other documents (study certificate, pension or disability decision, ZTP/P card, children's birth certificates…)"}
+};
+for(const l in I18N_X)Object.assign(I18N[l],I18N_X[l]);
+
+/* Co si připravit – podle občanství (cz = ČR, eu = EU/EHP/Švýcarsko, tc = ostatní státy) */
+const PREP={
+cs:{cz:["Občanský průkaz (vyfotíte obě strany)","Kartičku zdravotní pojišťovny","Číslo bankovního účtu pro výplatu mzdy"],
+ eu:["Cestovní pas nebo průkaz totožnosti (u průkazu obě strany)","Potvrzení o přechodném pobytu v ČR, pokud ho máte","Adresu trvalého bydliště v domovském státě a adresu, kde bydlíte v ČR","Kartičku české zdravotní pojišťovny, nebo formulář A1 / evropský průkaz zdravotního pojištění (EHIC), pokud jste pojištěn/a v jiném státě","Daňové identifikační číslo (TIN) z domovského státu – pokud nejste daňovým rezidentem ČR","Číslo bankovního účtu (IBAN)","Evidenční číslo pojištěnce (EČP) od ČSSZ, pokud vám bylo přiděleno"],
+ tc:["Cestovní pas (strana s fotografií)","Doklad o pobytu v ČR – průkaz o povolení k pobytu, zaměstnaneckou nebo modrou kartu (obě strany), vízum, nebo štítek / doklad dočasné ochrany","Povolení k zaměstnání od úřadu práce, pokud jste ho dostal/a","Adresu trvalého bydliště v domovském státě a adresu, kde bydlíte v ČR","Kartičku české zdravotní pojišťovny, pokud ji už máte","Daňové identifikační číslo z domovského státu – pokud nejste daňovým rezidentem ČR","Číslo bankovního účtu","Evidenční číslo pojištěnce (EČP) od ČSSZ, pokud vám bylo přiděleno"],
+ common:["Sleva na dítě: jméno, datum narození a rodné číslo dětí","Studujete: potvrzení o studiu","Pobíráte důchod: rozhodnutí o důchodu (druh a od kdy)","Invalidita, status OZZ nebo průkaz ZTP/P: rozhodnutí / průkaz","Exekuce nebo insolvence: informace o srážkách ze mzdy"]},
+uk:{cz:["Посвідчення особи громадянина ЧР (обидві сторони)","Картку медичного страхування","Номер банківського рахунку для виплати зарплати"],
+ eu:["Паспорт або посвідчення особи (ID-картку – з обох сторін)","Підтвердження про тимчасове перебування в ЧР, якщо маєте","Адресу постійного проживання у вашій країні та адресу проживання в ЧР","Картку чеської медичної страхової компанії, або форму A1 / Європейську картку медичного страхування (EHIC), якщо ви застраховані в іншій країні","Податковий номер (TIN) вашої країни – якщо ви не є податковим резидентом ЧР","Номер банківського рахунку (IBAN)","Реєстраційний номер застрахованої особи (EČP) від ČSSZ, якщо вам його присвоїли"],
+ tc:["Закордонний паспорт (сторінка з фото)","Документ про перебування в ЧР – дозвіл на проживання, карту працівника або блакитну карту (обидві сторони), візу, або наклейку / документ тимчасового захисту","Дозвіл на працевлаштування від úřad práce, якщо ви його отримали","Адресу постійного проживання у вашій країні та адресу проживання в ЧР","Картку чеської медичної страхової компанії, якщо вже маєте","Податковий номер (РНОКПП / ІПН) вашої країни – якщо ви не є податковим резидентом ЧР","Номер банківського рахунку","Реєстраційний номер застрахованої особи (EČP) від ČSSZ, якщо вам його присвоїли"],
+ common:["Податкова пільга на дітей: ім'я, дата народження та rodné číslo дітей","Навчаєтеся: довідка про навчання","Отримуєте пенсію: рішення про пенсію (вид і з якої дати)","Інвалідність, статус OZZ або посвідчення ZTP/P: рішення / посвідчення","Виконавче провадження або банкрутство: інформація про утримання із зарплати"]},
+en:{cz:["Czech ID card (both sides)","Health insurance card","Bank account number for your salary"],
+ eu:["Passport or identity card (ID card: both sides)","Certificate of temporary residence in CZ, if you have one","Your permanent address in your home country and your address in CZ","Czech health insurance card, or A1 form / European Health Insurance Card (EHIC) if you are insured in another country","Tax identification number (TIN) from your home country – if you are not a Czech tax resident","Bank account number (IBAN)","ČSSZ insured person number (EČP), if one was assigned to you"],
+ tc:["Passport (photo page)","Czech residence document – residence permit card, employee card or EU Blue Card (both sides), visa, or temporary protection sticker / document","Work permit from the labour office, if you received one","Your permanent address in your home country and your address in CZ","Czech health insurance card, if you already have one","Tax identification number from your home country – if you are not a Czech tax resident","Bank account number","ČSSZ insured person number (EČP), if one was assigned to you"],
+ common:["Child tax credit: name, date of birth and birth number of your children","Studying: certificate of study","Receiving a pension: pension decision (type and since when)","Disability, OZZ status or ZTP/P card: decision / card","Wage garnishment or insolvency: information about deductions"]}
+};
+
 /* ===================================================================
    POMOCNÉ FUNKCE
    =================================================================== */
@@ -625,6 +740,7 @@ function applyLang(l){
   $$("select[data-opts]").forEach(fillOptSelect);
   $$("#children .child").forEach(relabelChild);
   $$(".auto-note").forEach(n=>n.textContent=T("auto_note"));
+  if(typeof renderPrep==="function"){renderPrep();renderSlots();}
   runCheck(false);
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -818,7 +934,7 @@ function collectIssues(){
   if(val("employmentKind")==="DPP"&&val("smallScope")==="A")add("smallScope","e_dpp",E);
   if(val("fixedTerm")==="def"&&!val("endDate"))add("endDate","e_req",E);
   // souhlasy
-  ["truthful","gdpr"].forEach(id=>{const e=$("#"+id);if(!e.checked)I.push({el:e,key:"e_req",level:"e"});});
+  ["truthful"].forEach(id=>{const e=$("#"+id);if(!e.checked)I.push({el:e,key:"e_req",level:"e"});});
   return I;
 }
 // Pravidla adresy REGZEC: č. p., obec, PSČ (+ stát) jsou povinné; u CZ adresy č. p. max 4 číslice, PSČ 5 číslic (ne 0/8/9)
@@ -919,33 +1035,97 @@ F("workAuth").addEventListener("change",()=>{
 F("employmentKind").closest(".radio-g").addEventListener("change",()=>{if(val("employmentKind")==="DPP"&&!val("smallScope"))F("smallScope").value="N";});
 F("fixedTerm").addEventListener("change",refresh);
 
-/* file boxy */
-$$(".file-box input").forEach(inp=>{
-  inp.onchange=()=>{
-    const box=inp.closest(".file-box");
-    for(const f of inp.files){
-      if(f.size>CONFIG.maxFileMB*1048576){alert(T("e_file"));inp.value="";box.classList.remove("has");return;}
-    }
-    box.classList.toggle("has",inp.files.length>0);box.classList.remove("invalid");
-    const sp=box.querySelector("span");
-    if(inp.files.length){sp.removeAttribute("data-i");sp.textContent="✓ "+[...inp.files].map(f=>f.name).join(", ");}
-    scheduleExtract();
-  };
-});
-
 /* ===================================================================
-   ČTENÍ DOKLADŮ
-   1) Apps Script (akce "extract") → Claude (vision) – čte celé doklady
-   2) záložně lokálně Tesseract.js – jen strojově čitelná zóna (MRZ)
+   PRŮVODCE: jazyk → příprava → doklady (uložení, kontrola čitelnosti, vytěžení) → formulář
+   Čtení dokladů: Apps Script (akce "upload" + "extract") → Claude (vision);
+   záložně lokálně Tesseract.js – jen strojově čitelná zóna (MRZ)
    =================================================================== */
-let extractT,extracting=false;
-function scheduleExtract(){clearTimeout(extractT);extractT=setTimeout(()=>extractFromDocs(),900);}
-$("#ocrBtn").onclick=()=>extractFromDocs(true);
+const SLOTS=[ // g = pro které skupiny, req = povinné pro skupiny
+ {id:"id_front",k:"sl_idFront",g:["cz","eu","tc"],req:["cz","eu","tc"]},
+ {id:"id_back",k:"sl_idBack",g:["cz","eu"],req:["cz"]},
+ {id:"residence",k:"sl_res",g:["eu","tc"],req:["tc"]},
+ {id:"residence_back",k:"sl_resBack",g:["tc"],req:[]},
+ {id:"permit",k:"sl_permit",g:["tc"],req:[]},
+ {id:"insurance",k:"sl_ins",g:["cz","eu","tc"],req:[]},
+ {id:"other",k:"sl_other",g:["cz","eu","tc"],req:[],multi:true}
+];
+const S={grp:"",sid:[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join(""),
+  server:null,entries:[],removed:[],busy:false,docsDone:false,readMsg:""};
+let entSeq=0;
+const TG=k=>I18N.cs[k+"_"+S.grp]?T(k+"_"+S.grp):T(k);
+function go(id){$$(".step").forEach(x=>x.classList.toggle("hidden",x.id!==id));show(".progress",id==="f");window.scrollTo(0,0);}
+function setStatus(msg,busy){const x=$("#ocrStatus");x.textContent=msg||"";x.classList.toggle("busy",!!busy);}
 
-function setStatus(msg,busy){const s=$("#ocrStatus");s.textContent=msg||"";s.classList.toggle("busy",!!busy);}
+/* krok 0 – jazyk */
+$$("[data-golang]").forEach(btn=>btn.onclick=()=>{applyLang(btn.dataset.golang);go("stepPrep");});
 
-/* zmenšení obrázku před odesláním ke čtení */
-function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{res(i);};i.onerror=rej;i.src=u;});}
+/* krok 1 – co si připravit */
+function renderPrep(){
+  show("#prepList",!!S.grp);if(!S.grp)return;
+  const P=PREP[lang]||PREP.cs;
+  $("#prepUl").innerHTML=P[S.grp].map(t=>`<li>${esc(t)}</li>`).join("");
+  $("#prepUl2").innerHTML=P.common.map(t=>`<li>${esc(t)}</li>`).join("");
+}
+$$("#grpSel input").forEach(r=>r.onchange=()=>{S.grp=r.value;renderPrep();renderSlots();show("#prepErr",false);});
+$("#gdpr").onchange=()=>$("#gdprL").classList.remove("invalid");
+$("#prepNext").onclick=()=>{
+  const err=!S.grp?"e_grp":!$("#gdpr").checked?"e_gdpr":"";
+  $("#prepErr").textContent=err?T(err):"";show("#prepErr",!!err);
+  $("#gdprL").classList.toggle("invalid",err==="e_gdpr");
+  if(err)return;
+  const c=F("citizenship");
+  if(S.grp==="cz"&&(!c.value||c.dataset.dflt)){c.value="CZ";c.dataset.dflt="1";c.dispatchEvent(new Event("change",{bubbles:true}));}
+  if(S.grp!=="cz"&&c.value==="CZ"&&c.dataset.dflt){c.value="";refresh();}
+  renderSlots();go("stepDocs");
+};
+
+/* krok 2 – doklady */
+function renderSlots(){
+  const box=$("#slots");if(!box)return;box.innerHTML="";
+  for(const sl of SLOTS.filter(x=>x.g.includes(S.grp))){
+    const req=sl.req.includes(S.grp)&&!CONFIG.employerMode;
+    const ents=S.entries.filter(e=>e.slot===sl.id);
+    const d=document.createElement("div");d.className="slot";d.dataset.slot=sl.id;
+    let h=`<div class="lab">${esc(TG(sl.k))}${req?' <span class="req">*</span>':""}</div>`;
+    if(I18N.cs[sl.k+"_"+S.grp+"_h"])h+=`<div class="hint">${esc(T(sl.k+"_"+S.grp+"_h"))}</div>`;
+    for(const e of ents){
+      const st=e.status==="bad"?"⚠ "+(e.problem||T("st_unreadable")):T("st_"+e.status);
+      h+=`<div class="ent st-${e.status}" data-id="${e.id}">${e.thumb?`<img src="${e.thumb}" alt="">`:`<div class="pdf">${e.isPdf?"📄":"🖼"}</div>`}`+
+        `<div class="ent-t"><div>${esc(e.file.name)}</div><div class="ent-s">${esc(st)}</div></div>`+
+        `<button type="button" class="retake">${esc(T("b_retake"))}</button>${sl.multi?'<button type="button" class="rmv" aria-label="✕">✕</button>':""}</div>`;
+    }
+    h+=`<label class="file-box${sl.multi||!ents.length?"":" hidden"}"><input type="file" accept="image/*,application/pdf"${sl.multi?" multiple":""}><span>${esc(T("fb_tap"))}</span></label>`;
+    d.innerHTML=h;
+    const inp=d.querySelector("input");
+    inp.onchange=()=>{const files=[...inp.files],rid=inp.dataset.replace;inp.value="";delete inp.dataset.replace;addFiles(sl,files,rid);};
+    d.querySelectorAll(".retake").forEach(x=>x.onclick=()=>{inp.dataset.replace=x.closest(".ent").dataset.id;inp.click();});
+    d.querySelectorAll(".rmv").forEach(x=>x.onclick=()=>removeEntry(x.closest(".ent").dataset.id));
+    box.appendChild(d);
+  }
+}
+async function addFiles(sl,files,replaceId){
+  for(const f of files){
+    const isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name);
+    if(isPdf&&f.size>CONFIG.maxPdfMB*1048576){alert(T("e_pdf"));continue;}
+    const e={id:"e"+(++entSeq),slot:sl.id,file:f,isPdf,status:"new",fileId:"",problem:"",thumb:"",replaces:""};
+    if(!isPdf){try{const img=await loadImage(f);e.thumb=img.src;
+      if(Math.max(img.naturalWidth,img.naturalHeight)<1000){e.status="bad";e.problem=T("st_lowres");}}catch(err){}}
+    const old=replaceId?S.entries.find(x=>x.id===replaceId):(!sl.multi?S.entries.find(x=>x.slot===sl.id):null);
+    if(old){e.replaces=old.fileId||old.replaces||"";S.entries.splice(S.entries.indexOf(old),1,e);}else S.entries.push(e);
+    replaceId=null;
+  }
+  $$(".slot.invalid").forEach(x=>x.classList.remove("invalid"));
+  renderSlots();
+}
+function removeEntry(id){
+  const e=S.entries.find(x=>x.id===id);if(!e)return;
+  if(e.fileId)S.removed.push(e.fileId);if(e.replaces)S.removed.push(e.replaces);
+  S.entries.splice(S.entries.indexOf(e),1);renderSlots();
+}
+$("#copyConsent").onchange=()=>$("#copyConsentL").classList.remove("invalid");
+
+/* zmenšení obrázku – pro archiv (3000 px) a pro čtení (2000 px) */
+function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;});}
 async function shrink(file,max=2000,q=0.85){
   const img=await loadImage(file);
   const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
@@ -954,40 +1134,78 @@ async function shrink(file,max=2000,q=0.85){
   return {canvas:c,data:c.toDataURL("image/jpeg",q).split(",")[1],type:"image/jpeg"};
 }
 const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({name:f.name,type:f.type,data:r.result.split(",")[1]});r.onerror=rej;r.readAsDataURL(f);});
-
-function docFiles(){
-  const out=[];
-  $$(".file-box input").forEach(inp=>{for(const f of inp.files)out.push({slot:inp.dataset.slot,file:f});});
-  return out;
+async function archiveVersion(f){
+  if(!(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){try{const x=await shrink(f,3000,0.9);return{name:f.name.replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg",data:x.data};}catch(e){}}
+  const b=await toB64(f);return{name:f.name,type:f.type||"application/octet-stream",data:b.data};
+}
+async function aiVersion(e){
+  if(e.isPdf){const b=await toB64(e.file);return{slot:e.slot,type:"application/pdf",data:b.data};}
+  try{const x=await shrink(e.file);return{slot:e.slot,type:x.type,data:x.data};}catch(err){return null;}
 }
 
-async function extractFromDocs(manual){
-  const files=docFiles().filter(x=>x.slot!=="other"||manual);
-  if(!files.length){if(manual)setStatus(T("ocr_nofile"));return;}
-  if(extracting)return;extracting=true;$("#ocrBtn").disabled=true;
-  let result=null,warn="";
+async function post(o){
+  const r=await fetch(CONFIG.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});
+  const j=await r.json();if(!j||!j.ok)throw new Error(j&&j.error||"server error");return j;
+}
+// verze skriptu: 2 = umí ukládat a číst doklady, 1 = starší skript (jen příjem dotazníku), 0 = bez serveru
+async function detectServer(){
+  if(!CONFIG.scriptUrl)return 0;
+  try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),10000);
+    const r=await fetch(CONFIG.scriptUrl,{signal:ctl.signal});clearTimeout(t);const j=await r.json();return +j.version||1;}
+  catch(e){return 1;}
+}
+
+async function processDocs(){
+  if(S.busy)return;
+  const miss=SLOTS.filter(x=>x.g.includes(S.grp)&&x.req.includes(S.grp)&&!CONFIG.employerMode&&!S.entries.some(e=>e.slot===x.id));
+  $$(".slot").forEach(d=>d.classList.toggle("invalid",miss.some(x=>x.id===d.dataset.slot)));
+  if(miss.length){setStatus(T("d_missing"));$(".slot.invalid")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(!S.entries.length){goForm("");return;}
+  if(!$("#copyConsent").checked){$("#copyConsentL").classList.add("invalid");setStatus(T("e_copy"));return;}
+  S.busy=true;$("#docsNext").disabled=true;show("#docsAfter",false);
   try{
-    if(CONFIG.scriptUrl&&CONFIG.aiExtract){
-      setStatus(T("ocr_busy"),true);
+    if(S.server===null)S.server=await detectServer();
+    const v2=S.server>=2;
+    // 1) uložení fotografií do osobní složky (archiv)
+    if(v2){
+      const todo=S.entries.filter(e=>!e.fileId);
+      for(let i=0;i<todo.length;i++){const e=todo[i];
+        setStatus(T("d_saving").replace("{i}",i+1).replace("{n}",todo.length),true);
+        try{const a=await archiveVersion(e.file);
+          const j=await post({action:"upload",sid:S.sid,slot:e.slot,name:a.name,type:a.type,data:a.data,replaces:e.replaces||""});
+          e.fileId=j.fileId;e.replaces="";if(e.status!=="bad")e.status="saved";
+        }catch(err){console.warn("upload failed",err);if(e.status!=="bad")e.status="err";}
+        renderSlots();
+      }
+    }
+    // 2) kontrola čitelnosti + 3) vytěžení údajů (jedním dotazem)
+    setStatus(T("d_checking"),true);
+    let res=null;
+    if(v2&&CONFIG.aiExtract){
       try{
-        const payload={action:"extract",lang,files:[]};
-        for(const x of files){
-          if(x.file.type==="application/pdf"){const b=await toB64(x.file);payload.files.push({slot:x.slot,name:x.file.name,type:"application/pdf",data:b.data});}
-          else if(x.file.type.startsWith("image/")){const s=await shrink(x.file);payload.files.push({slot:x.slot,name:x.file.name,type:s.type,data:s.data});}
-        }
-        const r=await fetch(CONFIG.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-        const j=await r.json();
-        if(j&&j.ok&&j.fields){result=j.fields;warn=j.warnings||"";}
-      }catch(e){console.warn("AI extract failed",e);}
+        const sent=[],files=[];
+        for(const e of S.entries.slice(0,8)){const v=await aiVersion(e);if(v){sent.push(e);files.push(v);}}
+        res=await post({action:"extract",sid:S.sid,lang,files});
+        (res.documents||[]).forEach(d=>{const e=sent[d.index-1];if(!e)return;
+          if(d.readable===false){e.status="bad";e.problem=d.problem||T("st_unreadable");}
+          else{e.status=e.fileId?"ok":"err";e.problem="";}});
+      }catch(err){console.warn("AI extract failed",err);res=null;}
     }
-    if(!result){
-      setStatus(T("ocr_busyLocal"),true);
-      try{result=await localMRZ(files);}catch(e){console.warn("MRZ failed",e);}
-    }
-    if(!result){setStatus(T("ocr_fail"));return;}
-    const n=applyExtracted(result);
-    setStatus((n?T("ocr_done").replace("{n}",n):T("ocr_none"))+(warn?" "+T("ocr_warn")+warn:""));
-  }finally{extracting=false;$("#ocrBtn").disabled=false;}
+    let fields=res&&res.fields;
+    if(!fields){setStatus(T("ocr_busyLocal"),true);try{fields=await localMRZ(S.entries.map(e=>({slot:e.slot,file:e.file})));}catch(err){console.warn("MRZ failed",err);}}
+    const n=fields?applyExtracted(fields):0;
+    S.readMsg=(n?T("d_done"):T("d_noread"))+(res&&res.warnings?" "+T("ocr_warn")+res.warnings:"");
+    renderSlots();
+    if(S.entries.some(e=>e.status==="bad")){setStatus(T("d_bad"));show("#docsAfter",true);$(".ent.st-bad")?.scrollIntoView({behavior:"smooth",block:"center"});}
+    else{setStatus("");goForm(S.readMsg);}
+  }finally{S.busy=false;$("#docsNext").disabled=false;}
+}
+$("#docsNext").onclick=processDocs;
+$("#skipFix").onclick=()=>goForm(S.readMsg);
+$("#backDocs").onclick=()=>go("stepDocs");
+function goForm(msg){
+  S.docsDone=true;$("#formIntro").textContent=msg||"";
+  refresh();go("f");runCheck(false);updateProgress();
 }
 
 /* Vložení načtených údajů – jen do prázdných (nebo dříve automaticky vyplněných) polí */
@@ -1297,8 +1515,7 @@ $("#f").onsubmit=async e=>{
   e.preventDefault();
   refresh();
   const blocking=runCheck(true);
-  // povinná fotografie dokladu
-  const fid=F("file_id");if(!fid.files.length){fid.closest(".file-box").classList.add("invalid");blocking.unshift({el:fid,key:"e_req",level:"e"});}
+  if(!S.docsDone){go("stepDocs");return;}
   show("#formErr",blocking.length>0);
   if(blocking.length){focusField(blocking[0].el);return;}
 
@@ -1309,8 +1526,12 @@ $("#f").onsubmit=async e=>{
   const info=collectIssues().filter(i=>i.level==="i").map(i=>({field:i.el.name,label:fieldLabel(i.el),problem:I18N.cs[i.key]}));
   data.jmhz={schema:"REGZEC27 1.5.0.3",action:"A1",attributes:buildRegzec(d),missingForEmployer:info};
   data.pamica={schema:"PAMICA XML API v2 (data.xsd/employee.xsd)",externalIdentifier:extId,xml:buildPamicaXml(d,extId)};
+  data._meta.group=S.grp;data.sid=S.sid;
+  // fotografie uložené už v kroku 2 se znovu neposílají
+  data.storedFiles=S.entries.filter(e=>e.fileId).map(e=>({slot:e.slot,name:e.file.name,fileId:e.fileId}));
+  data.removedFiles=S.removed.concat(S.entries.filter(e=>e.replaces).map(e=>e.replaces));
   data.files=[];
-  for(const inp of $$(".file-box input")){for(const f of inp.files){data.files.push({field:inp.name,...await toB64(f)});}}
+  for(const e of S.entries.filter(e=>!e.fileId)){data.files.push({field:e.slot,...await archiveVersion(e.file)});}
 
   if(CONFIG.scriptUrl){
     try{
@@ -1336,7 +1557,8 @@ function done(){$("#f").classList.add("hidden");$("#okScreen").classList.remove(
    INICIALIZACE
    =================================================================== */
 if(CONFIG.employer.name)$("#clientName").textContent=CONFIG.employer.name;
-applyLang(["uk","en"].includes(urlP.get("lang"))?urlP.get("lang"):"cs");
+const startLang=["cs","uk","en"].includes(urlP.get("lang"))?urlP.get("lang"):"";
+applyLang(startLang||"cs");
 ["permCountry","taxResidence"].forEach(n=>{F(n).value="CZ";F(n).dataset.dflt="1";});
 // předvyplnění z URL: ?position=Skladník&iscoCode=93331&workCity=Brno&workCityCode=582786…
 urlP.forEach((v,k)=>{const el=F(k);if(!el||el.type==="file")return;
@@ -1345,9 +1567,10 @@ urlP.forEach((v,k)=>{const el=F(k);if(!el||el.type==="file")return;
   else el.value=v;});
 if(CONFIG.employerMode)$("#empDetails").open=true;
 refresh();runCheck(false);updateProgress();
+go(startLang?"stepPrep":"stepLang");
 
 // pro automatické testy
-window.__dz={parseRC,parseMRZ,validCzAccount,validIBAN,buildRegzec,buildPamicaXml,collectData,collectIssues,applyExtracted,makeExtId,CONFIG};
+window.__dz={parseRC,parseMRZ,validCzAccount,validIBAN,buildRegzec,buildPamicaXml,collectData,collectIssues,applyExtracted,makeExtId,CONFIG,S};
 </script>
 </body>
 </html>
