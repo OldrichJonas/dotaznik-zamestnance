@@ -65,6 +65,8 @@
   #checkPanel .ok{color:var(--ok);font-weight:600}
   #checkPanel .lvl-e{color:var(--err)}
   #checkPanel .lvl-i{color:#555}
+  #checkPanel .lvl-w{color:#8a6100}
+  .btn.sm{margin-top:6px;padding:7px 12px;font-size:.85rem}
   .bigLang{display:flex;flex-direction:column;gap:12px;margin:18px auto 6px;max-width:320px}
   .bigLang button{font-size:1.2rem;padding:18px;border:2px solid var(--c1);background:#fff;color:var(--c1);border-radius:12px;font-weight:700;cursor:pointer}
   .bigLang button:hover{background:var(--c2)}
@@ -77,7 +79,7 @@
   .ent img,.ent .pdf{width:56px;height:56px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#e8ecf2;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
   .ent .ent-t{flex:1;min-width:0;font-size:.82rem;word-break:break-word}
   .ent .ent-s{font-size:.8rem;margin-top:2px;color:#555}
-  .ent.st-ok .ent-s,.ent.st-saved .ent-s{color:var(--ok);font-weight:600}
+  .ent.st-ok .ent-s,.ent.st-saved .ent-s,.ent.st-nochk .ent-s{color:var(--ok);font-weight:600}
   .ent.st-bad{background:#fff5f5;border-color:var(--err)}
   .ent.st-bad .ent-s,.ent.st-err .ent-s{color:var(--err);font-weight:600}
   .ent button{border:none;background:none;cursor:pointer;font-size:.85rem;color:var(--c1);font-weight:600;flex-shrink:0}
@@ -95,6 +97,11 @@
   </div>
 </header>
 <div class="progress hidden"><div id="pbar"></div></div>
+
+<!-- neplatný odkaz / obnovený rozpracovaný dotazník -->
+<div class="wrap hidden" id="linkErr"><section class="invalid"><strong class="lvl-e" data-i="e_code">Neplatný odkaz.</strong></section></div>
+<div class="wrap hidden" id="resumeBox"><div class="info"><span data-i="r_resume">Pokračujete v rozpracovaném dotazníku.</span>
+  <button type="button" class="btn sm" id="startOver" data-i="b_startOver">Začít znovu</button></div></div>
 
 <!-- ===================== KROK 0: JAZYK ===================== -->
 <div class="wrap step" id="stepLang">
@@ -174,7 +181,8 @@
     <div class="f"><label data-i="l_surname">Příjmení *</label><input type="text" name="surname" required maxlength="50" autocomplete="family-name" data-latin></div>
   </div>
   <div class="row wrapS">
-    <div class="f"><label data-i="l_maidenName">Rodné příjmení *</label><input type="text" name="maidenName" required maxlength="50" data-latin><div class="hint" data-i="h_maiden">Příjmení při narození. Pokud jste ho neměnil/a, uveďte současné příjmení.</div></div>
+    <div class="f"><label data-i="l_maidenName">Rodné příjmení *</label><input type="text" name="maidenName" required maxlength="50" data-latin><div class="hint" data-i="h_maiden">Příjmení při narození. Pokud jste ho neměnil/a, uveďte současné příjmení.</div>
+      <button type="button" class="btn sm" id="sameName" data-i="b_sameName">Stejné jako současné příjmení</button></div>
     <div class="f"><label data-i="l_formerSurnames">Další dřívější příjmení</label><input type="text" name="formerSurnames" maxlength="100" data-latin><div class="hint" data-i="h_former">Kromě rodného, oddělte čárkou</div></div>
   </div>
   <div class="row">
@@ -390,6 +398,7 @@
   </div>
 
   <label class="check-l"><input type="checkbox" name="taxDeclaration"><span data-i="l_taxDecl">Chci u tohoto zaměstnavatele podepsat Prohlášení poplatníka („růžové prohlášení“) a uplatňovat slevu na poplatníka</span></label>
+  <div class="info hidden" id="kidsHint"></div>
   <div class="hint" data-i="h_taxDecl">Prohlášení lze mít podepsané pouze u jednoho zaměstnavatele současně.</div>
 
   <label class="check-l"><input type="checkbox" name="isStudent"><span data-i="l_student">Jsem student/ka (soustavná příprava na budoucí povolání)</span></label>
@@ -526,14 +535,16 @@ const CONFIG={
   // Lokální OCR (Tesseract.js) pro čtení strojově čitelné zóny (MRZ) pasů a průkazů.
   tesseractUrl:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
   // Údaje zaměstnavatele – lze předat i v URL (?klient=...&ico=...)
+  // Kód odkazu (?kod=…) – musí souhlasit s vlastností FORM_CODE v Apps Script, je-li tam nastavená.
+  code:urlP.get("kod")||"",
   employer:{name:urlP.get("klient")||urlP.get("firma")||"",ico:(urlP.get("ico")||"").replace(/\D/g,"")},
   // Režim pro zaměstnavatele / mzdovou účetní (?rezim=zamestnavatel): údaje zaměstnavatele jsou povinné.
   employerMode:/^(zam|ucet|admin|emp)/i.test(urlP.get("rezim")||urlP.get("mode")||"")
 };
 
 /* ===================================================================
-   ČÍSELNÍKY (zdroj: MPSV/ČSSZ – Definice externí datové věty REGZEC 1.5.0.3,
-   datový slovník JMHZ 1.5.0.3; STORMWARE PAMICA XML API v2)
+   ČÍSELNÍKY (zdroj: MPSV/ČSSZ – Definice externí datové věty REGZEC 1.5.0.4,
+   datový slovník JMHZ 1.5.0.4; STORMWARE PAMICA XML API v2)
    =================================================================== */
 // C_STAT – ISO 3166-1 alpha-2
 const C_STAT="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(" ");
@@ -679,6 +690,77 @@ sl_permit:"Work permit from the labour office (if you have one)",sl_ins:"Health 
 };
 for(const l in I18N_X)Object.assign(I18N[l],I18N_X[l]);
 
+/* Texty: uložení rozpracovaného dotazníku, stav dokladů, pravidla JMHZ 1.5.0.4. Přepisují stejnojmenné klíče výše. */
+const I18N_Y={
+cs:{h_maiden:"Příjmení při narození. U vdaných žen bývá jiné než současné.",
+ b_sameName:"Stejné jako současné příjmení",
+ r_resume:"Pokračujete v rozpracovaném dotazníku.",
+ b_startOver:"Začít znovu",
+ r_confirm:"Opravdu smazat rozpracovaný dotazník a začít znovu?",
+ r_lost:"Některé fotografie se nepodařilo obnovit. Vyfoťte je prosím znovu.",
+ e_code:"Tento odkaz není úplný nebo už neplatí. Otevřete dotazník přesně tím odkazem, který jste dostali od zaměstnavatele.",
+ b_backForm:"Zpět do formuláře →",
+ st_nochk:"✓ uloženo – čitelnost nešlo ověřit",
+ d_upFail:"Některé doklady se nepodařilo uložit. Zkontrolujte připojení a klepněte znovu na „Uložit doklady“. Můžete i pokračovat – doklady se pak odešlou společně s dotazníkem.",
+ d_notSaved:"Doklady zatím nejsou uložené – odešlou se společně s dotazníkem.",
+ d_manual:"Údaje se z dokladů načíst nepodařilo, vyplňte je prosím ručně.",
+ d_done:"Údaje z dokladů jsou předvyplněné (žlutá pole) – zkontrolujte je prosím a doplňte zbytek.",
+ d_noread:"Doklady jsou uložené.",
+ k_hint:"Z dokladů jsme načetli děti: {k}. Chcete-li na ně uplatnit daňové zvýhodnění, zaškrtněte Prohlášení poplatníka výše.",
+ chk_warn:"Ověří mzdová účetní:",
+ w_permitFrom:"JMHZ přijímá začátek platnosti oprávnění nejdříve 1. 1. 2020",
+ w_permitTo:"JMHZ přijímá konec platnosti oprávnění nejpozději 1. 1. 2028",
+ w_permitStart:"Oprávnění začíná platit až po datu nástupu",
+ w_start26:"Nástup před 1. 1. 2027 – registrace ve starší verzi (REGZEC 2025)",
+ e_dobFuture:"Datum narození nemůže být v budoucnosti",
+ e_send:"Dotazník se nepodařilo odeslat. Vyplněné údaje zůstaly zachované – zkontrolujte připojení a odešlete ho znovu."},
+uk:{h_maiden:"Прізвище, з яким ви народилися. У заміжніх жінок воно часто відрізняється від теперішнього.",
+ b_sameName:"Таке саме, як теперішнє прізвище",
+ r_resume:"Ви продовжуєте незавершену анкету.",
+ b_startOver:"Почати спочатку",
+ r_confirm:"Справді видалити незавершену анкету та почати спочатку?",
+ r_lost:"Деякі фото не вдалося відновити. Сфотографуйте їх, будь ласка, ще раз.",
+ e_code:"Це посилання неповне або вже не дійсне. Відкрийте анкету саме за тим посиланням, яке ви отримали від роботодавця.",
+ b_backForm:"Назад до анкети →",
+ st_nochk:"✓ збережено – читабельність перевірити не вдалося",
+ d_upFail:"Деякі документи не вдалося зберегти. Перевірте з'єднання та ще раз натисніть «Зберегти документи». Можна також продовжити – тоді документи надішлються разом з анкетою.",
+ d_notSaved:"Документи ще не збережено – вони надішлються разом з анкетою.",
+ d_manual:"Дані з документів зчитати не вдалося, заповніть їх, будь ласка, вручну.",
+ d_done:"Дані з документів заповнено (жовті поля) – перевірте їх і доповніть решту.",
+ d_noread:"Документи збережено.",
+ k_hint:"З документів ми зчитали дітей: {k}. Якщо хочете отримати на них податкову пільгу, позначте вище декларацію платника податку (Prohlášení poplatníka).",
+ chk_warn:"Перевірить бухгалтер:",
+ w_permitFrom:"JMHZ приймає початок дії дозволу не раніше 1. 1. 2020",
+ w_permitTo:"JMHZ приймає кінець дії дозволу не пізніше 1. 1. 2028",
+ w_permitStart:"Дозвіл починає діяти після дати початку роботи",
+ w_start26:"Початок роботи до 1. 1. 2027 – реєстрація у старішій версії (REGZEC 2025)",
+ e_dobFuture:"Дата народження не може бути в майбутньому",
+ e_send:"Анкету не вдалося надіслати. Заповнені дані збереглися – перевірте з'єднання та надішліть її ще раз."},
+en:{h_maiden:"Your surname when you were born. For married women it often differs from the current one.",
+ b_sameName:"Same as my current surname",
+ r_resume:"You are continuing an unfinished questionnaire.",
+ b_startOver:"Start over",
+ r_confirm:"Really delete the unfinished questionnaire and start over?",
+ r_lost:"Some photos could not be restored. Please take them again.",
+ e_code:"This link is incomplete or no longer valid. Please open the questionnaire using exactly the link your employer sent you.",
+ b_backForm:"Back to the form →",
+ st_nochk:"✓ saved – legibility could not be checked",
+ d_upFail:"Some documents could not be saved. Check your connection and tap \"Save documents\" again. You can also continue – the documents will then be sent together with the form.",
+ d_notSaved:"Your documents are not saved yet – they will be sent together with the form.",
+ d_manual:"The data could not be read from the documents, please fill it in manually.",
+ d_done:"Data from your documents has been filled in (yellow fields) – please check it and complete the rest.",
+ d_noread:"Your documents are saved.",
+ k_hint:"We found these children in your documents: {k}. To claim the child tax credit, tick the taxpayer declaration above.",
+ chk_warn:"The payroll accountant will verify:",
+ w_permitFrom:"JMHZ accepts permit validity starting 1 Jan 2020 at the earliest",
+ w_permitTo:"JMHZ accepts permit validity ending 1 Jan 2028 at the latest",
+ w_permitStart:"The permit becomes valid after the start date",
+ w_start26:"Start date before 1 Jan 2027 – registered in the older version (REGZEC 2025)",
+ e_dobFuture:"Date of birth cannot be in the future",
+ e_send:"The questionnaire could not be sent. Your data is kept – check your connection and submit it again."}
+};
+for(const l in I18N_Y)Object.assign(I18N[l],I18N_Y[l]);
+
 /* Co si připravit – podle občanství (cz = ČR, eu = EU/EHP/Švýcarsko, tc = ostatní státy) */
 const PREP={
 cs:{cz:["Občanský průkaz (vyfotíte obě strany)","Kartičku zdravotní pojišťovny","Číslo bankovního účtu pro výplatu mzdy"],
@@ -740,7 +822,8 @@ function applyLang(l){
   $$("select[data-opts]").forEach(fillOptSelect);
   $$("#children .child").forEach(relabelChild);
   $$(".auto-note").forEach(n=>n.textContent=T("auto_note"));
-  if(typeof renderPrep==="function"){renderPrep();renderSlots();}
+  if(typeof renderPrep==="function"){renderPrep();renderSlots();renderIntro();}
+  renderKidsHint();
   runCheck(false);
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -780,7 +863,7 @@ function refresh(){
   show("#doctoralL",val("isStudent"));
   const pt=val("pensionType");show("#pensionBox",!!pt);show("#oldAgeBox",pt==="1");
   show("#restrBox",!!val("healthRestriction"));
-  show("#childrenSec",val("taxDeclaration"));
+  show("#childrenSec",val("taxDeclaration"));renderKidsHint();
   show("#otherParentWrap",$$("#children .child").length>0);
   show("#otherParentBox",val("otherParent"));
   // zaměstnavatel
@@ -814,8 +897,25 @@ function addChild(pref){
   const cnt=$$("#children .child").length;d.querySelector(`[name=child_order_${n}]`).value=String(Math.min(cnt,3));
   const rc=d.querySelector(`[name=child_rc_${n}]`);
   rc.addEventListener("input",()=>{const p=parseRC(rc.value);const dob=d.querySelector(`[name=child_dob_${n}]`);if(p&&!dob.value)dob.value=p.dob;});
-  if(pref)Object.entries(pref).forEach(([k,v])=>{const e=d.querySelector(`[name=child_${k}_${n}]`);if(e)e.type==="checkbox"?e.checked=!!v:e.value=v;});
-  refresh();
+  if(pref)Object.entries(pref).forEach(([k,v])=>{const e=d.querySelector(`[name=child_${k}_${n}]`);if(e)e.type==="checkbox"?e.checked=!!v:e.value=v||"";});
+  refresh();return d;
+}
+// Děti přečtené z dokladů čekají, dokud zaměstnanec nezaškrtne Prohlášení poplatníka – do té doby o nich jen víme
+function renderKidsHint(){
+  const names=getChildren().map(c=>c.name).join(", "),on=!!names&&!val("taxDeclaration");
+  show("#kidsHint",on);$("#kidsHint").textContent=on?T("k_hint").replace("{k}",names):"";
+}
+const kidOf=c=>({n:(c.firstName||"").normalize("NFD").replace(/[^A-Za-z]/g,"").toLowerCase(),rc:digits(c.birthNumber),dob:c.dateOfBirth||parseRC(c.birthNumber)?.dob||""});
+const sameKid=(a,b)=>a.rc&&b.rc?a.rc===b.rc:a.n===b.n&&(a.dob===b.dob||!a.dob||!b.dob);
+function addReadChildren(list){
+  let n=0;const have=getChildren().map(kidOf);
+  for(const c of list){const k=kidOf(c);
+    if(!(c.firstName||c.surname)||[...have,...S.kids].some(x=>sameKid(x,k)))continue; // co zaměstnanec odebral, znovu nepřidávat
+    S.kids.push(k);n++;
+    const d=addChild({first:c.firstName,last:c.surname,rc:formatRC(c.birthNumber),dob:c.dateOfBirth});
+    d.querySelectorAll("input[type=text],input[type=date]").forEach(e=>{if(e.value)markAuto(e);});
+  }
+  return n;
 }
 $("#addChild").onclick=()=>addChild();
 function getChildren(){
@@ -860,7 +960,10 @@ function ageAt(dob,date){const a=new Date(dob),b=new Date(date);let y=b.getFullY
 /* ===================================================================
    KONTROLA ÚPLNOSTI (podmínky REGZEC – akce A1 a PAMICA)
    =================================================================== */
-// level: "e" = chyba zaměstnance (blokuje odeslání), "i" = doplní zaměstnavatel (blokuje jen v režimu zaměstnavatele)
+// level: "e" = chyba zaměstnance (blokuje odeslání), "i" = doplní zaměstnavatel (blokuje jen v režimu zaměstnavatele), "w" = upozornění (neblokuje)
+const JMHZ={v2027:"2027-01-01",permitMin:"2020-01-01",permitMax:"2028-01-01"};
+const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const czDay=s=>s?s.split("-").reverse().map(Number).join(". "):"";
 function collectIssues(){
   const I=[];
   const add=(name,key,level="e")=>{const el=typeof name==="string"?F(name):name;if(el)I.push({el,key,level});};
@@ -883,6 +986,8 @@ function collectIssues(){
   if(val("email")&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(val("email")))add("email","e_email");
   if(val("phone")&&!/^\+?[\d\s()-]{9,16}$/.test(val("phone")))add("phone","e_phone");
   if(val("dateOfBirth")&&val("startDate")){const a=ageAt(val("dateOfBirth"),val("startDate"));if(a<(val("employmentKind")==="DPP"?14:15))add("dateOfBirth","e_age");}
+  if(val("dateOfBirth")&&val("dateOfBirth")>isoDay(new Date()))add("dateOfBirth","e_dobFuture");
+  if(val("startDate")&&val("startDate")<JMHZ.v2027)add("startDate","w_start26","w");
   // doklady
   if(cz)req("idCardNumber");
   if(foreign){
@@ -894,6 +999,11 @@ function collectIssues(){
       ["permitNumber","permitFrom","permitTo","permitOffice"].forEach(n=>reqV(n));
       if(val("permitFrom")&&val("permitTo")&&val("permitTo")<=val("permitFrom"))add("permitTo","e_dateOrder");
       if(vis("permitTo")&&val("permitTo")&&val("startDate")&&val("permitTo")<val("startDate"))add("permitTo","e_expired");
+      if(vis("permitTo")){ // meze dat z EDV 1.5.0.4 (10109, 10110) – jen upozornění, delší karty jsou běžné
+        if(val("permitFrom")&&val("permitFrom")<JMHZ.permitMin)add("permitFrom","w_permitFrom","w");
+        if(val("permitTo")>JMHZ.permitMax)add("permitTo","w_permitTo","w");
+        if(val("startDate")&&val("permitFrom")>val("startDate"))add("permitFrom","w_permitStart","w");
+      }
     }
     if(!EEA.has(cit)){req("stayFrom");req("stayTo");}
     if(val("stayFrom")&&val("stayTo")&&val("stayTo")<=val("stayFrom"))add("stayTo","e_dateOrder");
@@ -953,20 +1063,26 @@ function fieldLabel(el){
   const f=el.closest(".f");let t=f?.querySelector("label")?.textContent||el.closest("label")?.textContent||el.name||"";
   return t.replace(/\*\s*$/,"").trim().slice(0,80);
 }
+// popisek pro mzdovou účetní – vždy česky, bez ohledu na jazyk zaměstnance
+function fieldLabelCs(el){
+  const k=(el.closest(".f")?.querySelector("label[data-i]")||el.closest("label")?.querySelector("[data-i]"))?.dataset.i;
+  return k&&I18N.cs[k]?I18N.cs[k].replace(/\*\s*$/,"").trim():fieldLabel(el);
+}
 function clearMarks(){
   $$("#f .invalid").forEach(e=>e.classList.remove("invalid"));
   $$("#f .err-msg.dyn").forEach(e=>e.remove());
 }
 function runCheck(mark){
   const issues=collectIssues();
-  const blocking=issues.filter(i=>i.level==="e"||CONFIG.employerMode),info=issues.filter(i=>i.level==="i"&&!CONFIG.employerMode);
+  const blocking=issues.filter(i=>i.level==="e"||i.level==="i"&&CONFIG.employerMode),warn=issues.filter(i=>i.level==="w"),info=issues.filter(i=>i.level==="i"&&!CONFIG.employerMode);
   const list=$("#checkList");list.innerHTML="";
   $("#checkSummary").innerHTML=blocking.length?`<span class="lvl-e">${esc(T("chk_missing").replace("{n}",blocking.length))}</span>`:`<span class="ok">${esc(T("chk_ok"))}</span>`;
   const seen=new Set();
   const addLi=(i,cls)=>{const k=(i.el.name||i.el.id)+i.key;if(seen.has(k))return;seen.add(k);
-    const li=document.createElement("li");li.className=cls;li.textContent=`${cls==="lvl-e"?"✗":"ℹ"} ${fieldLabel(i.el)} – ${T(i.key)}`;
+    const li=document.createElement("li");li.className=cls;li.textContent=`${cls==="lvl-e"?"✗":cls==="lvl-w"?"⚠":"ℹ"} ${fieldLabel(i.el)} – ${T(i.key)}`;
     li.onclick=()=>focusField(i.el);list.appendChild(li);};
   blocking.slice(0,40).forEach(i=>addLi(i,"lvl-e"));
+  if(warn.length){const h=document.createElement("li");h.className="lvl-w";h.style.fontWeight="600";h.textContent=T("chk_warn");list.appendChild(h);warn.forEach(i=>addLi(i,"lvl-w"));}
   if(info.length){const h=document.createElement("li");h.className="lvl-i";h.style.fontWeight="600";h.textContent=T("chk_emp").replace("{n}",info.length);list.appendChild(h);info.forEach(i=>addLi(i,"lvl-i"));}
   if(mark){
     clearMarks();
@@ -1001,15 +1117,17 @@ function updateProgress(){
 let chkT;
 document.addEventListener("input",e=>{
   if(e.target.classList?.contains("auto")){e.target.classList.remove("auto");e.target.closest(".f")?.querySelector(".auto-note")?.remove();}
+  // ručně změněná volba (např. pohlaví) už není „načteno z dokladu“ – další čtení ji nesmí přepsat
+  const rg=e.target.type==="radio"&&e.target.closest(".radio-g.auto");if(rg){rg.classList.remove("auto");rg.closest(".f")?.querySelector(".auto-note")?.remove();}
   if(e.target.closest?.("#f")&&e.target.classList.contains("invalid")){e.target.classList.remove("invalid");e.target.closest(".f")?.querySelector(".err-msg.dyn")?.remove();}
-  clearTimeout(chkT);chkT=setTimeout(()=>{runCheck(false);updateProgress();},250);
+  clearTimeout(chkT);chkT=setTimeout(()=>{runCheck(false);updateProgress();},250);saveSoon();
 });
 document.addEventListener("change",e=>{
   if(!e.target.closest?.("#f"))return;
   if(e.isTrusted)delete e.target.dataset.dflt;
   refresh();
   if(e.target.type==="radio")e.target.closest(".radio-g")?.classList.remove("invalid");
-  clearTimeout(chkT);chkT=setTimeout(()=>{runCheck(false);updateProgress();},150);
+  clearTimeout(chkT);chkT=setTimeout(()=>{runCheck(false);updateProgress();},150);saveSoon();
 });
 // RČ → datum narození a pohlaví
 F("birthNumber").addEventListener("input",()=>{
@@ -1018,8 +1136,9 @@ F("birthNumber").addEventListener("input",()=>{
   if(!val("sex"))document.querySelector(`#f [name=sex][value=${p.female?"woman":"man"}]`).checked=true;
 });
 F("birthNumber").addEventListener("blur",()=>{const v=F("birthNumber").value;if(parseRC(v))F("birthNumber").value=formatRC(v);});
-// rodné příjmení = příjmení, pokud nevyplněno
-F("surname").addEventListener("blur",()=>{if(!val("maidenName")&&val("surname")){F("maidenName").value=val("surname");}});
+// rodné příjmení se nikdy nedoplňuje samo – jen na výslovné klepnutí zaměstnance
+$("#sameName").onclick=()=>{if(!val("surname")){focusField(F("surname"));return;}
+  F("maidenName").value=val("surname");F("maidenName").dispatchEvent(new Event("input",{bubbles:true}));};
 // stát narození / trvalého bydliště / rezidence podle občanství
 F("citizenship").addEventListener("change",()=>{
   const c=val("citizenship");if(!c||c==="XX")return;
@@ -1050,10 +1169,11 @@ const SLOTS=[ // g = pro které skupiny, req = povinné pro skupiny
  {id:"other",k:"sl_other",g:["cz","eu","tc"],req:[],multi:true}
 ];
 const S={grp:"",sid:[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join(""),
-  server:null,entries:[],removed:[],busy:false,docsDone:false,readMsg:""};
+  server:null,codeBad:false,entries:[],removed:[],busy:false,docsDone:false,step:"stepLang",
+  readSig:"",readN:0,warn:"",warnCs:"",kids:[],extId:"",loading:Promise.resolve(),finished:false};
 let entSeq=0;
 const TG=k=>I18N.cs[k+"_"+S.grp]?T(k+"_"+S.grp):T(k);
-function go(id){$$(".step").forEach(x=>x.classList.toggle("hidden",x.id!==id));show(".progress",id==="f");window.scrollTo(0,0);}
+function go(id){$$(".step").forEach(x=>x.classList.toggle("hidden",x.id!==id));show(".progress",id==="f");window.scrollTo(0,0);S.step=id;saveDraft();}
 function setStatus(msg,busy){const x=$("#ocrStatus");x.textContent=msg||"";x.classList.toggle("busy",!!busy);}
 
 /* krok 0 – jazyk */
@@ -1069,7 +1189,7 @@ function renderPrep(){
 $$("#grpSel input").forEach(r=>r.onchange=()=>{S.grp=r.value;renderPrep();renderSlots();show("#prepErr",false);});
 $("#gdpr").onchange=()=>$("#gdprL").classList.remove("invalid");
 $("#prepNext").onclick=()=>{
-  const err=!S.grp?"e_grp":!$("#gdpr").checked?"e_gdpr":"";
+  const err=S.codeBad?"e_code":!S.grp?"e_grp":!$("#gdpr").checked?"e_gdpr":"";
   $("#prepErr").textContent=err?T(err):"";show("#prepErr",!!err);
   $("#gdprL").classList.toggle("invalid",err==="e_gdpr");
   if(err)return;
@@ -1081,17 +1201,19 @@ $("#prepNext").onclick=()=>{
 
 /* krok 2 – doklady */
 function renderSlots(){
-  const box=$("#slots");if(!box)return;box.innerHTML="";
+  const box=$("#slots");if(!box)return;
+  const inv=[...box.querySelectorAll(".slot.invalid")].map(d=>d.dataset.slot); // zvýraznění chybějících dokladů překreslení přežije
+  box.innerHTML="";
   for(const sl of SLOTS.filter(x=>x.g.includes(S.grp))){
     const req=sl.req.includes(S.grp)&&!CONFIG.employerMode;
     const ents=S.entries.filter(e=>e.slot===sl.id);
-    const d=document.createElement("div");d.className="slot";d.dataset.slot=sl.id;
+    const d=document.createElement("div");d.className=inv.includes(sl.id)?"slot invalid":"slot";d.dataset.slot=sl.id;
     let h=`<div class="lab">${esc(TG(sl.k))}${req?' <span class="req">*</span>':""}</div>`;
     if(I18N.cs[sl.k+"_"+S.grp+"_h"])h+=`<div class="hint">${esc(T(sl.k+"_"+S.grp+"_h"))}</div>`;
     for(const e of ents){
-      const st=e.status==="bad"?"⚠ "+(e.problem||T("st_unreadable")):T("st_"+e.status);
+      const st=e.status==="bad"?"⚠ "+(e.lowres?T("st_lowres"):e.problem||T("st_unreadable")):T("st_"+e.status);
       h+=`<div class="ent st-${e.status}" data-id="${e.id}">${e.thumb?`<img src="${e.thumb}" alt="">`:`<div class="pdf">${e.isPdf?"📄":"🖼"}</div>`}`+
-        `<div class="ent-t"><div>${esc(e.file.name)}</div><div class="ent-s">${esc(st)}</div></div>`+
+        `<div class="ent-t"><div>${esc(e.name)}</div><div class="ent-s">${esc(st)}</div></div>`+
         `<button type="button" class="retake">${esc(T("b_retake"))}</button>${sl.multi?'<button type="button" class="rmv" aria-label="✕">✕</button>':""}</div>`;
     }
     h+=`<label class="file-box${sl.multi||!ents.length?"":" hidden"}"><input type="file" accept="image/*,application/pdf"${sl.multi?" multiple":""}><span>${esc(T("fb_tap"))}</span></label>`;
@@ -1102,30 +1224,43 @@ function renderSlots(){
     d.querySelectorAll(".rmv").forEach(x=>x.onclick=()=>removeEntry(x.closest(".ent").dataset.id));
     box.appendChild(d);
   }
+  const b=$("#docsNext");b.dataset.i=S.docsDone&&!docsDirty()?"b_backForm":"b_docsNext";b.textContent=T(b.dataset.i);
 }
+/* stav dokladu: new = jen v telefonu, saved = uloženo, ok = uloženo a čitelné, nochk = uloženo, čitelnost nešlo ověřit, bad = nečitelné, err = nahrání selhalo */
+function setSt(e){e.status=e.bad?"bad":e.fileId?(e.nochk?"nochk":e.checked?"ok":"saved"):(e.tried?"err":"new");}
+const docSig=()=>S.entries.map(e=>e.id).join(",");
+// je co dělat? (nové či vyměněné doklady k přečtení, nebo doklady, které se ještě nepodařilo uložit)
+const docsDirty=()=>S.readSig!==docSig()||((S.server===null||S.server>=2)&&S.entries.some(e=>!e.fileId));
 async function addFiles(sl,files,replaceId){
   for(const f of files){
     const isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name);
     if(isPdf&&f.size>CONFIG.maxPdfMB*1048576){alert(T("e_pdf"));continue;}
-    const e={id:"e"+(++entSeq),slot:sl.id,file:f,isPdf,status:"new",fileId:"",problem:"",thumb:"",replaces:""};
-    if(!isPdf){try{const img=await loadImage(f);e.thumb=img.src;
-      if(Math.max(img.naturalWidth,img.naturalHeight)<1000){e.status="bad";e.problem=T("st_lowres");}}catch(err){}}
+    const e={id:"e"+(++entSeq),slot:sl.id,file:f,name:f.name,isPdf,status:"new",fileId:"",problem:"",problemCs:"",thumb:"",replaces:"",kept:false};
+    if(!isPdf){try{const img=await loadImage(f);e.thumb=thumbOf(img);
+      if(Math.max(img.naturalWidth,img.naturalHeight)<1000){e.bad=e.lowres=true;}}catch(err){}}
+    setSt(e);
+    e.kept=await keepFile(e);
     const old=replaceId?S.entries.find(x=>x.id===replaceId):(!sl.multi?S.entries.find(x=>x.slot===sl.id):null);
-    if(old){e.replaces=old.fileId||old.replaces||"";S.entries.splice(S.entries.indexOf(old),1,e);}else S.entries.push(e);
+    if(old){e.replaces=old.fileId||old.replaces||"";S.entries.splice(S.entries.indexOf(old),1,e);dropFile(old);}else S.entries.push(e);
     replaceId=null;
   }
   $$(".slot.invalid").forEach(x=>x.classList.remove("invalid"));
-  renderSlots();
+  renderSlots();saveDraft();
 }
 function removeEntry(id){
   const e=S.entries.find(x=>x.id===id);if(!e)return;
   if(e.fileId)S.removed.push(e.fileId);if(e.replaces)S.removed.push(e.replaces);
-  S.entries.splice(S.entries.indexOf(e),1);renderSlots();
+  S.entries.splice(S.entries.indexOf(e),1);dropFile(e);renderSlots();saveDraft();
 }
-$("#copyConsent").onchange=()=>$("#copyConsentL").classList.remove("invalid");
+$("#copyConsent").onchange=()=>{$("#copyConsentL").classList.remove("invalid");saveDraft();};
 
 /* zmenšení obrázku – pro archiv (3000 px) a pro čtení (2000 px) */
-function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;});}
+function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{res(i);setTimeout(()=>URL.revokeObjectURL(u),30000);};i.onerror=x=>{URL.revokeObjectURL(u);rej(x);};i.src=u;});}
+function thumbOf(img){
+  const k=Math.min(1,160/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.7);
+}
 async function shrink(file,max=2000,q=0.85){
   const img=await loadImage(file);
   const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
@@ -1136,77 +1271,194 @@ async function shrink(file,max=2000,q=0.85){
 const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({name:f.name,type:f.type,data:r.result.split(",")[1]});r.onerror=rej;r.readAsDataURL(f);});
 async function archiveVersion(f){
   if(!(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){try{const x=await shrink(f,3000,0.9);return{name:f.name.replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg",data:x.data};}catch(e){}}
-  const b=await toB64(f);return{name:f.name,type:f.type||"application/octet-stream",data:b.data};
+  const b=await toB64(f);return{name:f.name,type:f.type||({heic:"image/heic",heif:"image/heif",pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png"}[(f.name.match(/\.([^.]+)$/)||[])[1]?.toLowerCase()]||"application/octet-stream"),data:b.data};
 }
 async function aiVersion(e){
   if(e.isPdf){const b=await toB64(e.file);return{slot:e.slot,type:"application/pdf",data:b.data};}
   try{const x=await shrink(e.file);return{slot:e.slot,type:x.type,data:x.data};}catch(err){return null;}
 }
 
-async function post(o){
-  const r=await fetch(CONFIG.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});
-  const j=await r.json();if(!j||!j.ok)throw new Error(j&&j.error||"server error");return j;
+// Časový limit je rezervní; opakované odeslání i nahrání je na serveru ošetřené, nic se nezdvojí.
+async function post(o,sec=120){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),sec*1000);
+  try{
+    const r=await fetch(CONFIG.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...o,code:CONFIG.code}),signal:ctl.signal});
+    const j=await r.json();if(j&&j.code==="bad")setCodeBad(true);
+    if(!j||!j.ok)throw new Error(j&&j.error||"server error");return j;
+  }finally{clearTimeout(t);}
 }
-// verze skriptu: 2 = umí ukládat a číst doklady, 1 = starší skript (jen příjem dotazníku), 0 = bez serveru
+// verze skriptu: ≥2 = umí ukládat a číst doklady, 1 = starší skript (jen příjem dotazníku), 0 = bez serveru,
+// null = nepodařilo se zjistit (výpadek spojení) → při dalším pokusu se zjišťuje znovu
 async function detectServer(){
   if(!CONFIG.scriptUrl)return 0;
-  try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),10000);
-    const r=await fetch(CONFIG.scriptUrl,{signal:ctl.signal});clearTimeout(t);const j=await r.json();return +j.version||1;}
-  catch(e){return 1;}
+  for(let i=0;i<2;i++){
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+    try{const r=await fetch(CONFIG.scriptUrl+(CONFIG.code?"?kod="+encodeURIComponent(CONFIG.code):""),{signal:ctl.signal});
+      const j=await r.json();setCodeBad(j.code==="bad");return +j.version||1;}
+    catch(e){console.warn("server check failed",e);}
+    finally{clearTimeout(t);}
+  }
+  return null;
+}
+function setCodeBad(on){S.codeBad=on;show("#linkErr",on);}
+
+// Kontrola čitelnosti a vytěžení. Více než 8 dokladů (nebo příliš mnoho dat) se čte po částech;
+// k dalším částem se přikládá i doklad totožnosti, aby bylo jasné, kdo je zaměstnanec.
+async function readDocs(){
+  const order=e=>SLOTS.findIndex(x=>x.id===e.slot),items=[];
+  for(const e of [...S.entries].sort((a,b)=>order(a)-order(b))){
+    const v=e.file?await aiVersion(e):null;
+    if(v)items.push({e,v,size:v.data.length*0.75});else{e.nochk=true;setSt(e);}
+  }
+  if(!items.length)return null;
+  const ctx=items[0].e.slot==="id_front"?items[0]:null,parts=[[]];
+  for(const it of items){
+    const cur=parts[parts.length-1],base=cur[0]===ctx&&parts.length>1?1:0;
+    if(cur.length>base&&(cur.length>=8||cur.reduce((s,x)=>s+x.size,it.size)>15*1048576))parts.push(ctx?[ctx,it]:[it]);
+    else cur.push(it);
+  }
+  const out={fields:{children:[]},warnings:[],warningsCs:[]};
+  for(let i=0;i<parts.length;i++){
+    setStatus(T("d_checking")+(parts.length>1?` (${i+1}/${parts.length})`:""),true);
+    const res=await post({action:"extract",sid:S.sid,lang,part:i+1,files:parts[i].map(x=>x.v)},180);
+    for(const [k,v] of Object.entries(res.fields||{})){if(k==="children")out.fields.children.push(...v);else if(!out.fields[k])out.fields[k]=v;}
+    if(res.warnings)out.warnings.push(res.warnings);
+    if(res.warningsCs||res.warnings)out.warningsCs.push(res.warningsCs||res.warnings);
+    const seen=new Set();
+    (res.documents||[]).forEach(d=>{const x=parts[i][d.index-1];if(!x||(i>0&&x===ctx))return;const e=x.e;seen.add(e);
+      e.checked=true;e.nochk=e.lowres=false;e.bad=d.readable===false;e.problem=e.bad?d.problem||"":"";e.problemCs=e.bad?d.problemCs||d.problem||"":"";});
+    parts[i].forEach(x=>{if(!seen.has(x.e)&&!x.e.checked)x.e.nochk=true;setSt(x.e);});
+    renderSlots();
+  }
+  return out;
 }
 
 async function processDocs(){
   if(S.busy)return;
+  S.busy=true;$("#docsNext").disabled=true;
+  try{await S.loading;await processDocs_();}
+  finally{S.busy=false;$("#docsNext").disabled=false;$("#ocrStatus").classList.remove("busy");renderSlots();saveDraft();}
+  // až po překreslení ukázat první doklad, který je potřeba řešit
+  if(S.step==="stepDocs")$(".slot.invalid,.ent.st-bad,.ent.st-err")?.scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function processDocs_(){
   const miss=SLOTS.filter(x=>x.g.includes(S.grp)&&x.req.includes(S.grp)&&!CONFIG.employerMode&&!S.entries.some(e=>e.slot===x.id));
   $$(".slot").forEach(d=>d.classList.toggle("invalid",miss.some(x=>x.id===d.dataset.slot)));
-  if(miss.length){setStatus(T("d_missing"));$(".slot.invalid")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
-  if(!S.entries.length){goForm("");return;}
+  if(miss.length){setStatus(T("d_missing"));return;}
+  if(!S.entries.length){goForm();return;}
   if(!$("#copyConsent").checked){$("#copyConsentL").classList.add("invalid");setStatus(T("e_copy"));return;}
-  S.busy=true;$("#docsNext").disabled=true;show("#docsAfter",false);
-  try{
-    if(S.server===null)S.server=await detectServer();
-    const v2=S.server>=2;
-    // 1) uložení fotografií do osobní složky (archiv)
-    if(v2){
-      const todo=S.entries.filter(e=>!e.fileId);
-      for(let i=0;i<todo.length;i++){const e=todo[i];
-        setStatus(T("d_saving").replace("{i}",i+1).replace("{n}",todo.length),true);
-        try{const a=await archiveVersion(e.file);
-          const j=await post({action:"upload",sid:S.sid,slot:e.slot,name:a.name,type:a.type,data:a.data,replaces:e.replaces||""});
-          e.fileId=j.fileId;e.replaces="";if(e.status!=="bad")e.status="saved";
-        }catch(err){console.warn("upload failed",err);if(e.status!=="bad")e.status="err";}
-        renderSlots();
-      }
+  // beze změny dokladů se nic znovu nečte (čtení je placené)
+  if(S.docsDone&&!docsDirty()){setStatus("");goForm();return;}
+  show("#docsAfter",false);
+  setStatus(T("d_checking"),true);
+  if(S.server===null)S.server=await detectServer();
+  if(S.codeBad){setStatus(T("e_code"));return;}
+  const v2=S.server>=2;
+  // 1) uložení fotografií do osobní složky (archiv); při chybě jeden opakovaný pokus
+  if(v2){
+    const todo=S.entries.filter(e=>!e.fileId&&e.file);
+    for(let i=0;i<todo.length;i++){const e=todo[i];
+      setStatus(T("d_saving").replace("{i}",i+1).replace("{n}",todo.length),true);
+      try{const a=await archiveVersion(e.file),q={action:"upload",sid:S.sid,entry:e.id,slot:e.slot,name:a.name,type:a.type,data:a.data,replaces:e.replaces||""};
+        const j=await post(q).catch(err=>{if(S.codeBad)throw err;return post(q);});
+        e.fileId=j.fileId;e.replaces="";
+      }catch(err){console.warn("upload failed",err);}
+      e.tried=true;setSt(e);renderSlots();saveDraft();
     }
-    // 2) kontrola čitelnosti + 3) vytěžení údajů (jedním dotazem)
-    setStatus(T("d_checking"),true);
+  }else S.entries.forEach(e=>{e.tried=true;setSt(e);});
+  if(S.codeBad){setStatus(T("e_code"));return;}
+  // 2) kontrola čitelnosti + 3) vytěžení údajů – jen pokud se doklady od posledního čtení změnily
+  if(S.readSig!==docSig()){
     let res=null;
-    if(v2&&CONFIG.aiExtract){
-      try{
-        const sent=[],files=[];
-        for(const e of S.entries.slice(0,8)){const v=await aiVersion(e);if(v){sent.push(e);files.push(v);}}
-        res=await post({action:"extract",sid:S.sid,lang,files});
-        (res.documents||[]).forEach(d=>{const e=sent[d.index-1];if(!e)return;
-          if(d.readable===false){e.status="bad";e.problem=d.problem||T("st_unreadable");}
-          else{e.status=e.fileId?"ok":"err";e.problem="";}});
-      }catch(err){console.warn("AI extract failed",err);res=null;}
-    }
+    if(v2&&CONFIG.aiExtract){try{res=await readDocs();}catch(err){console.warn("AI extract failed",err);}}
     let fields=res&&res.fields;
-    if(!fields){setStatus(T("ocr_busyLocal"),true);try{fields=await localMRZ(S.entries.map(e=>({slot:e.slot,file:e.file})));}catch(err){console.warn("MRZ failed",err);}}
-    const n=fields?applyExtracted(fields):0;
-    S.readMsg=(n?T("d_done"):T("d_noread"))+(res&&res.warnings?" "+T("ocr_warn")+res.warnings:"");
-    renderSlots();
-    if(S.entries.some(e=>e.status==="bad")){setStatus(T("d_bad"));show("#docsAfter",true);$(".ent.st-bad")?.scrollIntoView({behavior:"smooth",block:"center"});}
-    else{setStatus("");goForm(S.readMsg);}
-  }finally{S.busy=false;$("#docsNext").disabled=false;}
+    if(!fields){setStatus(T("ocr_busyLocal"),true);try{fields=await localMRZ(S.entries.filter(e=>e.file).map(e=>({slot:e.slot,file:e.file})));}catch(err){console.warn("MRZ failed",err);}}
+    S.readN=(fields?applyExtracted(fields):0)||S.readN;
+    S.warn=res?res.warnings.join(" "):"";S.warnCs=res?res.warningsCs.join(" "):"";
+    // selhalo-li čtení na serveru, další klepnutí ho zkusí znovu
+    if(res||S.server===1||S.server===0||(v2&&!CONFIG.aiExtract))S.readSig=docSig();
+  }
+  renderSlots();
+  const bad=S.entries.some(e=>e.status==="bad"),unsaved=(v2||S.server===null)&&S.entries.some(e=>!e.fileId);
+  if(bad||unsaved){
+    setStatus([bad?T("d_bad"):"",unsaved?T("d_upFail"):""].filter(Boolean).join(" "));show("#docsAfter",true);
+  }else{setStatus("");goForm();}
 }
 $("#docsNext").onclick=processDocs;
-$("#skipFix").onclick=()=>goForm(S.readMsg);
-$("#backDocs").onclick=()=>go("stepDocs");
-function goForm(msg){
-  S.docsDone=true;$("#formIntro").textContent=msg||"";
+$("#skipFix").onclick=()=>goForm();
+$("#backDocs").onclick=()=>{renderSlots();go("stepDocs");};
+// Úvodní věta formuláře odpovídá skutečnému stavu – „uložené“ jen tehdy, když jsou uložené všechny doklady
+function renderIntro(){
+  const n=S.entries.length,saved=S.entries.every(e=>e.fileId);
+  $("#formIntro").textContent=!n?"":[saved?(S.readN?"":T("d_noread")):T("d_notSaved"),S.readN?T("d_done"):T("d_manual"),S.warn?T("ocr_warn")+S.warn:""].filter(Boolean).join(" ");
+}
+function goForm(){
+  S.docsDone=true;renderIntro();
   refresh();go("f");runCheck(false);updateProgress();
 }
+
+/* ===================================================================
+   ROZPRACOVANÝ DOTAZNÍK – přežije obnovení stránky i návrat z fotoaparátu
+   Údaje: sessionStorage (zmizí se zavřením karty). Fotografie: IndexedDB v telefonu zaměstnance,
+   smažou se po odeslání, při „Začít znovu“ a nejpozději při dalším otevření po 24 hodinách.
+   =================================================================== */
+const DRAFT_KEY="dotaznik:"+location.pathname+"?"+[...urlP].filter(([k])=>k!=="lang").map(x=>x.join("=")).join("&");
+function idb(mode,fn){return new Promise((res,rej)=>{
+  const o=indexedDB.open("dotaznik",1);
+  o.onupgradeneeded=()=>o.result.createObjectStore("files",{keyPath:"id"});
+  o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const db=o.result,tx=db.transaction("files",mode),q=fn(tx.objectStore("files"));
+    tx.oncomplete=()=>{db.close();res(q&&q.result);};tx.onerror=tx.onabort=()=>{db.close();rej(tx.error);};};
+});}
+async function keepFile(e){try{await idb("readwrite",st=>st.put({id:S.sid+":"+e.id,at:Date.now(),name:e.name,file:e.file}));return true;}catch(err){console.warn("photo not kept",err);return false;}}
+async function dropFile(e){try{await idb("readwrite",st=>st.delete(S.sid+":"+e.id));}catch(err){}}
+async function dropAllFiles(){try{await idb("readwrite",st=>st.delete(IDBKeyRange.bound(S.sid+":",S.sid+":\uffff")));}catch(err){}}
+async function purgeOldFiles(){try{await idb("readwrite",st=>{st.openCursor().onsuccess=ev=>{const c=ev.target.result;if(!c)return;if(Date.now()-c.value.at>86400000)c.delete();c.continue();};});}catch(err){}}
+let saveT;
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveDraft,400);}
+function saveDraft(){
+  clearTimeout(saveT);
+  if(S.finished||!S.ready||!S.grp)return;
+  const vals={},auto=[],dflt=[];
+  $$("#f [name]").forEach(el=>{const n=el.name;if(n.startsWith("child_"))return;
+    vals[n]=val(n);
+    if((el.type==="radio"?el.closest(".radio-g"):el).classList.contains("auto")&&!auto.includes(n))auto.push(n);
+    if(el.dataset.dflt)dflt.push(n);});
+  const kids=$$("#children .child").map(c=>{const g=k=>c.querySelector(`[name=child_${k}_${c.dataset.n}]`);
+    return{v:{first:g("first").value,last:g("last").value,rc:g("rc").value,dob:g("dob").value,order:g("order").value,ztp:g("ztp").checked},auto:["first","last","rc","dob"].filter(k=>g(k).classList.contains("auto"))};});
+  const o={lang,grp:S.grp,sid:S.sid,step:S.step,gdpr:$("#gdpr").checked,copy:$("#copyConsent").checked,removed:S.removed,docsDone:S.docsDone,readSig:S.readSig,readN:S.readN,
+    warn:S.warn,warnCs:S.warnCs,kidKeys:S.kids,extId:S.extId,entSeq,vals,auto,dflt,kids,entries:S.entries.map(({file,...e})=>e)};
+  try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(o));}catch(err){console.warn("draft not saved",err);}
+}
+function restoreDraft(){
+  let o=null;try{o=JSON.parse(sessionStorage.getItem(DRAFT_KEY)||"null");}catch(err){}
+  if(!o||!o.sid)return false;
+  Object.assign(S,{grp:o.grp,sid:o.sid,removed:o.removed||[],docsDone:!!o.docsDone,readSig:o.readSig||"",readN:o.readN||0,warn:o.warn||"",warnCs:o.warnCs||"",kids:o.kidKeys||[],extId:o.extId||"",entries:o.entries||[]});
+  entSeq=o.entSeq||0;
+  const g=$(`#grpSel input[value="${o.grp}"]`);if(g)g.checked=true;
+  $("#gdpr").checked=!!o.gdpr;$("#copyConsent").checked=!!o.copy;
+  $$("#f [name]").forEach(el=>{if(!(el.name in o.vals))return;const v=o.vals[el.name];
+    if(el.type==="radio")el.checked=el.value===v;else if(el.type==="checkbox")el.checked=!!v;else el.value=v;
+    if(o.dflt.includes(el.name))el.dataset.dflt="1";else delete el.dataset.dflt;});
+  o.kids.forEach(k=>{const d=addChild(k.v);k.auto.forEach(n=>markAuto(d.querySelector(`[name=child_${n}_${d.dataset.n}]`)));});
+  applyLang(o.lang);
+  o.auto.forEach(n=>{const el=F(n);if(el)markAuto(el.type==="radio"?el.closest(".radio-g"):el);});
+  // fotografie z úložiště telefonu; co je už na serveru, stačí mít jako záznam
+  S.loading=(async()=>{
+    for(const e of S.entries){try{const x=await idb("readonly",st=>st.get(S.sid+":"+e.id));if(x)e.file=x.file;}catch(err){}}
+    const lost=S.entries.filter(e=>!e.file&&!e.fileId);
+    if(lost.length){S.entries=S.entries.filter(e=>!lost.includes(e));S.readSig="";S.docsDone=false;go("stepDocs");setStatus(T("r_lost"));}
+    renderSlots();renderIntro();
+  })();
+  S.ready=true;refresh();renderPrep();renderSlots();renderIntro();go(o.step);show("#resumeBox",true);
+  return true;
+}
+function forgetDraft(){S.finished=true;clearTimeout(saveT);try{sessionStorage.removeItem(DRAFT_KEY);}catch(err){}return dropAllFiles();}
+$("#startOver").onclick=async()=>{if(!confirm(T("r_confirm")))return;await forgetDraft();location.reload();};
+$("#gdpr").addEventListener("change",saveSoon);
+addEventListener("pagehide",()=>saveDraft());
+// poslední pojistka: fotografie, která není ani na serveru, ani v úložišti telefonu
+addEventListener("beforeunload",e=>{if(!S.finished&&S.entries.some(x=>!x.fileId&&!x.kept)){e.preventDefault();e.returnValue="";}});
 
 /* Vložení načtených údajů – jen do prázdných (nebo dříve automaticky vyplněných) polí */
 const EXTRACT_FIELDS=["firstName","surname","maidenName","titleBefore","titleAfter","sex","dateOfBirth","placeOfBirth","countryOfBirth","citizenship","maritalStatus","birthNumber",
@@ -1239,8 +1491,7 @@ function applyExtracted(r){
   if(r.czZip)r.czZip=digits(r.czZip);
   for(const k of EXTRACT_FIELDS){if(k==="citizenship"||k==="permCountry")continue;if(setField(k,r[k]))n++;}
   if(r.workAuth)F("workAuth").dispatchEvent(new Event("change",{bubbles:true}));
-  if(!val("maidenName")&&val("surname")){F("maidenName").value=val("surname");}
-  if(Array.isArray(r.children)&&r.children.length&&!$$("#children .child").length&&val("taxDeclaration")){r.children.forEach(c=>addChild({first:c.firstName,last:c.surname,rc:c.birthNumber,dob:c.dateOfBirth}));}
+  if(Array.isArray(r.children))n+=addReadChildren(r.children);
   refresh();runCheck(false);updateProgress();
   return n;
 }
@@ -1347,16 +1598,34 @@ function authInfo(d){
   return{};
 }
 const AN=b=>b?"A":"N";
+// Verze hlášení se řídí datem nástupu: od 1. 1. 2027 REGZEC 2027, dřívější nástup REGZEC 2025
+const is2027=d=>!d.startDate||d.startDate>=JMHZ.v2027;
+const jmhzSchema=d=>is2027(d)?"REGZEC27 1.5.0.4":"REGZEC25 1.4.0.7";
+// Upozornění pro mzdovou účetní (e-mail, tabulka, dotaznik.json) – vždy česky
+function jmhzNotices(d){
+  const out=[];
+  if(!is2027(d))out.push(`Nástup ${czDay(d.startDate)} je před 1. 1. 2027 – registraci podejte ve verzi REGZEC 2025, ne 2027.`);
+  if(d.startDate){ // 10223: nástup musí být méně než 9 dní po dni podání
+    const [y,m,x]=d.startDate.split("-").map(Number),first=isoDay(new Date(y,m-1,x-8));
+    if(first>isoDay(new Date()))out.push(`Registraci do JMHZ lze podat nejdříve ${czDay(first)} (méně než 9 dní před nástupem ${czDay(d.startDate)}).`);
+  }
+  if(authInfo(d).free===false){
+    if(d.permitFrom&&d.permitFrom<JMHZ.permitMin)out.push(`Platnost pracovního oprávnění od ${czDay(d.permitFrom)}: JMHZ přijímá nejdříve 1. 1. 2020 – ověřte na ČSSZ, jak údaj vyplnit.`);
+    if(d.permitTo>JMHZ.permitMax)out.push(`Platnost pracovního oprávnění do ${czDay(d.permitTo)}: JMHZ přijímá nejpozději 1. 1. 2028 – ověřte na ČSSZ, jak údaj vyplnit.`);
+    if(d.permitFrom&&d.startDate&&d.permitFrom>d.startDate)out.push(`Pracovní oprávnění začíná platit ${czDay(d.permitFrom)}, až po nástupu ${czDay(d.startDate)}.`);
+  }
+  return out;
+}
 function addrOf(d,p,country){return{country:country??d[p+"Country"],street:d[p+"Street"]||"",num:d[p+"HouseNumber"]||"",onum:d[p+"OrientNumber"]||"",city:d[p+"City"]||"",zip:(country??d[p+"Country"])==="CZ"?digits(d[p+"Zip"]):(d[p+"Zip"]||"")};}
 
-/* REGZEC – atributy hlášení o nástupu (akce A1), ID dle Definice externí datové věty 1.5.0.3 */
+/* REGZEC – atributy hlášení o nástupu (akce A1), ID dle Definice externí datové věty 1.5.0.4 */
 function buildRegzec(d){
   const A=[];const put=(id,name,v)=>{if(v!==undefined&&v!==null&&v!=="")A.push({id,name,value:String(v)});};
   const cz=d.citizenship==="CZ",foreign=d.citizenship&&!cz,auth=authInfo(d);
   put("10008","Číslo akce","1");
   put("10120","Název zaměstnavatele",CONFIG.employer.name);
   put("10053","Příjmení",d.surname);put("10054","Jméno",d.firstName);put("10055","Titul",[d.titleBefore,d.titleAfter].filter(Boolean).join(" "));
-  put("10063","Rodné příjmení",d.maidenName||d.surname);put("10064","Dřívější příjmení",d.formerSurnames);
+  put("10063","Rodné příjmení",d.maidenName);put("10064","Dřívější příjmení",d.formerSurnames);
   put("10057","Rodné číslo / EČP",digits(d.birthNumber)||digits(d.ecp));
   put("10056","Datum narození",d.dateOfBirth);put("10066","Místo narození",d.placeOfBirth);put("10065","Stát narození",d.countryOfBirth);
   put("10059","Pohlaví",d.sex==="woman"?"Ž":d.sex==="man"?"M":"");
@@ -1394,7 +1663,7 @@ function buildRegzec(d){
     put("10414","Volný přístup na trh práce",auth.free===undefined?"":AN(auth.free));
     if(auth.free)put("10105","Důvod pro volný přístup",auth.reason);
     if(auth.free===false){put("10106","Druh pracovního oprávnění",auth.permit);put("10108","Identifikátor pracovního oprávnění",d.permitNumber);put("10109","Trvání oprávnění od",d.permitFrom);put("10110","Trvání oprávnění do",d.permitTo);if(auth.permit==="1")put("10107","Vydala krajská pobočka ÚP",d.permitOffice);}
-    put("10568","Platnost pobytu od",d.stayFrom);put("10569","Platnost pobytu do",d.stayTo);
+    if(is2027(d)){put("10568","Platnost pobytu od",d.stayFrom);put("10569","Platnost pobytu do",d.stayTo);} // atributy jsou až ve verzi 2027
   }
   put("10427","Příslušnost k cizím právním předpisům",AN(d.foreignLaw));if(d.foreignLaw)put("10428","Kód státu",d.foreignLawState);
   // údaje pro výpočet zálohy na daň (měsíční hlášení)
@@ -1404,7 +1673,9 @@ function buildRegzec(d){
 }
 
 /* PAMICA – XML import personalistiky (API v2: data.xsd / employee.xsd / empType.xsd) */
-function xmlEsc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));}
+// znaky, které XML 1.0 nepovoluje (řídicí znaky, půlky náhradních párů po zkrácení), se vypouštějí
+const XML_BAD=/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+function xmlEsc(s){return String(s).replace(XML_BAD,m=>m.length===2?m:"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));}
 function X(tag,v,max){if(v===undefined||v===null||v===""||v===false&&typeof v!=="boolean")return"";if(typeof v==="boolean")v=v?"true":"false";v=String(v);if(max)v=v.slice(0,max);return `<emp:${tag}>${xmlEsc(v)}</emp:${tag}>`;}
 function XB(tag,inner){return inner?`<emp:${tag}>${inner}</emp:${tag}>`:"";}
 function pamicaAddr(a){
@@ -1417,7 +1688,7 @@ function buildPamicaXml(d,extId){
   const notes=[];
   // jméno, adresy
   let x=X("externalIdentifier",extId,40);
-  x+=XB("name",X("firstName",d.firstName,32)+X("surname",d.surname,32)+X("maidenName",d.maidenName||d.surname,32)+X("otherNames",d.formerSurnames,100)+X("academicDegree",d.titleBefore,15)+X("academicDegreeBehindName",d.titleAfter,15));
+  x+=XB("name",X("firstName",d.firstName,32)+X("surname",d.surname,32)+X("maidenName",d.maidenName,32)+X("otherNames",d.formerSurnames,100)+X("academicDegree",d.titleBefore,15)+X("academicDegreeBehindName",d.titleAfter,15));
   x+=XB("address",pamicaAddr(addrOf(d,"perm")));
   if(d.hasContact)x+=XB("contactAddress",pamicaAddr(addrOf(d,"ct")));
   if(d.payMethod==="account"){
@@ -1505,7 +1776,7 @@ function buildPamicaXml(d,extId){
 }
 function makeExtId(d){
   const ascii=s=>(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"").slice(0,12);
-  return `DZ${(d.startDate||"").replace(/-/g,"")}-${ascii(d.surname)}${ascii(d.firstName).slice(0,1)}-${Math.random().toString(36).slice(2,6)}`.slice(0,40);
+  return `DZ${(d.startDate||"").replace(/-/g,"")}-${ascii(d.surname)}${ascii(d.firstName).slice(0,1)}-${S.sid.slice(0,6)}`.slice(0,40);
 }
 
 /* ===================================================================
@@ -1515,43 +1786,47 @@ $("#f").onsubmit=async e=>{
   e.preventDefault();
   refresh();
   const blocking=runCheck(true);
+  if(S.busy)return;
   if(!S.docsDone){go("stepDocs");return;}
   show("#formErr",blocking.length>0);
   if(blocking.length){focusField(blocking[0].el);return;}
 
-  const btn=$("#sbtn");btn.disabled=true;btn.textContent=T("b_sending");
+  const btn=$("#sbtn");S.busy=true;btn.disabled=true;btn.textContent=T("b_sending");
+  try{
+  await S.loading;
   const d=collectData();
-  const extId=makeExtId(d);
-  const data={_meta:{klient:CONFIG.employer.name,ico:CONFIG.employer.ico,lang,submitted:new Date().toISOString(),ua:navigator.userAgent,externalId:extId,version:"2027.1"},...d};
-  const info=collectIssues().filter(i=>i.level==="i").map(i=>({field:i.el.name,label:fieldLabel(i.el),problem:I18N.cs[i.key]}));
-  data.jmhz={schema:"REGZEC27 1.5.0.3",action:"A1",attributes:buildRegzec(d),missingForEmployer:info};
+  // identifikátor vzniká jednou – při opakovaném odeslání zůstává stejný, PAMICA tak zaměstnance nezaloží dvakrát
+  const extId=S.extId||(S.extId=makeExtId(d));saveDraft();
+  const data={_meta:{klient:CONFIG.employer.name,ico:CONFIG.employer.ico,lang,submitted:new Date().toISOString(),ua:navigator.userAgent,externalId:extId,version:"2027.2"},...d};
+  const info=collectIssues().filter(i=>i.level==="i").map(i=>({field:i.el.name,label:fieldLabelCs(i.el),problem:I18N.cs[i.key]}));
+  data.jmhz={schema:jmhzSchema(d),action:"A1",attributes:buildRegzec(d),missingForEmployer:info,notices:jmhzNotices(d)};
   data.pamica={schema:"PAMICA XML API v2 (data.xsd/employee.xsd)",externalIdentifier:extId,xml:buildPamicaXml(d,extId)};
   data._meta.group=S.grp;data.sid=S.sid;
   // fotografie uložené už v kroku 2 se znovu neposílají
-  data.storedFiles=S.entries.filter(e=>e.fileId).map(e=>({slot:e.slot,name:e.file.name,fileId:e.fileId}));
+  data.storedFiles=S.entries.filter(e=>e.fileId).map(e=>({slot:e.slot,name:e.name,fileId:e.fileId}));
+  // stav každého dokladu pro mzdovou účetní
+  data.documentCheck=S.entries.map(e=>({slot:e.slot,name:e.name,state:e.bad?"bad":e.checked&&!e.nochk?"ok":"unchecked",
+    note:e.bad?"NEČITELNÝ, zaměstnanec pokračoval bez opravy"+(e.problemCs?" – "+e.problemCs:e.lowres?" – příliš nízké rozlišení":""):e.checked&&!e.nochk?"čitelný":"čitelnost neověřena, zkontrolujte ručně"}));
+  data.documentWarnings=S.warnCs;
   data.removedFiles=S.removed.concat(S.entries.filter(e=>e.replaces).map(e=>e.replaces));
   data.files=[];
-  for(const e of S.entries.filter(e=>!e.fileId)){data.files.push({field:e.slot,...await archiveVersion(e.file)});}
+  for(const e of S.entries.filter(e=>!e.fileId&&e.file)){data.files.push({field:e.slot,...await archiveVersion(e.file)});}
 
   if(CONFIG.scriptUrl){
-    try{
-      const r=await fetch(CONFIG.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
-      const j=await r.json();
-      if(!j.ok)throw new Error(j.error||"server error");
-      done();
-    }catch(err){
-      alert("Chyba odeslání / Помилка / Error: "+err.message);
-      btn.disabled=false;btn.textContent=T("b_submit");
-    }
+    await post(data,240);
+    done();
   }else{
     const base=`dotaznik_${(d.surname||"zamestnanec")}_${(d.firstName||"")}`.replace(/\s+/g,"_");
     download(base+".json",JSON.stringify(data,null,2),"application/json");
     download(base+"_PAMICA.xml",data.pamica.xml,"application/xml");
     alert(T("dl_info"));done();
   }
+  }catch(err){
+    console.error(err);alert(T(S.codeBad?"e_code":"e_send")+"\n\n("+err.message+")");
+  }finally{S.busy=false;btn.disabled=false;btn.textContent=T("b_submit");}
 };
 function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
-function done(){$("#f").classList.add("hidden");$("#okScreen").classList.remove("hidden");window.scrollTo(0,0);}
+function done(){forgetDraft();show("#resumeBox",false);$("#f").classList.add("hidden");$("#okScreen").classList.remove("hidden");window.scrollTo(0,0);}
 
 /* ===================================================================
    INICIALIZACE
@@ -1567,10 +1842,13 @@ urlP.forEach((v,k)=>{const el=F(k);if(!el||el.type==="file")return;
   else el.value=v;});
 if(CONFIG.employerMode)$("#empDetails").open=true;
 refresh();runCheck(false);updateProgress();
-go(startLang?"stepPrep":"stepLang");
+purgeOldFiles();
+if(!restoreDraft()){S.ready=true;go(startLang?"stepPrep":"stepLang");}
+// zjistit předem, zda server běží a odkaz platí (při výpadku se zkouší znovu u dokladů)
+detectServer().then(v=>{if(S.server===null){S.server=v;renderSlots();}});
 
 // pro automatické testy
-window.__dz={parseRC,parseMRZ,validCzAccount,validIBAN,buildRegzec,buildPamicaXml,collectData,collectIssues,applyExtracted,makeExtId,CONFIG,S};
+window.__dz={parseRC,parseMRZ,validCzAccount,validIBAN,buildRegzec,buildPamicaXml,collectData,collectIssues,applyExtracted,makeExtId,jmhzNotices,CONFIG,S};
 </script>
 </body>
 </html>

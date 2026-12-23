@@ -9,16 +9,22 @@
  *        → zkontroluje čitelnost a přečte údaje z dokladů (Claude API),
  *          vrátí {ok, fields, documents:[{index, readable, problem}], warnings}
  *   3) POST {…data dotazníku…, sid}
- *        → dokončí složku: přejmenuje ji, uloží JSON a PAMICA XML, zapíše řádek do tabulky, pošle e-mail
- *   GET → {ok, service, version}
+ *        → dokončí složku: přejmenuje ji, uloží JSON a PAMICA XML, zapíše řádek do tabulky, pošle e-mail.
+ *          Opakované odeslání téhož dotazníku (stejné sid) nic nezdvojí – shodná data se jen potvrdí,
+ *          změněná data přepíší soubory i řádek v tabulce.
+ *   GET ?kod=… → {ok, service, version, code} – code: "ok" / "bad", je-li nastaven FORM_CODE
  *
  * Nastavení (Nastavení projektu → Vlastnosti skriptu):
  *   ANTHROPIC_API_KEY  – API klíč Claude (console.anthropic.com) – nutný pro čtení dokladů
  *   DRIVE_FOLDER_ID    – ID složky na Google Disku, kam se ukládají dotazníky a doklady
  *   SHEET_ID           – (volitelné) ID tabulky Google Sheets pro přehled
  *   NOTIFY_EMAIL       – (volitelné) e-mail mzdové účetní pro upozornění
+ *   FORM_CODE          – (doporučeno) tajný kód odkazu; dotazník pak funguje jen s ?kod=… v adrese.
+ *                        Více kódů oddělte čárkou (např. pro každého klienta jiný). Volte alespoň 12 náhodných znaků.
  *   CLAUDE_MODEL       – (volitelné) model pro čtení dokladů, výchozí claude-opus-5-5
  *   EXTRACT_LIMIT_HOUR – (volitelné) max. počet čtení dokladů za hodinu, výchozí 40
+ *   EXTRACT_LIMIT_DAY  – (volitelné) max. počet čtení dokladů za den (strop nákladů), výchozí 100
+ *   SUBMIT_LIMIT_HOUR  – (volitelné) max. počet odeslaných dotazníků za hodinu, výchozí 60
  *   UPLOAD_LIMIT_HOUR  – (volitelné) max. počet nahraných souborů za hodinu, výchozí 300
  *   DRAFT_DAYS         – (volitelné) po kolika dnech smazat neodeslané „_ROZPRACOVÁNO“ složky, výchozí 30
  *
@@ -27,11 +33,14 @@
  * Úklid neodeslaných složek: Spouštěče → Přidat spouštěč → funkce cleanupDrafts, časový, 1× denně.
  */
 
-var VERSION = 2;
+var VERSION = 3;
 var DEFAULT_MODEL = 'claude-opus-5-5';
 var MAX_EXTRACT_FILES = 8;
-var MAX_EXTRACT_BYTES = 20 * 1024 * 1024;
+var MAX_EXTRACT_BYTES = 21 * 1024 * 1024;
 var MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+var MAX_SUBMIT_FILES = 30;
+var MAX_READS_PER_FORM = 12;
+var FILE_TYPES = /^(image\/[a-z0-9.+-]+|application\/pdf)$/i;
 var DRAFT_PREFIX = '_ROZPRACOVÁNO';
 
 var SLOT_NAMES = {
@@ -56,7 +65,9 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: 'Neplatná data' });
   }
+  if (!body || typeof body !== 'object') return json_({ ok: false, error: 'Neplatná data' });
   try {
+    if (!codeOk_(body.code)) return json_({ ok: false, code: 'bad', error: 'Neplatný odkaz – otevřete dotazník přesně tím odkazem, který jste dostali.' });
     if (body.action === 'upload') return json_(uploadDocument_(body));
     if (body.action === 'extract') return json_(extractDocuments_(body));
     return json_(saveSubmission_(body));
@@ -66,8 +77,16 @@ function doPost(e) {
   }
 }
 
-function doGet() {
-  return json_({ ok: true, service: 'dotaznik-zamestnance', version: VERSION });
+function doGet(e) {
+  var o = { ok: true, service: 'dotaznik-zamestnance', version: VERSION };
+  if (prop_('FORM_CODE')) o.code = codeOk_(e && e.parameter && e.parameter.kod) ? 'ok' : 'bad';
+  return json_(o);
+}
+
+// Kód odkazu: bez nastaveného FORM_CODE je dotazník přístupný každému, kdo zná adresu.
+function codeOk_(code) {
+  var codes = String(prop_('FORM_CODE') || '').split(/[,;\s]+/).filter(String);
+  return !codes.length || codes.indexOf(String(code || '')) >= 0;
 }
 
 function json_(o) {
@@ -129,16 +148,25 @@ function isInFolder_(file, folder) {
 
 function uploadDocument_(b) {
   if (!validSid_(b.sid)) return { ok: false, error: 'Neplatná relace.' };
-  if (!b.data || !/^(image\/[a-z0-9.+-]+|application\/pdf)$/i.test(b.type || '')) return { ok: false, error: 'Nepodporovaný soubor.' };
+  if (!b.data || !FILE_TYPES.test(b.type || '')) return { ok: false, error: 'Nepodporovaný soubor.' };
   if (b.data.length * 0.75 > MAX_UPLOAD_BYTES) return { ok: false, error: 'Soubor je příliš velký.' };
   if (!rateLimitOk_('upload', Number(prop_('UPLOAD_LIMIT_HOUR') || 300))) return { ok: false, error: 'Příliš mnoho požadavků, zkuste to později.' };
 
   var folder = sessionFolder_(b.sid, true);
+  // opakované nahrání téže fotky (odpověď se cestou ztratila) → nevytvářet druhou kopii
+  var mark = /^[a-z0-9]{1,12}$/.test(b.entry || '') ? '#' + b.entry + '#' : '';
+  if (mark) {
+    var have = folder.getFiles();
+    while (have.hasNext()) {
+      var h = have.next();
+      if (String(h.getDescription() || '').indexOf(mark) >= 0) return { ok: true, fileId: h.getId() };
+    }
+  }
   var base = SLOT_FILE[b.slot] || 'Doklad';
   var ext = (String(b.name || '').match(/\.[A-Za-z0-9]{2,5}$/) || [b.type === 'application/pdf' ? '.pdf' : '.jpg'])[0];
   var name = base + ' ' + Utilities.formatDate(new Date(), 'Europe/Prague', 'HHmmss') + ext;
   var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b.data), b.type, name));
-  file.setDescription('Nahráno ' + stamp_() + ' – ' + (SLOT_NAMES[b.slot] || b.slot) + ' – původní název: ' + String(b.name || '').slice(0, 100));
+  file.setDescription('Nahráno ' + stamp_() + ' – ' + (SLOT_NAMES[b.slot] || b.slot) + ' – původní název: ' + String(b.name || '').slice(0, 100).replace(/#/g, '') + (mark ? ' ' + mark : ''));
   if (b.replaces) trashInFolder_(b.replaces, folder);
   return { ok: true, fileId: file.getId() };
 }
@@ -232,13 +260,15 @@ function extractSchema_() {
       properties: {
         index: { type: 'integer', description: 'Pořadové číslo souboru' },
         readable: { type: 'boolean', description: 'true, pokud jsou všechny údaje dokladu spolehlivě čitelné a jde o požadovaný doklad' },
-        problem: { type: 'string', description: 'Je-li readable false: krátká výzva pro zaměstnance v jeho jazyce, co udělat jinak; jinak prázdné' }
+        problem: { type: 'string', description: 'Je-li readable false: krátká výzva pro zaměstnance v jeho jazyce, co udělat jinak; jinak prázdné' },
+        problemCs: { type: 'string', description: 'Je-li readable false: co je na dokladu špatně – česky, pro mzdovou účetní; jinak prázdné' }
       },
-      required: ['index', 'readable', 'problem'],
+      required: ['index', 'readable', 'problem', 'problemCs'],
       additionalProperties: false
     }
   };
   props.warnings = { type: 'string', description: 'Krátké upozornění pro zaměstnance (prošlá platnost, nesoulad údajů mezi doklady), jinak prázdné' };
+  props.warningsCs = { type: 'string', description: 'Totéž upozornění česky pro mzdovou účetní, jinak prázdné' };
   return { type: 'object', properties: props, required: Object.keys(props), additionalProperties: false };
 }
 
@@ -252,30 +282,37 @@ var SYSTEM_PROMPT = [
   '  příliš malý, nebo nejde o doklad odpovídající popisu souboru (např. místo zadní strany je znovu přední).',
   '- problem = jedna krátká věta v jazyce zaměstnance, co je špatně a jak to vyfotit lépe',
   '  (např. „Fotka je rozmazaná – položte doklad na rovnou podložku a vyfoťte ho znovu při dobrém světle.“).',
+  '- problemCs = totéž stručně česky pro mzdovou účetní.',
   '- Drobné vady, které nebrání spolehlivému přečtení všech údajů, nevadí (readable = true, problem prázdné).',
   '',
   'Čtení údajů:',
   '- Vyplň jen údaje, které na dokladech skutečně vidíš. Co není čitelné nebo uvedené, nech jako prázdný řetězec. Nic nedomýšlej.',
+  '- Všechna pole kromě children se týkají jen zaměstnance (držitele dokladu totožnosti). Údaje jiných osob – dětí, rodičů, manžela – do nich nikdy nepiš.',
+  '- Rodné příjmení (maidenName) vyplň, jen je-li na dokladu výslovně uvedeno; nikdy ho neodvozuj ze současného příjmení.',
   '- Jména, obce a ulice piš latinkou přesně tak, jak jsou uvedena latinkou na dokladu (u cizinců podle MRZ nebo latinského přepisu na dokladu), s velkým počátečním písmenem.',
   '- Pokud je k dispozici strojově čitelná zóna (MRZ), ověř podle ní číslo dokladu, datum narození, pohlaví, občanství a platnost.',
   '- Data vždy ve formátu YYYY-MM-DD, státy jako ISO 3166-1 alpha-2 (Ukrajina = UA, Česko = CZ).',
   '- U české adresy rozděl číslo „1234/5“ na číslo popisné 1234 a orientační 5; PSČ jen 5 číslic.',
   '- Údaje z českého průkazu o pobytu cizince (adresa pobytu, platnost) patří do polí cz* / stay*, adresa v domovském státě do perm*.',
   '- Štítek / doklad dočasné ochrany Ukrajiny → workAuth "do_ua"; zvláštní dlouhodobý pobyt → "zdp_ua"; zaměstnanecká karta → "zk" (permitNumber = číslo karty, permitFrom/permitTo = platnost karty).',
-  '- Do warnings stručně (jedna věta, v jazyce zaměstnance) uveď prošlou platnost dokladu nebo nesoulad mezi doklady.'
+  '- Do warnings stručně (jedna věta, v jazyce zaměstnance) uveď prošlou platnost dokladu nebo nesoulad mezi doklady; do warningsCs totéž česky.'
 ].join('\n');
 
 function extractDocuments_(body) {
+  if (!validSid_(body.sid)) return { ok: false, error: 'Neplatná relace.' };
   var key = prop_('ANTHROPIC_API_KEY');
   if (!key) return { ok: false, error: 'Čtení dokladů není nastaveno (chybí ANTHROPIC_API_KEY).' };
   var files = (body.files || []).filter(function (f) {
     return f && f.data && /^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(f.type);
   });
   if (!files.length) return { ok: false, error: 'Žádný podporovaný soubor.' };
-  if (files.length > MAX_EXTRACT_FILES) files = files.slice(0, MAX_EXTRACT_FILES);
+  // více dokladů posílá dotazník po částech – nic se nesmí tiše přeskočit
+  if (files.length > MAX_EXTRACT_FILES) return { ok: false, error: 'Najednou lze číst nejvýše ' + MAX_EXTRACT_FILES + ' dokladů.' };
   var total = files.reduce(function (s, f) { return s + f.data.length * 0.75; }, 0);
   if (total > MAX_EXTRACT_BYTES) return { ok: false, error: 'Soubory jsou příliš velké.' };
-  if (!rateLimitOk_('extract', Number(prop_('EXTRACT_LIMIT_HOUR') || 40))) return { ok: false, error: 'Příliš mnoho požadavků, zkuste to později.' };
+  if (!rateLimitOk_('extract', Number(prop_('EXTRACT_LIMIT_HOUR') || 40)) ||
+      !rateLimitOk_('extract_' + body.sid, MAX_READS_PER_FORM) ||
+      !dayLimitOk_('extract', Number(prop_('EXTRACT_LIMIT_DAY') || 100))) return { ok: false, error: 'Příliš mnoho požadavků, zkuste to později.' };
 
   var content = [];
   files.forEach(function (f, i) {
@@ -289,32 +326,41 @@ function extractDocuments_(body) {
   var langName = { cs: 'čeština', uk: 'ukrajinština', en: 'angličtina' }[body.lang] || 'čeština';
   content.push({ type: 'text', text: 'Zkontroluj čitelnost a přečti údaje z výše uvedených ' + files.length + ' souborů. Jazyk zaměstnance (pro problem a warnings): ' + langName + '.' });
 
-  var res = callClaude_(key, {
+  var payload = {
     model: prop_('CLAUDE_MODEL') || DEFAULT_MODEL,
     max_tokens: 16000,
     system: SYSTEM_PROMPT,
     messages: [{ role: 'user', content: content }],
     output_config: { format: { type: 'json_schema', schema: extractSchema_() }, effort: 'low' },
     fallbacks: 'default'
-  });
-  if (res.stop_reason === 'refusal') return { ok: false, error: 'Doklady se nepodařilo zpracovat.' };
+  };
+  var res = callClaude_(key, payload);
+  // odpověď neodpovídá schématu → jednou zopakovat
+  if (res.stop_reason === 'schema_enforcement_failed') res = callClaude_(key, payload);
+  // odmítnutí, useknutá odpověď (max_tokens) apod. – neúplná data nepoužívat
+  if (res.stop_reason !== 'end_turn') {
+    console.error('Čtení dokladů skončilo: ' + res.stop_reason);
+    return { ok: false, error: 'Doklady se nepodařilo zpracovat.' };
+  }
   var text = (res.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
   var out = JSON.parse(text);
   var documents = out.documents || [];
   var warnings = out.warnings || '';
+  var warningsCs = out.warningsCs || '';
   delete out.documents;
   delete out.warnings;
+  delete out.warningsCs;
   Object.keys(out).forEach(function (k) { if (out[k] === '' || (Array.isArray(out[k]) && !out[k].length)) delete out[k]; });
 
   // výsledek čtení do složky zaměstnance (pro dohledání, co bylo přečteno automaticky)
   var folder = sessionFolder_(body.sid, false);
   if (folder) {
-    var old = folder.getFilesByName('vytezeni.json');
-    while (old.hasNext()) old.next().setTrashed(true);
-    folder.createFile(Utilities.newBlob(JSON.stringify({ at: stamp_(), model: res.model, usage: res.usage, fields: out, documents: documents, warnings: warnings }, null, 2),
-      'application/json', 'vytezeni.json'));
+    // doklady nad 8 kusů se čtou po částech – každá část má svůj soubor
+    var part = Number(body.part) > 1 ? ' ' + Math.floor(Number(body.part)) : '';
+    replaceFile_(folder, JSON.stringify({ at: stamp_(), model: res.model, usage: res.usage, fields: out, documents: documents, warnings: warningsCs || warnings }, null, 2),
+      'application/json', 'vytezeni' + part + '.json');
   }
-  return { ok: true, fields: out, documents: documents, warnings: warnings };
+  return { ok: true, fields: out, documents: documents, warnings: warnings, warningsCs: warningsCs };
 }
 
 function callClaude_(key, payload) {
@@ -351,49 +397,143 @@ function rateLimitOk_(kind, limit) {
   }
 }
 
+// Denní strop – počítadlo je ve vlastnostech skriptu (mezipaměť vydrží nejvýše 6 hodin).
+function dayLimitOk_(kind, limit) {
+  var props = PropertiesService.getScriptProperties();
+  var k = 'POCET_DNES_' + kind;
+  var day = Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy-MM-dd');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    var v = String(props.getProperty(k) || '').split('|');
+    var n = v[0] === day ? Number(v[1]) || 0 : 0;
+    if (n >= limit) return false;
+    props.setProperty(k, day + '|' + (n + 1));
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Uloží soubor; dřívější soubor stejného jména dá do koše.
+function replaceFile_(folder, content, type, name) {
+  var old = folder.getFilesByName(name);
+  while (old.hasNext()) old.next().setTrashed(true);
+  return folder.createFile(Utilities.newBlob(content, type, name));
+}
+
 /* =====================================================================
    3) ODESLÁNÍ DOTAZNÍKU
    ===================================================================== */
 
+var SHEET_HEAD = ['Odesláno', 'Klient', 'Příjmení', 'Jméno', 'Nástup', 'Typ', 'Pozice', 'Občanství', 'E-mail', 'Telefon', 'Doplnit (zaměstnavatel)', 'Složka', 'Upozornění'];
+
 function saveSubmission_(d) {
-  var folder = sessionFolder_(d.sid, true);
-  var name = [stamp_(), [d.surname, d.firstName].filter(String).join(' '), d._meta && d._meta.klient].filter(String).join(' – ');
-  folder.setName(name + (validSid_(d.sid) ? ' [' + d.sid + ']' : ''));
+  if (!String(d.surname || '').trim() || !String(d.firstName || '').trim()) return { ok: false, error: 'Chybí jméno a příjmení.' };
+  if (!rateLimitOk_('submit', Number(prop_('SUBMIT_LIMIT_HOUR') || 60))) return { ok: false, error: 'Příliš mnoho požadavků, zkuste to později.' };
 
-  (d.removedFiles || []).forEach(function (id) { trashInFolder_(id, folder); });
-  var files = d.files || [];
+  var files = Array.isArray(d.files) ? d.files : [];
   delete d.files;
-  files.forEach(function (f, i) {
-    var blob = Utilities.newBlob(Utilities.base64Decode(f.data), f.type || 'application/octet-stream',
-      (SLOT_FILE[f.field] || f.field || 'Doklad') + ' ' + (i + 1) + ' - ' + f.name);
-    folder.createFile(blob);
-  });
-  if (d.pamica && d.pamica.xml) {
-    folder.createFile(Utilities.newBlob(d.pamica.xml, 'application/xml', 'PAMICA_' + (d.surname || 'zamestnanec') + '.xml'));
-  }
-  folder.createFile(Utilities.newBlob(JSON.stringify(d, null, 2), 'application/json', 'dotaznik.json'));
+  delete d.code;
+  if (files.length > MAX_SUBMIT_FILES) return { ok: false, error: 'Příliš mnoho souborů.' };
 
-  var missing = (d.jmhz && d.jmhz.missingForEmployer || []).map(function (m) { return m.label; });
+  // otisk dat bez času odeslání – pozná opakované odeslání téhož dotazníku
+  var meta = d._meta || {};
+  var print = digest_(JSON.stringify([d, files.map(function (f) { return [f.field, f.name, String(f.data || '').length]; })],
+    function (k, v) { return k === 'submitted' || k === 'ua' ? undefined : v; }));
 
-  if (prop_('SHEET_ID')) {
-    var sh = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheets()[0];
-    if (sh.getLastRow() === 0) {
-      sh.appendRow(['Odesláno', 'Klient', 'Příjmení', 'Jméno', 'Nástup', 'Typ', 'Pozice', 'Občanství', 'E-mail', 'Telefon', 'Doplnit (zaměstnavatel)', 'Složka']);
-    }
-    sh.appendRow([new Date(), d._meta && d._meta.klient, d.surname, d.firstName, d.startDate, d.employmentKind, d.position,
-      d.citizenship, d.email, d.phone, missing.join(', '), folder.getUrl()]);
-  }
-  if (prop_('NOTIFY_EMAIL')) {
-    MailApp.sendEmail({
-      to: prop_('NOTIFY_EMAIL'),
-      subject: 'Nový dotazník: ' + d.surname + ' ' + d.firstName + ' (nástup ' + d.startDate + ')',
-      body: 'Klient: ' + (d._meta && d._meta.klient || '') + '\n' +
-            'Složka: ' + folder.getUrl() + '\n\n' +
-            (missing.length ? 'Před odesláním registrace do JMHZ doplňte: ' + missing.join(', ') + '\n\n' : '') +
-            'PAMICA: Soubor → Datová komunikace → XML import → PAMICA_*.xml ze složky.'
+  var folder = sessionFolder_(d.sid, true); // sama si bere i uvolňuje zámek, proto až před ním
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var state = String(folder.getDescription() || '');
+    if (state.indexOf('otisk:' + print) >= 0) return { ok: true, repeated: true };
+    var again = state.indexOf('otisk:') >= 0;
+
+    folder.setName([stamp_(), [d.surname, d.firstName].join(' ').slice(0, 100), String(meta.klient || '').slice(0, 100)].filter(String).join(' – ') +
+      (validSid_(d.sid) ? ' [' + d.sid + ']' : ''));
+
+    (d.removedFiles || []).forEach(function (id) { trashInFolder_(id, folder); });
+    var notices = noticesFor_(d);
+    files.forEach(function (f, i) {
+      var label = (SLOT_FILE[f.field] || 'Doklad') + ' ' + (i + 1) + ' - ' + String(f.name || '').slice(0, 100);
+      if (!FILE_TYPES.test(f.type || '') || String(f.data || '').length * 0.75 > MAX_UPLOAD_BYTES) {
+        notices.push('Soubor se neuložil (nepodporovaný typ nebo příliš velký): ' + label);
+        return;
+      }
+      replaceFile_(folder, Utilities.base64Decode(f.data), f.type, label);
     });
+    if (d.pamica && d.pamica.xml) replaceFile_(folder, String(d.pamica.xml), 'application/xml', 'PAMICA_' + pamicaName_(folder, d) + '.xml');
+    replaceFile_(folder, JSON.stringify(d, null, 2), 'application/json', 'dotaznik.json');
+
+    var missing = (d.jmhz && d.jmhz.missingForEmployer || []).map(function (m) { return m.label; });
+
+    if (prop_('SHEET_ID')) {
+      writeRow_([new Date(), meta.klient, d.surname, d.firstName, d.startDate, d.employmentKind, d.position,
+        d.citizenship, d.email, d.phone, missing.join(', '), folder.getUrl(), notices.join('\n')]);
+    }
+    if (prop_('NOTIFY_EMAIL')) {
+      MailApp.sendEmail({
+        to: prop_('NOTIFY_EMAIL'),
+        subject: (again ? 'Opravený dotazník: ' : 'Nový dotazník: ') + d.surname + ' ' + d.firstName + ' (nástup ' + d.startDate + ')',
+        body: 'Klient: ' + (meta.klient || '') + '\n' +
+              'Složka: ' + folder.getUrl() + '\n\n' +
+              (again ? 'Zaměstnanec odeslal dotazník znovu se změněnými údaji – soubory i řádek v tabulce jsou aktualizované.\n\n' : '') +
+              (notices.length ? 'UPOZORNĚNÍ:\n- ' + notices.join('\n- ') + '\n\n' : '') +
+              (missing.length ? 'Před odesláním registrace do JMHZ doplňte: ' + missing.join(', ') + '\n\n' : '') +
+              'PAMICA: Soubor → Datová komunikace → XML import → PAMICA_*.xml ze složky.'
+      });
+    }
+    folder.setDescription('Odesláno ' + stamp_() + ' – otisk:' + print);
+  } finally {
+    lock.releaseLock();
   }
-  return { ok: true, folder: folder.getUrl() };
+  return { ok: true };
+}
+
+// Upozornění pro mzdovou účetní: nečitelné, neověřené a neuložené doklady, nesoulady, pravidla JMHZ
+function noticesFor_(d) {
+  var out = [];
+  (d.documentCheck || []).forEach(function (c) {
+    if (c && c.state !== 'ok') out.push('Doklad „' + (SLOT_FILE[c.slot] || 'Doklad') + '“ (' + c.name + '): ' + c.note);
+  });
+  if (d.documentWarnings) out.push('Z kontroly dokladů: ' + d.documentWarnings);
+  return out.concat(d.jmhz && d.jmhz.notices || []).map(function (x) { return String(x).slice(0, 500); });
+}
+
+// Při opravě příjmení nesmí ve složce zůstat i staré XML – jinak by šel zaměstnanec importovat dvakrát.
+function pamicaName_(folder, d) {
+  var it = folder.getFiles();
+  while (it.hasNext()) {
+    var f = it.next();
+    if (/^PAMICA_.*\.xml$/.test(f.getName())) f.setTrashed(true);
+  }
+  return String(d.surname).slice(0, 60);
+}
+
+// Zapíše řádek do tabulky; pro tutéž složku přepíše existující řádek.
+function writeRow_(row) {
+  var sh = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheets()[0];
+  var last = sh.getLastRow();
+  if (last === 0) { sh.appendRow(SHEET_HEAD); last = 1; }
+  else if (!sh.getRange(1, SHEET_HEAD.length).getValue()) sh.getRange(1, SHEET_HEAD.length).setValue(SHEET_HEAD[SHEET_HEAD.length - 1]);
+  row = row.map(cell_);
+  var urls = last > 1 ? sh.getRange(2, 12, last - 1, 1).getValues() : [];
+  for (var i = 0; i < urls.length; i++) {
+    if (urls[i][0] === row[11]) { sh.getRange(i + 2, 1, 1, row.length).setValues([row]); return; }
+  }
+  sh.appendRow(row);
+}
+
+// Text začínající = + - @ by tabulka vyhodnotila jako vzorec (i telefon +420…) → vložit jako text.
+function cell_(v) {
+  if (v === undefined || v === null) return '';
+  return typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+}
+
+function digest_(text) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
 }
 
 /* =====================================================================

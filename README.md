@@ -20,9 +20,17 @@ Jeden soubor `index.html` bez závislostí, data se odesílají do Google Apps S
       ostatní posoudí Claude; nečitelný doklad se označí s konkrétní radou („rozmazané,
       vyfoťte znovu…“) a tlačítkem **Vyfotit znovu** – nová fotka nahradí nečitelnou i v archivu,
    3. **vytěžení** – údaje ze všech dokladů se načtou jedním dotazem a předvyplní do formuláře
-      (žlutá pole – vyplňují se jen prázdná pole). Bez API klíče / se starším skriptem se čte
+      (žlutá pole – vyplňují se jen prázdná pole, ruční opravy se nepřepisují). Více než
+      8 dokladů se čte po částech; beze změny dokladů se znovu nečte. Bez API klíče / se starším skriptem se čte
       jen strojově čitelná zóna (MRZ) lokálně v prohlížeči (Tesseract.js).
 3. **Formulář** k doplnění a kontrole, panel „Kontrola úplnosti“, odeslání.
+
+**Rozpracovaný dotazník** přežije obnovení stránky. Vyplněné údaje jsou v `sessionStorage`
+(zmizí zavřením karty), fotografie v úložišti prohlížeče (IndexedDB) na telefonu zaměstnance –
+smažou se po odeslání, tlačítkem „Začít znovu“, jinak při dalším otevření dotazníku po 24 hodinách.
+
+**Opakované odeslání** (výpadek spojení, dvojí klepnutí) nic nezdvojí: stejná data se jen potvrdí,
+změněná data přepíší XML, JSON i řádek v tabulce a přijde e-mail „Opravený dotazník“.
 
 ## Co dotazník umí
 
@@ -34,7 +42,13 @@ Jeden soubor `index.html` bez závislostí, data se odesílají do Google Apps S
    pro měsíční hlášení (prohlášení poplatníka, slevy, děti). Panel „Kontrola úplnosti“
    ukazuje, co chybí; bez povinných údajů zaměstnance nelze dotazník odeslat.
 3. **Export** – k dotazníku se přikládá:
-   - `jmhz.attributes` – údaje hlášení REGZEC A1 s ID atributů dle *Definice externí datové věty 1.5.0.3*,
+   - `jmhz.attributes` – údaje hlášení REGZEC A1 s ID atributů dle *Definice externí datové věty 1.5.0.4*,
+   - `jmhz.schema` – verze hlášení podle data nástupu: od 1. 1. 2027 REGZEC 2027, dřívější nástup
+     REGZEC 2025,
+   - `jmhz.notices` – upozornění pro mzdovou účetní: nejdřívější den podání registrace (méně než
+     9 dní před nástupem), starší verze hlášení, platnost pracovního oprávnění mimo rozsah, který
+     JMHZ přijímá (1. 1. 2020 – 1. 1. 2028). Jsou to jen upozornění, odeslání neblokují,
+   - `documentCheck`, `documentWarnings` – které doklady jsou nečitelné či neověřené a co v nich nesedí,
    - `jmhz.missingForEmployer` – co musí doplnit zaměstnavatel,
    - `pamica.xml` – XML pro import zaměstnance do PAMICA (XML API v2, `dataPack` → `emp:employee`),
      ověřeno proti XSD `employee.xsd` / `empType.xsd` verze 2. JMHZ údaje, pro které PAMICA XSD
@@ -56,17 +70,27 @@ index.html?klient=Firma%20s.r.o.&ico=12345678&position=Skladník&iscoCode=93331
 - `?rezim=zamestnavatel` – údaje zaměstnavatele jsou povinné (jinak jsou jen informativní
   a vypíší se v e-mailu / tabulce jako „doplnit“).
 - `?lang=uk` / `?lang=en` – výchozí jazyk.
+- `?kod=…` – kód odkazu, je-li ve vlastnostech skriptu nastaven `FORM_CODE` (viz níže).
 
 ## Nastavení Apps Script
 
 1. Do projektu Apps Script vložte `apps-script/Code.gs` (nahradí stávající `doPost`/`doGet`).
 2. Vlastnosti skriptu: `ANTHROPIC_API_KEY`, `DRIVE_FOLDER_ID`, volitelně `SHEET_ID`, `NOTIFY_EMAIL`,
-   `EXTRACT_LIMIT_HOUR` (výchozí 40 čtení / hod), `UPLOAD_LIMIT_HOUR` (300 souborů / hod),
-   `DRAFT_DAYS` (30), `CLAUDE_MODEL`.
+   `FORM_CODE` (doporučeno), `EXTRACT_LIMIT_HOUR` (výchozí 40 čtení / hod), `EXTRACT_LIMIT_DAY`
+   (100 čtení / den – strop nákladů), `SUBMIT_LIMIT_HOUR` (60 dotazníků / hod),
+   `UPLOAD_LIMIT_HOUR` (300 souborů / hod), `DRAFT_DAYS` (30), `CLAUDE_MODEL`.
 3. *Nasadit → Spravovat nasazení → Upravit → Nová verze* (URL zůstane stejná; spouštět jako „Já“,
-   přístup „Kdokoli“). Otevřením URL `/exec` v prohlížeči ověříte, že vrací `"version":2`.
+   přístup „Kdokoli“). Otevřením URL `/exec` v prohlížeči ověříte, že vrací `"version":3`.
 4. *Spouštěče → Přidat spouštěč* → funkce `cleanupDrafts`, časový, 1× denně – smaže složky
    `_ROZPRACOVÁNO …` (zaměstnanec nafotil doklady, ale dotazník neodeslal) starší než `DRAFT_DAYS`.
+
+### Kód odkazu (ochrana proti cizím odesláním)
+
+Adresa skriptu je veřejně vidět ve zdrojovém kódu stránky. Nastavte proto vlastnost `FORM_CODE` na
+alespoň 12 náhodných písmen a číslic (bez mezer a čárek) a zaměstnancům posílejte odkaz s `?kod=…`.
+Bez správného kódu skript nic neuloží, nepřečte ani nepřijme. Více kódů oddělte čárkou – např. jiný
+pro každého klienta; vyřazením kódu z vlastnosti odkaz přestane platit. **Kód nevkládejte do
+repozitáře.** Bez `FORM_CODE` funguje dotazník jako dosud, chrání ho jen limity.
 
 Složka zaměstnance (v `DRIVE_FOLDER_ID`) se vytvoří při uložení první fotky jako
 `_ROZPRACOVÁNO <datum> [id]`, po odeslání se přejmenuje na `<datum> – Příjmení Jméno – klient [id]`
@@ -90,5 +114,5 @@ souhlas v kroku 2); doporučujeme nechat texty souhlasů zkontrolovat pověřenc
 ## Zdroje
 
 - ČSSZ – Pro vývojáře JMHZ: https://www.cssz.gov.cz/pro-vyvojare-jmhz
-- MPSV – Definice externí datové věty REGZEC 1.5.0.3 a datový slovník JMHZ 1.5.0.3 (developers.mpsv.cz)
+- MPSV – Definice externí datové věty REGZEC 1.5.0.4 a datový slovník JMHZ 1.5.0.4 (developers.mpsv.cz)
 - STORMWARE – XSD PAMICA v2: https://api.stormware.cz/xsd-pamica/
