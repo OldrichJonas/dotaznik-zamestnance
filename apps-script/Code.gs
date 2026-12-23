@@ -563,6 +563,8 @@ function cleanupDrafts() {
    ===================================================================== */
 
 function zkontrolovatNastaveni() {
+  // chybí-li některé oprávnění Googlu, zobrazí se výzva k povolení
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   var chyby = 0;
   function krok(nazev, fn) {
     try { console.log('✓ ' + nazev + ': ' + fn()); }
