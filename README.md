@@ -86,6 +86,18 @@ index.html?klient=Firma%20s.r.o.&ico=12345678&position=Skladník&iscoCode=93331
    `cleanupDrafts`, který maže složky `_ROZPRACOVÁNO …` (zaměstnanec nafotil doklady, ale dotazník
    neodeslal) starší než `DRAFT_DAYS`.
 
+### Automatické nasazení
+
+Po sloučení změny `apps-script/` do `main` nasadí skript GitHub Actions (*Nasadit skript do Googlu*)
+jako novou verzi stávajícího nasazení – adresa `/exec` ani vlastnosti skriptu se nemění. Pak ověří,
+že běží správná `VERSION`; když ne, vrátí předchozí verzi. Úpravy provedené přímo v editoru Apps
+Script se přitom přepíší.
+
+Jednorázově je potřeba zapnout *Google Apps Script API* (https://script.google.com/home/usersettings)
+a obsah souboru `~/.clasprc.json` z příkazu `clasp login` uložit jako GitHub secret `CLASPRC_JSON`.
+Je to přístup k Apps Script projektům daného účtu – **patří jen do secrets**, nikam jinam. Zrušit ho
+lze na https://myaccount.google.com/connections. Bez něj se nic nenasazuje a platí ruční postup výše.
+
 ### Kód odkazu (ochrana proti cizím odesláním)
 
 Adresa skriptu je veřejně vidět ve zdrojovém kódu stránky. Nastavte proto vlastnost `FORM_CODE` na
