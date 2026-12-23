@@ -186,7 +186,7 @@
     <div class="f"><label data-i="l_formerSurnames">Další dřívější příjmení</label><input type="text" name="formerSurnames" maxlength="100" data-latin><div class="hint" data-i="h_former">Kromě rodného, oddělte čárkou</div></div>
   </div>
   <div class="row">
-    <div class="f"><label data-i="l_title">Titul před jménem</label><input type="text" name="titleBefore" maxlength="15"></div>
+    <div class="f"><label data-i="l_title">Titul před jménem</label><input type="text" name="titleBefore" maxlength="15"><div class="hint" data-i="h_title">Jen vysokoškolský titul (Ing., Mgr. …). Povolání sem nepište. Nemáte-li titul, nechte prázdné.</div></div>
     <div class="f"><label data-i="l_titleAfter">Titul za jménem</label><input type="text" name="titleAfter" maxlength="15"></div>
   </div>
   <div class="f"><label data-i="l_sex">Pohlaví *</label>
@@ -713,6 +713,11 @@ cs:{h_maiden:"Příjmení při narození. U vdaných žen bývá jiné než sou�
  w_permitStart:"Oprávnění začíná platit až po datu nástupu",
  w_start26:"Nástup před 1. 1. 2027 – registrace ve starší verzi (REGZEC 2025)",
  e_dobFuture:"Datum narození nemůže být v budoucnosti",
+ h_title:"Jen vysokoškolský titul (Ing., Mgr. …). Povolání sem nepište. Nemáte-li titul, nechte prázdné.",
+ e_title:"Sem patří jen vysokoškolský titul (Ing., Mgr. …), ne povolání. Nemáte-li titul, nechte pole prázdné.",
+ e_passRec:"Toto je číslo záznamu (Record No.), ne číslo pasu. Číslo pasu má 2 písmena a 6 číslic, např. AB123456.",
+ w_passUa:"Číslo ukrajinského pasu má obvykle 2 písmena a 6 číslic – zkontrolujte ho",
+ w_permCz:"Trvalé bydliště je v ČR – cizinec s vízem nebo dočasnou ochranou ho mívá v domovském státě; česká adresa patří do pobytu v ČR",
  e_send:"Dotazník se nepodařilo odeslat. Vyplněné údaje zůstaly zachované – zkontrolujte připojení a odešlete ho znovu."},
 uk:{h_maiden:"Прізвище, з яким ви народилися. У заміжніх жінок воно часто відрізняється від теперішнього.",
  b_sameName:"Таке саме, як теперішнє прізвище",
@@ -735,6 +740,11 @@ uk:{h_maiden:"Прізвище, з яким ви народилися. У зам
  w_permitStart:"Дозвіл починає діяти після дати початку роботи",
  w_start26:"Початок роботи до 1. 1. 2027 – реєстрація у старішій версії (REGZEC 2025)",
  e_dobFuture:"Дата народження не може бути в майбутньому",
+ h_title:"Лише науковий ступінь (Ing., Mgr. …). Не пишіть сюди професію. Якщо ступеня немає, залиште порожнім.",
+ e_title:"Сюди вписують лише науковий ступінь (Ing., Mgr. …), а не професію. Якщо ступеня немає, залиште поле порожнім.",
+ e_passRec:"Це номер запису (Record No.), а не номер паспорта. Номер паспорта має 2 літери та 6 цифр, напр. AB123456.",
+ w_passUa:"Номер українського паспорта зазвичай має 2 літери та 6 цифр – перевірте його",
+ w_permCz:"Постійне місце проживання вказано в Чехії – іноземці з візою або тимчасовим захистом зазвичай мають його в рідній країні; чеську адресу вкажіть як адресу перебування в ЧР",
  e_send:"Анкету не вдалося надіслати. Заповнені дані збереглися – перевірте з'єднання та надішліть її ще раз."},
 en:{h_maiden:"Your surname when you were born. For married women it often differs from the current one.",
  b_sameName:"Same as my current surname",
@@ -757,6 +767,11 @@ en:{h_maiden:"Your surname when you were born. For married women it often differ
  w_permitStart:"The permit becomes valid after the start date",
  w_start26:"Start date before 1 Jan 2027 – registered in the older version (REGZEC 2025)",
  e_dobFuture:"Date of birth cannot be in the future",
+ h_title:"Academic titles only (Ing., Mgr. …). Do not enter your profession. Leave empty if you have none.",
+ e_title:"Only an academic title belongs here (Ing., Mgr. …), not your profession. Leave it empty if you have none.",
+ e_passRec:"This is the record number (Record No.), not the passport number. A passport number has 2 letters and 6 digits, e.g. AB123456.",
+ w_passUa:"A Ukrainian passport number usually has 2 letters and 6 digits – please check it",
+ w_permCz:"Permanent address is in Czechia – foreigners with a visa or temporary protection usually have it in their home country; the Czech address belongs under the address of stay",
  e_send:"The questionnaire could not be sent. Your data is kept – check your connection and submit it again."}
 };
 for(const l in I18N_Y)Object.assign(I18N[l],I18N_Y[l]);
@@ -955,6 +970,9 @@ function validIBAN(iban){
   let mod=0;for(const ch of r)mod=(mod*10+(+ch))%97;return mod===1;
 }
 const CYR=/[Ѐ-ӿ]/;
+// do titulu lidé často píší povolání („Kuchař“) – projde jen zkratka s tečkou, známý titul nebo krátká zkratka (MBA, MSc)
+const TITLES=/^(prof|doc|akad|arch|dipl|habil|ing|mgr|mudr|mddr|mvdr|judr|phdr|rndr|thdr|paeddr|pharmdr|rsdr|phmr|csc|drsc|dis|phd)$/i;
+const isTitle=v=>v.split(/[\s,]+/).filter(Boolean).every(w=>w.includes(".")||TITLES.test(w)||(w.length<=5&&!/\p{Ll}{3}/u.test(w)));
 function ageAt(dob,date){const a=new Date(dob),b=new Date(date);let y=b.getFullYear()-a.getFullYear();if(b.getMonth()<a.getMonth()||(b.getMonth()===a.getMonth()&&b.getDate()<a.getDate()))y--;return y;}
 
 /* ===================================================================
@@ -974,6 +992,7 @@ function collectIssues(){
 
   ["employmentKind","startDate","position","firstName","surname","maidenName","sex","dateOfBirth","placeOfBirth","countryOfBirth","citizenship","maritalStatus","phone","email","education",
    "permCountry","permHouseNumber","permCity","permZip","healthInsurance","taxResidence"].forEach(n=>req(n));
+  ["titleBefore","titleAfter"].forEach(n=>{if(val(n)&&!isTitle(val(n)))add(n,"e_title");});
   // latinka
   $$("#f [data-latin]").forEach(e=>{if(e.value&&CYR.test(e.value)&&e.closest(".hidden")===null)add(e,"e_latin");});
   // RČ
@@ -993,7 +1012,13 @@ function collectIssues(){
   if(foreign){
     ["docType","passportNumber","passportCountry","docIssuer"].forEach(n=>req(n));
     if(val("passportExpiry")&&val("startDate")&&val("passportExpiry")<val("startDate"))add("passportExpiry","e_expired");
+    // ukrajinský pas: 2 písmena + 6 číslic; 13 číslic je „Record No.“ z téže strany
+    if(val("passportCountry")==="UA"&&val("docType")==="P"&&val("passportNumber")){
+      const n=val("passportNumber").replace(/[\s-]/g,"");
+      if(/^\d{13}$/.test(n))add("passportNumber","e_passRec");else if(!/^[A-Z]{2}\d{6}$/i.test(n))add("passportNumber","w_passUa","w");
+    }
     if(!isFreeByCit()){
+      if(val("permCountry")==="CZ"&&["do_ua","zdp_ua","zk","mk","vpz","pz","student"].includes(val("workAuth")))add("permCountry","w_permCz","w");
       req("workAuth");
       reqV("freeReason");
       ["permitNumber","permitFrom","permitTo","permitOffice"].forEach(n=>reqV(n));
@@ -1524,15 +1549,18 @@ function parseMRZ(text){
       return r;
     }
   }
-  // vízum: 2×36 (MRV-B) nebo 2×44 (MRV-A) – jen česká víza
+  // vízum: 2×36 (MRV-B) nebo 2×44 (MRV-A) – jen česká víza; na fotce bývá starý i nový štítek → platí ten s pozdějším koncem
+  let visa=null;
   for(let i=0;i+1<lines.length;i++){
     const a=lines[i],b=lines[i+1];
     if(a[0]!=="V"||a.length<34||b.length<34||a.slice(2,5)!=="CZE")continue;
     const num=b.slice(0,9),dob=fixDigits(b.slice(13,19)),exp=fixDigits(b.slice(21,27));
     if(mrzCheck(num)!==fixDigits(b[9])||mrzCheck(dob)!==fixDigits(b[19])||mrzCheck(exp)!==fixDigits(b[27]))continue;
-    return {...mrzNames(a.slice(5)),citizenship:ISO3[b.slice(10,13).replace(/</g,"")]||"",dateOfBirth:mrzDate(dob,false),
+    const v={...mrzNames(a.slice(5)),citizenship:ISO3[b.slice(10,13).replace(/</g,"")]||"",dateOfBirth:mrzDate(dob,false),
       sex:b[20]==="F"?"woman":b[20]==="M"?"man":"",residenceNumber:num.replace(/</g,""),stayTo:mrzDate(exp,true)};
+    if(!visa||v.stayTo>visa.stayTo)visa=v;
   }
+  if(visa)return visa;
   // TD1: 3×30
   for(let i=0;i+2<lines.length;i++){
     const a=lines[i].padEnd(30,"<").slice(0,30),b=lines[i+1].padEnd(30,"<").slice(0,30),c=lines[i+2].padEnd(30,"<").slice(0,30);

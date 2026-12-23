@@ -298,7 +298,11 @@ var SYSTEM_PROMPT = [
   '- Údaje z českého průkazu o pobytu cizince (adresa pobytu, platnost) patří do polí cz* / stay*, adresa v domovském státě do perm*.',
   '- Štítek / doklad dočasné ochrany Ukrajiny → workAuth "do_ua"; zvláštní dlouhodobý pobyt → "zdp_ua"; zaměstnanecká karta → "zk" (permitNumber = číslo karty, permitFrom/permitTo = platnost karty).',
   '- Vízum / vízový štítek v pasu: číslo štítku → residenceNumber (ne passportNumber), platnost od–do → stayFrom/stayTo. Typ, účel a poznámky na štítku použij pro workAuth jen tehdy, když z nich oprávnění jednoznačně plyne; neznámý kód nehádej a workAuth nech prázdné.',
-  '- Cizinci (zejména z Ukrajiny) mívají místo kartičky pojišťovny potvrzení na papíru A4 – je to platný doklad o pojištění; pojišťovnu urči podle kódu nebo názvu. Číslo pojištěnce z něj patří do insuranceNumber, ne do birthNumber.',
+  '- Na jedné fotce bývá víc štítků (starý a nový): čti jen ten s nejpozdějším koncem platnosti; prošlý starší štítek vedle platného nehlas.',
+  '- Kód začínající „D/DO/“ v poznámkách českého víza znamená dočasnou ochranu → workAuth "do_ua".',
+  '- Číslo ukrajinského pasu má 2 písmena a 6 číslic; „Record No.“ (13 číslic, RRRRMMDD-NNNNN) ani číslo z osobního řádku MRZ není číslo pasu.',
+  '- Do titleBefore a titleAfter patří jen akademický titul, nikdy povolání.',
+  '- Cizinci (zejména z Ukrajiny) mívají místo kartičky pojišťovny potvrzení na papíru A4 – je to platný doklad o pojištění; pojišťovnu urči podle kódu nebo názvu. Číslo pojištěnce z něj patří do insuranceNumber, ne do birthNumber. Má vlastní dobu platnosti; skončila-li před dneškem, uveď to do warnings i warningsCs.',
   '- Je-li předloženo vízum i průkaz o pobytu, vezmi residenceNumber, stayFrom a stayTo společně z jednoho dokladu – z toho, který platí déle.',
   '- Vízum, které nevydala Česká republika, nebo krátkodobé vízum (typ C) uveď do warnings i warningsCs – samo neprokazuje oprávnění k práci v ČR; z cizího víza residenceNumber ani stay* nevyplňuj.',
   '- Do warnings stručně (jedna věta, v jazyce zaměstnance) uveď prošlou platnost dokladu nebo nesoulad mezi doklady; do warningsCs totéž česky.'
@@ -330,7 +334,7 @@ function extractDocuments_(body) {
     }
   });
   var langName = { cs: 'čeština', uk: 'ukrajinština', en: 'angličtina' }[body.lang] || 'čeština';
-  content.push({ type: 'text', text: 'Zkontroluj čitelnost a přečti údaje z výše uvedených ' + files.length + ' souborů. Jazyk zaměstnance (pro problem a warnings): ' + langName + '.' });
+  content.push({ type: 'text', text: 'Dnešní datum: ' + Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy-MM-dd') + '. Zkontroluj čitelnost a přečti údaje z výše uvedených ' + files.length + ' souborů. Jazyk zaměstnance (pro problem a warnings): ' + langName + '.' });
 
   var payload = {
     model: prop_('CLAUDE_MODEL') || DEFAULT_MODEL,
