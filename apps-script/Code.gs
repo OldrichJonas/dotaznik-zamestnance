@@ -30,7 +30,8 @@
  *
  * Nasazení: Nasadit → Spravovat nasazení → Upravit → Nová verze (URL zůstane stejná),
  *           spouštět jako „Já“, přístup „Kdokoli“.
- * Úklid neodeslaných složek: Spouštěče → Přidat spouštěč → funkce cleanupDrafts, časový, 1× denně.
+ * Kontrola: v editoru vyberte funkci zkontrolovatNastaveni a dejte Spustit – v protokolu vypíše, co je
+ *           v pořádku a co opravit, a založí denní úklid neodeslaných složek (funkce cleanupDrafts).
  */
 
 var VERSION = 3;
@@ -481,7 +482,8 @@ function saveSubmission_(d) {
               (again ? 'Zaměstnanec odeslal dotazník znovu se změněnými údaji – soubory i řádek v tabulce jsou aktualizované.\n\n' : '') +
               (notices.length ? 'UPOZORNĚNÍ:\n- ' + notices.join('\n- ') + '\n\n' : '') +
               (missing.length ? 'Před odesláním registrace do JMHZ doplňte: ' + missing.join(', ') + '\n\n' : '') +
-              'PAMICA: Soubor → Datová komunikace → XML import → PAMICA_*.xml ze složky.'
+              'PAMICA: soubor PAMICA_*.xml lze načíst jen ve variantě SQL (Soubor → Datová komunikace → XML import/export…). ' +
+              'Ve variantě MDB zadejte údaje ručně.'
       });
     }
     folder.setDescription('Odesláno ' + stamp_() + ' – otisk:' + print);
@@ -554,4 +556,62 @@ function cleanupDrafts() {
     }
   }
   console.log('Smazáno rozpracovaných složek: ' + n);
+}
+
+/* =====================================================================
+   KONTROLA NASTAVENÍ – spouští se ručně v editoru (vybrat funkci → Spustit)
+   ===================================================================== */
+
+function zkontrolovatNastaveni() {
+  var chyby = 0;
+  function krok(nazev, fn) {
+    try { console.log('✓ ' + nazev + ': ' + fn()); }
+    catch (e) { chyby++; console.log('✗ ' + nazev + ': ' + (e && e.message || e)); }
+  }
+  // místo ID bývá omylem vložená celá adresa
+  function id(k) {
+    var v = String(prop_(k) || '').trim();
+    if (!v) throw new Error('chybí vlastnost skriptu ' + k);
+    if (/[\/?#\s]/.test(v)) throw new Error('ve vlastnosti ' + k + ' má být jen ID, ne celá adresa');
+    return v;
+  }
+
+  krok('Složka na Disku', function () {
+    var f = DriveApp.getFolderById(id('DRIVE_FOLDER_ID'));
+    f.createFile('zkouska.txt', 'Zkušební soubor – lze smazat').setTrashed(true);
+    var a = null;
+    try { a = f.getSharingAccess(); } catch (e) { /* sdílený disk – sdílení řídí jeho správce */ }
+    if (a === DriveApp.Access.ANYONE || a === DriveApp.Access.ANYONE_WITH_LINK) throw new Error('„' + f.getName() + '“ je přístupná každému s odkazem – omezte sdílení na konkrétní lidi');
+    return '„' + f.getName() + '“, zápis funguje';
+  });
+  krok('Čtení dokladů (klíč API)', function () {
+    var key = String(prop_('ANTHROPIC_API_KEY') || '');
+    if (!key) throw new Error('chybí vlastnost skriptu ANTHROPIC_API_KEY');
+    // jen dotaz na model – nic nestojí
+    var resp = UrlFetchApp.fetch('https://api.anthropic.com/v1/models/' + encodeURIComponent(prop_('CLAUDE_MODEL') || DEFAULT_MODEL), {
+      headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21' }, muteHttpExceptions: true
+    });
+    var c = resp.getResponseCode();
+    if (c === 401) throw new Error('klíč není platný – zkopírujte ho znovu celý, bez mezer');
+    if (c !== 200) throw new Error('odpověď ' + c + ': ' + resp.getContentText().slice(0, 200));
+    return 'klíč platí (kredit se tímto neověřuje)';
+  });
+  krok('Tabulka', function () {
+    if (!prop_('SHEET_ID')) return 'nenastavena, přehled se nevede (SHEET_ID)';
+    return '„' + SpreadsheetApp.openById(id('SHEET_ID')).getName() + '“';
+  });
+  krok('E-mail pro účetní', function () {
+    if (!prop_('NOTIFY_EMAIL')) return 'nenastaven, upozornění se neposílají (NOTIFY_EMAIL)';
+    if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+([,;]\s*[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+)*$/.test(prop_('NOTIFY_EMAIL').trim())) throw new Error('adresa v NOTIFY_EMAIL nevypadá správně');
+    return 'nastaven, dnes lze odeslat ještě ' + MailApp.getRemainingDailyQuota() + ' e-mailů';
+  });
+  krok('Denní úklid neodeslaných složek', function () {
+    var je = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'cleanupDrafts'; });
+    if (!je) ScriptApp.newTrigger('cleanupDrafts').timeBased().everyDays(1).atHour(3).create();
+    return je ? 'už běží' : 'založen';
+  });
+  krok('Kód odkazu', function () {
+    return prop_('FORM_CODE') ? 'nastaven' : 'zatím nenastaven – nastavte až po sloučení PR; můžete použít třeba ' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  });
+  console.log(chyby ? 'Zbývá opravit (řádky s ✗): ' + chyby + '. Potom spusťte kontrolu znovu.' : 'HOTOVO – vše je nastavené, můžete nasadit novou verzi.');
 }

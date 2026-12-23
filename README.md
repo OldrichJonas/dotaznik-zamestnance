@@ -81,8 +81,10 @@ index.html?klient=Firma%20s.r.o.&ico=12345678&position=Skladník&iscoCode=93331
    `UPLOAD_LIMIT_HOUR` (300 souborů / hod), `DRAFT_DAYS` (30), `CLAUDE_MODEL`.
 3. *Nasadit → Spravovat nasazení → Upravit → Nová verze* (URL zůstane stejná; spouštět jako „Já“,
    přístup „Kdokoli“). Otevřením URL `/exec` v prohlížeči ověříte, že vrací `"version":3`.
-4. *Spouštěče → Přidat spouštěč* → funkce `cleanupDrafts`, časový, 1× denně – smaže složky
-   `_ROZPRACOVÁNO …` (zaměstnanec nafotil doklady, ale dotazník neodeslal) starší než `DRAFT_DAYS`.
+4. V editoru vyberte funkci `zkontrolovatNastaveni` a dejte *Spustit* (napoprvé povolte přístup).
+   Protokol ukáže, co je v pořádku a co opravit. Funkce zároveň založí denní spouštěč
+   `cleanupDrafts`, který maže složky `_ROZPRACOVÁNO …` (zaměstnanec nafotil doklady, ale dotazník
+   neodeslal) starší než `DRAFT_DAYS`.
 
 ### Kód odkazu (ochrana proti cizím odesláním)
 
@@ -104,7 +106,8 @@ souhlas v kroku 2); doporučujeme nechat texty souhlasů zkontrolovat pověřenc
 
 ## Import do PAMICA a JMHZ
 
-- PAMICA: *Soubor → Datová komunikace → XML import* souboru `PAMICA_*.xml`.
+- PAMICA **SQL**: *Soubor → Datová komunikace → XML import/export…*, soubor `PAMICA_*.xml`.
+  Ve variantě **MDB** XML import personalistiky není – údaje se zatím zadávají ručně.
   `externalIdentifier` zabraňuje duplicitám při opakovaném importu.
 - OIČ (osobní identifikační číslo ČSSZ) a ID zaměstnání se do PAMICA načtou z ePortálu ČSSZ
   (import CSV) – dotazník je nezjišťuje.
