@@ -1,0 +1,42 @@
+# Po sloučení změny v apps-script/ do main nasadí skript do Googlu. Lze spustit i ručně (Actions → Run workflow).
+name: Nasadit skript do Googlu
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps-script/**", ".github/nasazeni/**", ".github/workflows/nasadit-skript.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nasadit-skript
+
+jobs:
+  nasadit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MA_PRIHLASENI: ${{ secrets.CLASPRC_JSON != '' }}
+    steps:
+      - name: Kontrola přihlášení
+        if: env.MA_PRIHLASENI != 'true'
+        run: echo "::warning::Chybí secret CLASPRC_JSON – skript se nenasadil, vložte ho ručně."
+      # repozitář je veřejný – stačí obyčejné stažení, bez cizích akcí
+      - name: Stažení
+        if: env.MA_PRIHLASENI == 'true'
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: Nástroj clasp
+        if: env.MA_PRIHLASENI == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .github/nasazeni
+      - name: Nasazení
+        if: env.MA_PRIHLASENI == 'true'
+        run: bash .github/nasazeni/nasadit.sh
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: 1RMNn6Ko8guGv2pT51P2135rIyjtAjWzbgQ-IRMt0FyIngp0k-XB1C7hN

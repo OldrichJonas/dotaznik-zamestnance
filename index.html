@@ -186,7 +186,7 @@
     <div class="f"><label data-i="l_formerSurnames">Další dřívější příjmení</label><input type="text" name="formerSurnames" maxlength="100" data-latin><div class="hint" data-i="h_former">Kromě rodného, oddělte čárkou</div></div>
   </div>
   <div class="row">
-    <div class="f"><label data-i="l_title">Titul před jménem</label><input type="text" name="titleBefore" maxlength="15"></div>
+    <div class="f"><label data-i="l_title">Titul před jménem</label><input type="text" name="titleBefore" maxlength="15"><div class="hint" data-i="h_title">Jen vysokoškolský titul (Ing., Mgr. …). Povolání sem nepište. Nemáte-li titul, nechte prázdné.</div></div>
     <div class="f"><label data-i="l_titleAfter">Titul za jménem</label><input type="text" name="titleAfter" maxlength="15"></div>
   </div>
   <div class="f"><label data-i="l_sex">Pohlaví *</label>
@@ -324,7 +324,7 @@
   <div class="f"><label data-i="l_insComp">Zdravotní pojišťovna v ČR *</label>
   <select name="healthInsurance" required data-opts="ZP"></select>
   <div class="hint" data-i="h_insComp">Pokud zatím v ČR pojištěn/a nejste, vyberte pojišťovnu, ke které chcete být přihlášen/a.</div></div>
-  <div class="f"><label data-i="l_insNo">Číslo pojištěnce (z kartičky pojišťovny) – pokud se liší od rodného čísla</label>
+  <div class="f"><label data-i="l_insNo">Číslo pojištěnce (z kartičky nebo potvrzení pojišťovny) – pokud se liší od rodného čísla</label>
   <input type="text" name="insuranceNumber" maxlength="10"></div>
 
   <label class="check-l"><input type="checkbox" name="foreignLaw"><span data-i="l_foreignLaw">Na mé sociální pojištění se vztahují předpisy jiného státu EU/EHP (mám formulář A1 nebo pracuji současně v jiném státě)</span></label>
@@ -596,7 +596,7 @@ s_job:"2. Nástup do zaměstnání",l_kind:"Typ pracovního poměru *",k_hpp:"Pr
 s_person:"3. Osobní údaje",l_firstName:"Jméno *",h_latin:"Přesně podle dokladu totožnosti (latinkou)",l_surname:"Příjmení *",l_maidenName:"Rodné příjmení *",h_maiden:"Příjmení při narození. Pokud jste ho neměnil/a, uveďte současné příjmení.",l_formerSurnames:"Další dřívější příjmení",h_former:"Kromě rodného, oddělte čárkou",l_title:"Titul před jménem",l_titleAfter:"Titul za jménem",l_sex:"Pohlaví *",sex_m:"Muž",sex_f:"Žena",l_dob:"Datum narození *",l_pob:"Místo narození (obec) *",l_cob:"Stát narození *",l_citizen:"Státní občanství *",l_marital:"Rodinný stav *",l_rc:"Rodné číslo",h_rc:"Občané ČR povinně. Cizinci jen pokud jim bylo v ČR rodné číslo přiděleno.",l_ecp:"Evidenční číslo pojištěnce (EČP) ČSSZ",h_ecp:"Pouze pokud vám ho ČSSZ již přidělila (např. z předchozího zaměstnání v ČR).",l_phone:"Telefon *",l_email:"E-mail *",l_edu:"Nejvyšší dosažené vzdělání *",
 s_docs:"4. Doklad totožnosti a oprávnění k práci",i_needCit:"Nejprve vyberte státní občanství v oddílu 3.",l_op:"Číslo občanského průkazu *",l_docType:"Typ dokladu totožnosti *",l_passNo:"Číslo dokladu *",l_passCountry:"Stát, který doklad vydal *",l_passExp:"Platnost dokladu do",l_docIssuer:"Orgán, který doklad vydal *",h_docIssuer:"Např. „Ministry of Interior“, „6825“ (kód úřadu) – opište z dokladu.",h3_work:"Oprávnění k práci a pobytu v ČR",i_eu:"Jako občan/ka EU, EHP nebo Švýcarska máte volný přístup na trh práce – pracovní povolení nepotřebujete.",l_workAuth:"Na základě čeho můžete v ČR pracovat? *",l_freeReason:"Důvod volného přístupu na trh práce *",l_permitNo:"Číslo pracovního oprávnění (karty / povolení) *",l_permitFrom:"Platnost oprávnění od *",l_permitTo:"Platnost oprávnění do *",l_permitOffice:"Povolení vydala krajská pobočka ÚP ČR *",l_resNo:"Číslo dokladu o pobytu / víza / štítku",l_stayFrom:"Pobyt platný od *",l_stayTo:"Pobyt platný do *",
 s_addr:"5. Adresy",l_permAddr:"Trvalé bydliště",h_permAddr:"Cizinci: adresa trvalého bydliště v domovském státě, přesně jak je vedena v dokladech.",l_country:"Stát *",l_street:"Ulice",l_houseNo:"Č. popisné *",l_orientNo:"Č. orientační",h_houseNo:"Č. popisné je číslo před lomítkem (např. 1234/5 → 1234 a 5).",l_city:"Obec / město *",l_zip:"PSČ *",l_region:"Oblast / region",l_czAddr:"Adresa pobytu v ČR",l_crossBorder:"Jsem přeshraniční pracovník – bydlím v sousedním státě a do ČR jen dojíždím (adresu v ČR nemám)",l_hasContact:"Mám jinou kontaktní (doručovací) adresu",
-s_ins:"6. Zdravotní a sociální pojištění",l_insComp:"Zdravotní pojišťovna v ČR *",h_insComp:"Pokud zatím v ČR pojištěn/a nejste, vyberte pojišťovnu, ke které chcete být přihlášen/a.",l_insNo:"Číslo pojištěnce (z kartičky pojišťovny) – pokud se liší od rodného čísla",l_foreignLaw:"Na mé sociální pojištění se vztahují předpisy jiného státu EU/EHP (mám formulář A1 nebo pracuji současně v jiném státě)",l_foreignLawState:"Stát, jehož předpisy se uplatní *",l_hasForeignIns:"Jsem (nebo jsem byl/a těsně před nástupem) nemocensky pojištěn/a v zahraničí",l_fiSpec:"Zahraniční pojištění je *",l_fiName:"Název zahraniční pojišťovny / instituce *",l_fiNumber:"Číslo zahraničního pojištění",
+s_ins:"6. Zdravotní a sociální pojištění",l_insComp:"Zdravotní pojišťovna v ČR *",h_insComp:"Pokud zatím v ČR pojištěn/a nejste, vyberte pojišťovnu, ke které chcete být přihlášen/a.",l_insNo:"Číslo pojištěnce (z kartičky nebo potvrzení pojišťovny) – pokud se liší od rodného čísla",l_foreignLaw:"Na mé sociální pojištění se vztahují předpisy jiného státu EU/EHP (mám formulář A1 nebo pracuji současně v jiném státě)",l_foreignLawState:"Stát, jehož předpisy se uplatní *",l_hasForeignIns:"Jsem (nebo jsem byl/a těsně před nástupem) nemocensky pojištěn/a v zahraničí",l_fiSpec:"Zahraniční pojištění je *",l_fiName:"Název zahraniční pojišťovny / instituce *",l_fiNumber:"Číslo zahraničního pojištění",
 s_bank:"7. Výplata mzdy",l_payMethod:"Způsob výplaty *",pm_acc:"Na účet",pm_cash:"Hotově",l_accFormat:"Formát účtu",af_cz:"Český účet",l_accNo:"Číslo účtu *",l_bankCode:"Kód banky *",
 s_tax:"8. Daně, slevy a další skutečnosti",l_taxRes:"Stát daňové rezidence *",h_taxRes:"Česko, pokud v ČR bydlíte nebo se zde zdržujete více než 183 dní v roce. Jinak stát, kde máte bydliště a platíte daně.",l_taxIdType:"Typ daňového identifikátoru *",l_taxIdNumber:"Daňový identifikátor ve státě rezidence *",l_resSame:"Adresa bydliště ve státě rezidence je stejná jako trvalé bydliště",l_taxDecl:"Chci u tohoto zaměstnavatele podepsat Prohlášení poplatníka („růžové prohlášení“) a uplatňovat slevu na poplatníka",h_taxDecl:"Prohlášení lze mít podepsané pouze u jednoho zaměstnavatele současně.",l_student:"Jsem student/ka (soustavná příprava na budoucí povolání)",l_doctoral:"Studuji prezenční doktorský studijní program",l_pension:"Pobírám důchod",l_pensionFrom:"Důchod pobírám od *",l_early:"Jde o předčasný starobní důchod",l_reducedAge:"Jde o starobní důchod se sníženým důchodovým věkem (náročné profese)",l_healthRestr:"Zdravotní omezení (invalidita, OZZ)",l_hrFrom:"Přiznáno od *",l_hrTo:"Přiznáno do",l_ztp:"Jsem držitel/ka průkazu ZTP/P",l_exec:"Mám exekuci / insolvenci (srážky ze mzdy)",l_otherEmp:"Mám současně jiného zaměstnavatele",l_children:"Děti pro daňové zvýhodnění",h_children:"Vyplňte, pouze pokud budete uplatňovat daňové zvýhodnění na vyživované děti žijící s vámi ve společné domácnosti.",b_addChild:"+ Přidat dítě",c_first:"Jméno dítěte *",c_last:"Příjmení dítěte *",c_rc:"Rodné číslo dítěte",c_dob:"Datum narození *",c_order:"Pořadí pro daňové zvýhodnění *",c_ztp:"Dítě je držitelem průkazu ZTP/P",l_otherParent:"Tytéž děti vyživuje ve společné domácnosti i jiná osoba (např. druhý rodič)",l_rcOrDob:"Rodné číslo / datum narození *",l_opEmployer:"Zaměstnavatel této osoby",
 s_prev:"9. Předchozí zaměstnání",l_prevEmp:"Poslední zaměstnavatel / činnost před nástupem",l_prevState:"Před nástupem jsem byl/a",
@@ -613,7 +613,7 @@ s_job:"2. Початок роботи",l_kind:"Тип трудових відн�
 s_person:"3. Особисті дані",l_firstName:"Ім'я *",h_latin:"Точно як у документі (латиницею, як у паспорті)",l_surname:"Прізвище *",l_maidenName:"Прізвище при народженні *",h_maiden:"Якщо не змінювали – вкажіть поточне прізвище.",l_formerSurnames:"Інші попередні прізвища",h_former:"Крім прізвища при народженні, через кому",l_title:"Науковий ступінь перед ім'ям",l_titleAfter:"Науковий ступінь після імені",l_sex:"Стать *",sex_m:"Чоловік",sex_f:"Жінка",l_dob:"Дата народження *",l_pob:"Місце народження (населений пункт) *",l_cob:"Країна народження *",l_citizen:"Громадянство *",l_marital:"Сімейний стан *",l_rc:"Rodné číslo (чеський особистий номер)",h_rc:"Громадяни ЧР – обов'язково. Іноземці – лише якщо вам присвоїли rodné číslo в Чехії.",l_ecp:"Реєстраційний номер застрахованої особи (EČP) ČSSZ",h_ecp:"Лише якщо ČSSZ вже вам його присвоїла (напр. з попередньої роботи в ЧР).",l_phone:"Телефон *",l_email:"Ел. пошта *",l_edu:"Найвища освіта *",
 s_docs:"4. Документ та дозвіл на роботу",i_needCit:"Спочатку виберіть громадянство в розділі 3.",l_op:"Номер посвідчення особи *",l_docType:"Тип документа *",l_passNo:"Номер документа *",l_passCountry:"Країна, що видала документ *",l_passExp:"Документ дійсний до",l_docIssuer:"Орган, що видав документ *",h_docIssuer:"Напр. „6825“ (код органу) – перепишіть з документа латиницею.",h3_work:"Дозвіл на роботу та перебування в ЧР",i_eu:"Як громадянин/ка ЄС, ЄЕЗ або Швейцарії ви маєте вільний доступ до ринку праці.",l_workAuth:"На якій підставі ви можете працювати в ЧР? *",l_freeReason:"Підстава вільного доступу до ринку праці *",l_permitNo:"Номер дозволу (карти) *",l_permitFrom:"Дозвіл дійсний з *",l_permitTo:"Дозвіл дійсний до *",l_permitOffice:"Дозвіл видало обласне відділення úřad práce *",l_resNo:"Номер документа про перебування / візи / наклейки",l_stayFrom:"Перебування дійсне з *",l_stayTo:"Перебування дійсне до *",
 s_addr:"5. Адреси",l_permAddr:"Постійне місце проживання",h_permAddr:"Іноземці: адреса постійного проживання у вашій країні, точно як у документах (латиницею).",l_country:"Країна *",l_street:"Вулиця",l_houseNo:"№ будинку *",l_orientNo:"№ орієнтаційний",h_houseNo:"У чеській адресі č. popisné – число перед скісною рискою (1234/5 → 1234 і 5).",l_city:"Населений пункт *",l_zip:"Індекс *",l_region:"Область / регіон",l_czAddr:"Адреса проживання в ЧР",l_crossBorder:"Я транскордонний працівник – живу в сусідній країні й лише їжджу на роботу до ЧР",l_hasContact:"Маю іншу контактну (поштову) адресу",
-s_ins:"6. Медичне та соціальне страхування",l_insComp:"Медична страхова компанія в ЧР *",h_insComp:"Якщо ви ще не застраховані в ЧР, виберіть компанію, до якої хочете бути зареєстровані.",l_insNo:"Номер застрахованої особи (з картки) – якщо відрізняється від rodné číslo",l_foreignLaw:"На моє соціальне страхування поширюються правила іншої країни ЄС/ЄЕЗ (маю форму A1 або працюю одночасно в іншій країні)",l_foreignLawState:"Країна, правила якої застосовуються *",l_hasForeignIns:"Я застрахований/а (або був/була безпосередньо перед працевлаштуванням) на випадок хвороби за кордоном",l_fiSpec:"Іноземне страхування *",l_fiName:"Назва іноземної страхової установи *",l_fiNumber:"Номер іноземного страхування",
+s_ins:"6. Медичне та соціальне страхування",l_insComp:"Медична страхова компанія в ЧР *",h_insComp:"Якщо ви ще не застраховані в ЧР, виберіть компанію, до якої хочете бути зареєстровані.",l_insNo:"Номер застрахованої особи (з картки або підтвердження) – якщо відрізняється від rodné číslo",l_foreignLaw:"На моє соціальне страхування поширюються правила іншої країни ЄС/ЄЕЗ (маю форму A1 або працюю одночасно в іншій країні)",l_foreignLawState:"Країна, правила якої застосовуються *",l_hasForeignIns:"Я застрахований/а (або був/була безпосередньо перед працевлаштуванням) на випадок хвороби за кордоном",l_fiSpec:"Іноземне страхування *",l_fiName:"Назва іноземної страхової установи *",l_fiNumber:"Номер іноземного страхування",
 s_bank:"7. Виплата зарплати",l_payMethod:"Спосіб виплати *",pm_acc:"На рахунок",pm_cash:"Готівкою",l_accFormat:"Формат рахунку",af_cz:"Чеський рахунок",l_accNo:"Номер рахунку *",l_bankCode:"Код банку *",
 s_tax:"8. Податки, пільги та інше",l_taxRes:"Країна податкового резидентства *",h_taxRes:"Чехія, якщо ви живете в ЧР або перебуваєте тут понад 183 дні на рік. Інакше – країна, де ви живете та сплачуєте податки.",l_taxIdType:"Тип податкового ідентифікатора *",l_taxIdNumber:"Податковий ідентифікатор у країні резидентства *",l_resSame:"Адреса в країні резидентства збігається з постійною адресою",l_taxDecl:"Хочу підписати у цього роботодавця Податкову декларацію платника («рожеву декларацію») та застосовувати знижку на платника податку",h_taxDecl:"Декларацію можна мати підписаною лише в одного роботодавця одночасно.",l_student:"Я студент/ка (навчання – підготовка до майбутньої професії)",l_doctoral:"Навчаюся в аспірантурі (денна форма)",l_pension:"Отримую пенсію",l_pensionFrom:"Пенсію отримую з *",l_early:"Це дострокова пенсія за віком",l_reducedAge:"Пенсія за віком зі зниженим пенсійним віком",l_healthRestr:"Обмеження здоров'я (інвалідність, OZZ)",l_hrFrom:"Встановлено з *",l_hrTo:"Встановлено до",l_ztp:"Маю посвідчення ZTP/P",l_exec:"Маю виконавче провадження / банкрутство (утримання із зарплати)",l_otherEmp:"Одночасно маю іншого роботодавця",l_children:"Діти для податкової пільги",h_children:"Заповніть лише якщо будете застосовувати податкову пільгу на дітей, які живуть з вами.",b_addChild:"+ Додати дитину",c_first:"Ім'я дитини *",c_last:"Прізвище дитини *",c_rc:"Rodné číslo дитини",c_dob:"Дата народження *",c_order:"Порядок дитини для пільги *",c_ztp:"Дитина має посвідчення ZTP/P",l_otherParent:"Тих самих дітей утримує в спільному домогосподарстві й інша особа (напр. другий з батьків)",l_rcOrDob:"Rodné číslo / дата народження *",l_opEmployer:"Роботодавець цієї особи",
 s_prev:"9. Попередня зайнятість",l_prevEmp:"Останній роботодавець / діяльність перед працевлаштуванням",l_prevState:"Перед працевлаштуванням я був/була",
@@ -630,7 +630,7 @@ s_job:"2. Employment start",l_kind:"Type of employment *",k_hpp:"Employment cont
 s_person:"3. Personal details",l_firstName:"First name *",h_latin:"Exactly as in your ID document (Latin script)",l_surname:"Surname *",l_maidenName:"Surname at birth *",h_maiden:"If it has never changed, enter your current surname.",l_formerSurnames:"Other previous surnames",h_former:"Other than at birth, comma separated",l_title:"Title before name",l_titleAfter:"Title after name",l_sex:"Sex *",sex_m:"Male",sex_f:"Female",l_dob:"Date of birth *",l_pob:"Place of birth (town) *",l_cob:"Country of birth *",l_citizen:"Citizenship *",l_marital:"Marital status *",l_rc:"Czech birth number (rodné číslo)",h_rc:"Mandatory for Czech citizens. Foreigners only if one was assigned in CZ.",l_ecp:"ČSSZ insured person number (EČP)",h_ecp:"Only if ČSSZ has already assigned one (e.g. from a previous job in CZ).",l_phone:"Phone *",l_email:"E-mail *",l_edu:"Highest education *",
 s_docs:"4. Identity document & work authorisation",i_needCit:"Please select your citizenship in section 3 first.",l_op:"ID card number *",l_docType:"Type of identity document *",l_passNo:"Document number *",l_passCountry:"Issuing country *",l_passExp:"Valid until",l_docIssuer:"Issuing authority *",h_docIssuer:"E.g. „Ministry of Interior“ or the authority code – copy it from the document.",h3_work:"Authorisation to work and stay in CZ",i_eu:"As an EU, EEA or Swiss citizen you have free access to the labour market – no work permit needed.",l_workAuth:"On what basis may you work in CZ? *",l_freeReason:"Reason for free access to the labour market *",l_permitNo:"Work authorisation (card / permit) number *",l_permitFrom:"Authorisation valid from *",l_permitTo:"Authorisation valid until *",l_permitOffice:"Permit issued by the regional labour office branch *",l_resNo:"Residence permit / visa / sticker number",l_stayFrom:"Residence valid from *",l_stayTo:"Residence valid until *",
 s_addr:"5. Addresses",l_permAddr:"Permanent address",h_permAddr:"Foreigners: permanent address in your home country, exactly as stated in your documents.",l_country:"Country *",l_street:"Street",l_houseNo:"House No. *",l_orientNo:"Street No.",h_houseNo:"In Czech addresses the house number is the one before the slash (1234/5 → 1234 and 5).",l_city:"City / town *",l_zip:"Postcode *",l_region:"Region",l_czAddr:"Address of stay in CZ",l_crossBorder:"I am a cross-border worker – I live in a neighbouring country and commute to CZ",l_hasContact:"I have a different contact (postal) address",
-s_ins:"6. Health & social insurance",l_insComp:"Health insurance company in CZ *",h_insComp:"If you are not insured in CZ yet, choose the company you want to be registered with.",l_insNo:"Insured person number (from the card) – if different from birth number",l_foreignLaw:"Social security legislation of another EU/EEA state applies to me (I have an A1 form or work in another state at the same time)",l_foreignLawState:"State whose legislation applies *",l_hasForeignIns:"I am (or was right before this job) covered by sickness insurance abroad",l_fiSpec:"The foreign insurance is *",l_fiName:"Name of the foreign insurer / institution *",l_fiNumber:"Foreign insurance number",
+s_ins:"6. Health & social insurance",l_insComp:"Health insurance company in CZ *",h_insComp:"If you are not insured in CZ yet, choose the company you want to be registered with.",l_insNo:"Insured person number (from the card or confirmation) – if different from birth number",l_foreignLaw:"Social security legislation of another EU/EEA state applies to me (I have an A1 form or work in another state at the same time)",l_foreignLawState:"State whose legislation applies *",l_hasForeignIns:"I am (or was right before this job) covered by sickness insurance abroad",l_fiSpec:"The foreign insurance is *",l_fiName:"Name of the foreign insurer / institution *",l_fiNumber:"Foreign insurance number",
 s_bank:"7. Salary payment",l_payMethod:"Payment method *",pm_acc:"Bank account",pm_cash:"Cash",l_accFormat:"Account format",af_cz:"Czech account",l_accNo:"Account number *",l_bankCode:"Bank code *",
 s_tax:"8. Taxes, allowances & other facts",l_taxRes:"State of tax residence *",h_taxRes:"Czechia if you live in CZ or stay here more than 183 days a year. Otherwise the state where you live and pay taxes.",l_taxIdType:"Type of tax identifier *",l_taxIdNumber:"Tax identifier in the state of residence *",l_resSame:"My address in the state of residence is the same as my permanent address",l_taxDecl:"I want to sign the Taxpayer's Declaration (\"pink declaration\") with this employer and claim the basic taxpayer relief",h_taxDecl:"The declaration may be signed with only one employer at a time.",l_student:"I am a student (systematic preparation for a future profession)",l_doctoral:"I study a full-time doctoral programme",l_pension:"I receive a pension",l_pensionFrom:"Pension received since *",l_early:"It is an early old-age pension",l_reducedAge:"It is an old-age pension with reduced retirement age",l_healthRestr:"Health restriction (disability, OZZ)",l_hrFrom:"Granted from *",l_hrTo:"Granted until",l_ztp:"I hold a ZTP/P card",l_exec:"I have wage garnishment / insolvency",l_otherEmp:"I currently have another employer",l_children:"Children for tax credit",h_children:"Fill in only if you will claim the child tax credit for children living with you.",b_addChild:"+ Add child",c_first:"Child's first name *",c_last:"Child's surname *",c_rc:"Child's birth number",c_dob:"Date of birth *",c_order:"Order for the tax credit *",c_ztp:"The child holds a ZTP/P card",l_otherParent:"Another person in the household also supports the same children (e.g. the other parent)",l_rcOrDob:"Birth number / date of birth *",l_opEmployer:"This person's employer",
 s_prev:"9. Previous employment",l_prevEmp:"Last employer / activity before joining",l_prevState:"Before joining I was",
@@ -657,8 +657,8 @@ b_skipFix:"Pokračovat bez opravy",b_retake:"📷 Vyfotit znovu",st_new:"připra
 st_lowres:"Nízké rozlišení – vyfoťte doklad zblízka, aby vyplnil celý snímek.",st_unreadable:"Doklad je špatně čitelný – vyfoťte ho prosím znovu.",
 b_back:"← Zpět k dokladům",e_pdf:"PDF je příliš velké (max. 10 MB)",d_done:"Údaje z dokladů jsou předvyplněné (žlutá pole) – zkontrolujte je prosím a doplňte zbytek.",d_noread:"Doklady jsou uložené. Údaje prosím vyplňte ručně.",
 sl_idFront_cz:"Občanský průkaz – přední strana",sl_idBack_cz:"Občanský průkaz – zadní strana",sl_idFront_eu:"Pas nebo průkaz totožnosti – strana s fotografií",sl_idBack_eu:"Průkaz totožnosti – zadní strana (u pasu nevyplňujte)",sl_idFront_tc:"Cestovní pas – strana s fotografií",
-sl_res_eu:"Potvrzení o přechodném pobytu v ČR (máte-li)",sl_res_tc:"Doklad o pobytu v ČR – přední strana",sl_res_tc_h:"Průkaz o povolení k pobytu, zaměstnanecká nebo modrá karta, vízum, štítek / doklad dočasné ochrany…",sl_resBack:"Doklad o pobytu – zadní strana",
-sl_permit:"Povolení k zaměstnání od úřadu práce (máte-li)",sl_ins:"Kartička zdravotní pojišťovny",sl_ins_eu:"Kartička zdravotní pojišťovny / EHIC / formulář A1",sl_other:"Další doklady (potvrzení o studiu, rozhodnutí o důchodu či invaliditě, průkaz ZTP/P, rodné listy dětí…)"},
+sl_res_eu:"Potvrzení o přechodném pobytu v ČR (máte-li)",sl_res_tc:"Doklad o pobytu v ČR – přední strana",sl_res_tc_h:"Průkaz o povolení k pobytu, zaměstnanecká nebo modrá karta, doklad dočasné ochrany… Nemáte-li ho, stačí vízum v pasu.",sl_visa:"Vízum v pasu",sl_visa_tc_h:"Celá strana pasu s platným českým vízem nebo štítkem dočasné ochrany, včetně řádků písmen a číslic dole. Máte-li vízum i průkaz o pobytu, vyfoťte obojí.",sl_resBack:"Doklad o pobytu – zadní strana",
+sl_permit:"Povolení k zaměstnání od úřadu práce (máte-li)",sl_ins:"Kartička zdravotní pojišťovny",sl_ins_tc:"Potvrzení o zdravotním pojištění v ČR (máte-li)",sl_ins_tc_h:"Papír A4 od české zdravotní pojišťovny, nebo kartička pojišťovny. Papír vyfoťte celý.",sl_ins_eu:"Kartička zdravotní pojišťovny / EHIC / formulář A1",sl_other:"Další doklady (potvrzení o studiu, rozhodnutí o důchodu či invaliditě, průkaz ZTP/P, rodné listy dětí…)"},
 uk:{p_title:"Перш ніж почати",p_group:"Яке у вас громадянство? *",g_cz:"Чеська Республіка",g_eu:"інша країна ЄС / ЄЕЗ / Швейцарія",g_tc:"інша країна (напр. Україна)",
 p_intro:"Підготуйте, будь ласка:",p_ifApplies:"Якщо це стосується вас, підготуйте також:",p_time:"Документи ви будете фотографувати телефоном. Заповнення займе приблизно 10–15 хвилин.",b_ready:"Усе готово – продовжити →",
 e_grp:"Виберіть, будь ласка, громадянство.",e_gdpr:"Підтвердіть, будь ласка, що ви ознайомилися з обробкою персональних даних.",
@@ -671,8 +671,8 @@ b_skipFix:"Продовжити без виправлення",b_retake:"📷 С
 st_lowres:"Низька роздільна здатність – сфотографуйте документ ближче, щоб він заповнив увесь кадр.",st_unreadable:"Документ погано читається – сфотографуйте його ще раз.",
 b_back:"← Назад до документів",e_pdf:"PDF занадто великий (макс. 10 МБ)",d_done:"Дані з документів заповнено (поля жовтого кольору) – перевірте їх і доповніть решту.",d_noread:"Документи збережено. Заповніть, будь ласка, дані вручну.",
 sl_idFront_cz:"Посвідчення особи ЧР – лицьова сторона",sl_idBack_cz:"Посвідчення особи ЧР – зворотна сторона",sl_idFront_eu:"Паспорт або ID-картка – сторінка з фото",sl_idBack_eu:"ID-картка – зворотна сторона (для паспорта не потрібно)",sl_idFront_tc:"Закордонний паспорт – сторінка з фото",
-sl_res_eu:"Підтвердження про тимчасове перебування в ЧР (якщо маєте)",sl_res_tc:"Документ про перебування в ЧР – лицьова сторона",sl_res_tc_h:"Дозвіл на проживання, карта працівника або блакитна карта, віза, наклейка / документ тимчасового захисту…",sl_resBack:"Документ про перебування – зворотна сторона",
-sl_permit:"Дозвіл на працевлаштування від úřad práce (якщо маєте)",sl_ins:"Картка медичного страхування",sl_ins_eu:"Картка медичного страхування / EHIC / форма A1",sl_other:"Інші документи (довідка про навчання, рішення про пенсію чи інвалідність, посвідчення ZTP/P, свідоцтва про народження дітей…)"},
+sl_res_eu:"Підтвердження про тимчасове перебування в ЧР (якщо маєте)",sl_res_tc:"Документ про перебування в ЧР – лицьова сторона",sl_res_tc_h:"Дозвіл на проживання, карта працівника або блакитна карта, документ тимчасового захисту… Якщо його не маєте, достатньо візи в паспорті.",sl_visa:"Віза в паспорті",sl_visa_tc_h:"Уся сторінка паспорта з дійсною чеською візою або наклейкою тимчасового захисту, разом із рядками літер і цифр унизу. Якщо маєте і візу, і документ про перебування, сфотографуйте обидва.",sl_resBack:"Документ про перебування – зворотна сторона",
+sl_permit:"Дозвіл на працевлаштування від úřad práce (якщо маєте)",sl_ins:"Картка медичного страхування",sl_ins_tc:"Підтвердження про медичне страхування в ЧР (якщо маєте)",sl_ins_tc_h:"Папір A4 від чеської медичної страхової компанії або картка страхової компанії. Папір сфотографуйте повністю.",sl_ins_eu:"Картка медичного страхування / EHIC / форма A1",sl_other:"Інші документи (довідка про навчання, рішення про пенсію чи інвалідність, посвідчення ZTP/P, свідоцтва про народження дітей…)"},
 en:{p_title:"Before you start",p_group:"What is your citizenship? *",g_cz:"Czech Republic",g_eu:"another EU / EEA country or Switzerland",g_tc:"another country (e.g. Ukraine)",
 p_intro:"Please have ready:",p_ifApplies:"If it applies to you, also have ready:",p_time:"You will photograph the documents with your phone. Filling in takes about 10–15 minutes.",b_ready:"I have everything – continue →",
 e_grp:"Please select your citizenship.",e_gdpr:"Please confirm that you acknowledge the processing of personal data.",
@@ -685,8 +685,8 @@ b_skipFix:"Continue without fixing",b_retake:"📷 Retake photo",st_new:"ready t
 st_lowres:"Low resolution – take the photo closer so the document fills the frame.",st_unreadable:"The document is hard to read – please take the photo again.",
 b_back:"← Back to documents",e_pdf:"PDF is too large (max 10 MB)",d_done:"Data from your documents has been filled in (yellow fields) – please check it and complete the rest.",d_noread:"Your documents are saved. Please fill in the data manually.",
 sl_idFront_cz:"Czech ID card – front",sl_idBack_cz:"Czech ID card – back",sl_idFront_eu:"Passport or ID card – photo page",sl_idBack_eu:"ID card – back side (not needed for a passport)",sl_idFront_tc:"Passport – photo page",
-sl_res_eu:"Certificate of temporary residence in CZ (if you have one)",sl_res_tc:"Czech residence document – front",sl_res_tc_h:"Residence permit card, employee card or EU Blue Card, visa, temporary protection sticker / document…",sl_resBack:"Residence document – back",
-sl_permit:"Work permit from the labour office (if you have one)",sl_ins:"Health insurance card",sl_ins_eu:"Health insurance card / EHIC / A1 form",sl_other:"Other documents (study certificate, pension or disability decision, ZTP/P card, children's birth certificates…)"}
+sl_res_eu:"Certificate of temporary residence in CZ (if you have one)",sl_res_tc:"Czech residence document – front",sl_res_tc_h:"Residence permit card, employee card or EU Blue Card, temporary protection document… If you do not have one, the visa in your passport is enough.",sl_visa:"Visa in your passport",sl_visa_tc_h:"The whole passport page with your valid Czech visa or temporary protection sticker, including the lines of letters and digits at the bottom. If you have both a visa and a residence document, photograph both.",sl_resBack:"Residence document – back",
+sl_permit:"Work permit from the labour office (if you have one)",sl_ins:"Health insurance card",sl_ins_tc:"Proof of Czech health insurance (if you have it)",sl_ins_tc_h:"The A4 paper from your Czech health insurance company, or the insurance card. Photograph the whole page.",sl_ins_eu:"Health insurance card / EHIC / A1 form",sl_other:"Other documents (study certificate, pension or disability decision, ZTP/P card, children's birth certificates…)"}
 };
 for(const l in I18N_X)Object.assign(I18N[l],I18N_X[l]);
 
@@ -713,6 +713,11 @@ cs:{h_maiden:"Příjmení při narození. U vdaných žen bývá jiné než sou�
  w_permitStart:"Oprávnění začíná platit až po datu nástupu",
  w_start26:"Nástup před 1. 1. 2027 – registrace ve starší verzi (REGZEC 2025)",
  e_dobFuture:"Datum narození nemůže být v budoucnosti",
+ h_title:"Jen vysokoškolský titul (Ing., Mgr. …). Povolání sem nepište. Nemáte-li titul, nechte prázdné.",
+ e_title:"Sem patří jen vysokoškolský titul (Ing., Mgr. …), ne povolání. Nemáte-li titul, nechte pole prázdné.",
+ e_passRec:"Toto je číslo záznamu (Record No.), ne číslo pasu. Číslo pasu má 2 písmena a 6 číslic, např. AB123456.",
+ w_passUa:"Číslo ukrajinského pasu má obvykle 2 písmena a 6 číslic – zkontrolujte ho",
+ w_permCz:"Trvalé bydliště je v ČR – cizinec s vízem nebo dočasnou ochranou ho mívá v domovském státě; česká adresa patří do pobytu v ČR",
  e_send:"Dotazník se nepodařilo odeslat. Vyplněné údaje zůstaly zachované – zkontrolujte připojení a odešlete ho znovu."},
 uk:{h_maiden:"Прізвище, з яким ви народилися. У заміжніх жінок воно часто відрізняється від теперішнього.",
  b_sameName:"Таке саме, як теперішнє прізвище",
@@ -735,6 +740,11 @@ uk:{h_maiden:"Прізвище, з яким ви народилися. У зам
  w_permitStart:"Дозвіл починає діяти після дати початку роботи",
  w_start26:"Початок роботи до 1. 1. 2027 – реєстрація у старішій версії (REGZEC 2025)",
  e_dobFuture:"Дата народження не може бути в майбутньому",
+ h_title:"Лише науковий ступінь (Ing., Mgr. …). Не пишіть сюди професію. Якщо ступеня немає, залиште порожнім.",
+ e_title:"Сюди вписують лише науковий ступінь (Ing., Mgr. …), а не професію. Якщо ступеня немає, залиште поле порожнім.",
+ e_passRec:"Це номер запису (Record No.), а не номер паспорта. Номер паспорта має 2 літери та 6 цифр, напр. AB123456.",
+ w_passUa:"Номер українського паспорта зазвичай має 2 літери та 6 цифр – перевірте його",
+ w_permCz:"Постійне місце проживання вказано в Чехії – іноземці з візою або тимчасовим захистом зазвичай мають його в рідній країні; чеську адресу вкажіть як адресу перебування в ЧР",
  e_send:"Анкету не вдалося надіслати. Заповнені дані збереглися – перевірте з'єднання та надішліть її ще раз."},
 en:{h_maiden:"Your surname when you were born. For married women it often differs from the current one.",
  b_sameName:"Same as my current surname",
@@ -757,6 +767,11 @@ en:{h_maiden:"Your surname when you were born. For married women it often differ
  w_permitStart:"The permit becomes valid after the start date",
  w_start26:"Start date before 1 Jan 2027 – registered in the older version (REGZEC 2025)",
  e_dobFuture:"Date of birth cannot be in the future",
+ h_title:"Academic titles only (Ing., Mgr. …). Do not enter your profession. Leave empty if you have none.",
+ e_title:"Only an academic title belongs here (Ing., Mgr. …), not your profession. Leave it empty if you have none.",
+ e_passRec:"This is the record number (Record No.), not the passport number. A passport number has 2 letters and 6 digits, e.g. AB123456.",
+ w_passUa:"A Ukrainian passport number usually has 2 letters and 6 digits – please check it",
+ w_permCz:"Permanent address is in Czechia – foreigners with a visa or temporary protection usually have it in their home country; the Czech address belongs under the address of stay",
  e_send:"The questionnaire could not be sent. Your data is kept – check your connection and submit it again."}
 };
 for(const l in I18N_Y)Object.assign(I18N[l],I18N_Y[l]);
@@ -765,15 +780,15 @@ for(const l in I18N_Y)Object.assign(I18N[l],I18N_Y[l]);
 const PREP={
 cs:{cz:["Občanský průkaz (vyfotíte obě strany)","Kartičku zdravotní pojišťovny","Číslo bankovního účtu pro výplatu mzdy"],
  eu:["Cestovní pas nebo průkaz totožnosti (u průkazu obě strany)","Potvrzení o přechodném pobytu v ČR, pokud ho máte","Adresu trvalého bydliště v domovském státě a adresu, kde bydlíte v ČR","Kartičku české zdravotní pojišťovny, nebo formulář A1 / evropský průkaz zdravotního pojištění (EHIC), pokud jste pojištěn/a v jiném státě","Daňové identifikační číslo (TIN) z domovského státu – pokud nejste daňovým rezidentem ČR","Číslo bankovního účtu (IBAN)","Evidenční číslo pojištěnce (EČP) od ČSSZ, pokud vám bylo přiděleno"],
- tc:["Cestovní pas (strana s fotografií)","Doklad o pobytu v ČR – průkaz o povolení k pobytu, zaměstnaneckou nebo modrou kartu (obě strany), vízum, nebo štítek / doklad dočasné ochrany","Povolení k zaměstnání od úřadu práce, pokud jste ho dostal/a","Adresu trvalého bydliště v domovském státě a adresu, kde bydlíte v ČR","Kartičku české zdravotní pojišťovny, pokud ji už máte","Daňové identifikační číslo z domovského státu – pokud nejste daňovým rezidentem ČR","Číslo bankovního účtu","Evidenční číslo pojištěnce (EČP) od ČSSZ, pokud vám bylo přiděleno"],
+ tc:["Cestovní pas (strana s fotografií)","Vízum nebo štítek dočasné ochrany v pasu – celou stranu, na které je vlepený","Doklad o pobytu v ČR, pokud ho máte – průkaz o povolení k pobytu, zaměstnaneckou nebo modrou kartu (obě strany), doklad dočasné ochrany","Povolení k zaměstnání od úřadu práce, pokud jste ho dostal/a","Adresu trvalého bydliště v domovském státě a adresu, kde bydlíte v ČR","Potvrzení o pojištění od české zdravotní pojišťovny (papír A4) nebo kartičku pojišťovny, pokud je už máte","Daňové identifikační číslo z domovského státu – pokud nejste daňovým rezidentem ČR","Číslo bankovního účtu","Evidenční číslo pojištěnce (EČP) od ČSSZ, pokud vám bylo přiděleno"],
  common:["Sleva na dítě: jméno, datum narození a rodné číslo dětí","Studujete: potvrzení o studiu","Pobíráte důchod: rozhodnutí o důchodu (druh a od kdy)","Invalidita, status OZZ nebo průkaz ZTP/P: rozhodnutí / průkaz","Exekuce nebo insolvence: informace o srážkách ze mzdy"]},
 uk:{cz:["Посвідчення особи громадянина ЧР (обидві сторони)","Картку медичного страхування","Номер банківського рахунку для виплати зарплати"],
  eu:["Паспорт або посвідчення особи (ID-картку – з обох сторін)","Підтвердження про тимчасове перебування в ЧР, якщо маєте","Адресу постійного проживання у вашій країні та адресу проживання в ЧР","Картку чеської медичної страхової компанії, або форму A1 / Європейську картку медичного страхування (EHIC), якщо ви застраховані в іншій країні","Податковий номер (TIN) вашої країни – якщо ви не є податковим резидентом ЧР","Номер банківського рахунку (IBAN)","Реєстраційний номер застрахованої особи (EČP) від ČSSZ, якщо вам його присвоїли"],
- tc:["Закордонний паспорт (сторінка з фото)","Документ про перебування в ЧР – дозвіл на проживання, карту працівника або блакитну карту (обидві сторони), візу, або наклейку / документ тимчасового захисту","Дозвіл на працевлаштування від úřad práce, якщо ви його отримали","Адресу постійного проживання у вашій країні та адресу проживання в ЧР","Картку чеської медичної страхової компанії, якщо вже маєте","Податковий номер (РНОКПП / ІПН) вашої країни – якщо ви не є податковим резидентом ЧР","Номер банківського рахунку","Реєстраційний номер застрахованої особи (EČP) від ČSSZ, якщо вам його присвоїли"],
+ tc:["Закордонний паспорт (сторінка з фото)","Візу або наклейку тимчасового захисту в паспорті – усю сторінку, на яку вона вклеєна","Документ про перебування в ЧР, якщо маєте – дозвіл на проживання, карту працівника або блакитну карту (обидві сторони), документ тимчасового захисту","Дозвіл на працевлаштування від úřad práce, якщо ви його отримали","Адресу постійного проживання у вашій країні та адресу проживання в ЧР","Підтвердження про страхування від чеської медичної страхової компанії (папір A4) або картку страхової компанії, якщо вже маєте","Податковий номер (РНОКПП / ІПН) вашої країни – якщо ви не є податковим резидентом ЧР","Номер банківського рахунку","Реєстраційний номер застрахованої особи (EČP) від ČSSZ, якщо вам його присвоїли"],
  common:["Податкова пільга на дітей: ім'я, дата народження та rodné číslo дітей","Навчаєтеся: довідка про навчання","Отримуєте пенсію: рішення про пенсію (вид і з якої дати)","Інвалідність, статус OZZ або посвідчення ZTP/P: рішення / посвідчення","Виконавче провадження або банкрутство: інформація про утримання із зарплати"]},
 en:{cz:["Czech ID card (both sides)","Health insurance card","Bank account number for your salary"],
  eu:["Passport or identity card (ID card: both sides)","Certificate of temporary residence in CZ, if you have one","Your permanent address in your home country and your address in CZ","Czech health insurance card, or A1 form / European Health Insurance Card (EHIC) if you are insured in another country","Tax identification number (TIN) from your home country – if you are not a Czech tax resident","Bank account number (IBAN)","ČSSZ insured person number (EČP), if one was assigned to you"],
- tc:["Passport (photo page)","Czech residence document – residence permit card, employee card or EU Blue Card (both sides), visa, or temporary protection sticker / document","Work permit from the labour office, if you received one","Your permanent address in your home country and your address in CZ","Czech health insurance card, if you already have one","Tax identification number from your home country – if you are not a Czech tax resident","Bank account number","ČSSZ insured person number (EČP), if one was assigned to you"],
+ tc:["Passport (photo page)","Visa or temporary protection sticker in your passport – the whole page it is on","Czech residence document, if you have one – residence permit card, employee card or EU Blue Card (both sides), temporary protection document","Work permit from the labour office, if you received one","Your permanent address in your home country and your address in CZ","Confirmation from a Czech health insurance company (A4 paper) or the insurance card, if you already have one","Tax identification number from your home country – if you are not a Czech tax resident","Bank account number","ČSSZ insured person number (EČP), if one was assigned to you"],
  common:["Child tax credit: name, date of birth and birth number of your children","Studying: certificate of study","Receiving a pension: pension decision (type and since when)","Disability, OZZ status or ZTP/P card: decision / card","Wage garnishment or insolvency: information about deductions"]}
 };
 
@@ -955,6 +970,9 @@ function validIBAN(iban){
   let mod=0;for(const ch of r)mod=(mod*10+(+ch))%97;return mod===1;
 }
 const CYR=/[Ѐ-ӿ]/;
+// do titulu lidé často píší povolání („Kuchař“) – projde jen zkratka s tečkou, známý titul nebo krátká zkratka (MBA, MSc)
+const TITLES=/^(prof|doc|akad|arch|dipl|habil|ing|mgr|mudr|mddr|mvdr|judr|phdr|rndr|thdr|paeddr|pharmdr|rsdr|phmr|csc|drsc|dis|phd)$/i;
+const isTitle=v=>v.split(/[\s,]+/).filter(Boolean).every(w=>w.includes(".")||TITLES.test(w)||(w.length<=5&&!/\p{Ll}{3}/u.test(w)));
 function ageAt(dob,date){const a=new Date(dob),b=new Date(date);let y=b.getFullYear()-a.getFullYear();if(b.getMonth()<a.getMonth()||(b.getMonth()===a.getMonth()&&b.getDate()<a.getDate()))y--;return y;}
 
 /* ===================================================================
@@ -974,6 +992,7 @@ function collectIssues(){
 
   ["employmentKind","startDate","position","firstName","surname","maidenName","sex","dateOfBirth","placeOfBirth","countryOfBirth","citizenship","maritalStatus","phone","email","education",
    "permCountry","permHouseNumber","permCity","permZip","healthInsurance","taxResidence"].forEach(n=>req(n));
+  ["titleBefore","titleAfter"].forEach(n=>{if(val(n)&&!isTitle(val(n)))add(n,"e_title");});
   // latinka
   $$("#f [data-latin]").forEach(e=>{if(e.value&&CYR.test(e.value)&&e.closest(".hidden")===null)add(e,"e_latin");});
   // RČ
@@ -993,7 +1012,13 @@ function collectIssues(){
   if(foreign){
     ["docType","passportNumber","passportCountry","docIssuer"].forEach(n=>req(n));
     if(val("passportExpiry")&&val("startDate")&&val("passportExpiry")<val("startDate"))add("passportExpiry","e_expired");
+    // ukrajinský pas: 2 písmena + 6 číslic; 13 číslic je „Record No.“ z téže strany
+    if(val("passportCountry")==="UA"&&val("docType")==="P"&&val("passportNumber")){
+      const n=val("passportNumber").replace(/[\s-]/g,"");
+      if(/^\d{13}$/.test(n))add("passportNumber","e_passRec");else if(!/^[A-Z]{2}\d{6}$/i.test(n))add("passportNumber","w_passUa","w");
+    }
     if(!isFreeByCit()){
+      if(val("permCountry")==="CZ"&&["do_ua","zdp_ua","zk","mk","vpz","pz","student"].includes(val("workAuth")))add("permCountry","w_permCz","w");
       req("workAuth");
       reqV("freeReason");
       ["permitNumber","permitFrom","permitTo","permitOffice"].forEach(n=>reqV(n));
@@ -1162,7 +1187,8 @@ F("fixedTerm").addEventListener("change",refresh);
 const SLOTS=[ // g = pro které skupiny, req = povinné pro skupiny
  {id:"id_front",k:"sl_idFront",g:["cz","eu","tc"],req:["cz","eu","tc"]},
  {id:"id_back",k:"sl_idBack",g:["cz","eu"],req:["cz"]},
- {id:"residence",k:"sl_res",g:["eu","tc"],req:["tc"]},
+ {id:"visa",k:"sl_visa",g:["tc"],req:["tc"],alt:"residence"}, // alt = stačí jeden z obou dokladů
+ {id:"residence",k:"sl_res",g:["eu","tc"],req:["tc"],alt:"visa"},
  {id:"residence_back",k:"sl_resBack",g:["tc"],req:[]},
  {id:"permit",k:"sl_permit",g:["tc"],req:[]},
  {id:"insurance",k:"sl_ins",g:["cz","eu","tc"],req:[]},
@@ -1172,6 +1198,8 @@ const S={grp:"",sid:[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toSt
   server:null,codeBad:false,entries:[],removed:[],busy:false,docsDone:false,step:"stepLang",
   readSig:"",readN:0,warn:"",warnCs:"",kids:[],extId:"",loading:Promise.resolve(),finished:false};
 let entSeq=0;
+const hasDoc=id=>S.entries.some(e=>e.slot===id);
+const slotReq=sl=>sl.req.includes(S.grp)&&!CONFIG.employerMode&&!(sl.alt&&hasDoc(sl.alt)&&!hasDoc(sl.id));
 const TG=k=>I18N.cs[k+"_"+S.grp]?T(k+"_"+S.grp):T(k);
 function go(id){$$(".step").forEach(x=>x.classList.toggle("hidden",x.id!==id));show(".progress",id==="f");window.scrollTo(0,0);S.step=id;saveDraft();}
 function setStatus(msg,busy){const x=$("#ocrStatus");x.textContent=msg||"";x.classList.toggle("busy",!!busy);}
@@ -1205,7 +1233,7 @@ function renderSlots(){
   const inv=[...box.querySelectorAll(".slot.invalid")].map(d=>d.dataset.slot); // zvýraznění chybějících dokladů překreslení přežije
   box.innerHTML="";
   for(const sl of SLOTS.filter(x=>x.g.includes(S.grp))){
-    const req=sl.req.includes(S.grp)&&!CONFIG.employerMode;
+    const req=slotReq(sl);
     const ents=S.entries.filter(e=>e.slot===sl.id);
     const d=document.createElement("div");d.className=inv.includes(sl.id)?"slot invalid":"slot";d.dataset.slot=sl.id;
     let h=`<div class="lab">${esc(TG(sl.k))}${req?' <span class="req">*</span>':""}</div>`;
@@ -1244,6 +1272,7 @@ async function addFiles(sl,files,replaceId){
     if(old){e.replaces=old.fileId||old.replaces||"";S.entries.splice(S.entries.indexOf(old),1,e);dropFile(old);}else S.entries.push(e);
     replaceId=null;
   }
+  if($(".slot.invalid"))setStatus("");
   $$(".slot.invalid").forEach(x=>x.classList.remove("invalid"));
   renderSlots();saveDraft();
 }
@@ -1342,7 +1371,7 @@ async function processDocs(){
   if(S.step==="stepDocs")$(".slot.invalid,.ent.st-bad,.ent.st-err")?.scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function processDocs_(){
-  const miss=SLOTS.filter(x=>x.g.includes(S.grp)&&x.req.includes(S.grp)&&!CONFIG.employerMode&&!S.entries.some(e=>e.slot===x.id));
+  const miss=SLOTS.filter(x=>x.g.includes(S.grp)&&slotReq(x)&&!hasDoc(x.id));
   $$(".slot").forEach(d=>d.classList.toggle("invalid",miss.some(x=>x.id===d.dataset.slot)));
   if(miss.length){setStatus(T("d_missing"));return;}
   if(!S.entries.length){goForm();return;}
@@ -1520,6 +1549,18 @@ function parseMRZ(text){
       return r;
     }
   }
+  // vízum: 2×36 (MRV-B) nebo 2×44 (MRV-A) – jen česká víza; na fotce bývá starý i nový štítek → platí ten s pozdějším koncem
+  let visa=null;
+  for(let i=0;i+1<lines.length;i++){
+    const a=lines[i],b=lines[i+1];
+    if(a[0]!=="V"||a.length<34||b.length<34||a.slice(2,5)!=="CZE")continue;
+    const num=b.slice(0,9),dob=fixDigits(b.slice(13,19)),exp=fixDigits(b.slice(21,27));
+    if(mrzCheck(num)!==fixDigits(b[9])||mrzCheck(dob)!==fixDigits(b[19])||mrzCheck(exp)!==fixDigits(b[27]))continue;
+    const v={...mrzNames(a.slice(5)),citizenship:ISO3[b.slice(10,13).replace(/</g,"")]||"",dateOfBirth:mrzDate(dob,false),
+      sex:b[20]==="F"?"woman":b[20]==="M"?"man":"",residenceNumber:num.replace(/</g,""),stayTo:mrzDate(exp,true)};
+    if(!visa||v.stayTo>visa.stayTo)visa=v;
+  }
+  if(visa)return visa;
   // TD1: 3×30
   for(let i=0;i+2<lines.length;i++){
     const a=lines[i].padEnd(30,"<").slice(0,30),b=lines[i+1].padEnd(30,"<").slice(0,30),c=lines[i+2].padEnd(30,"<").slice(0,30);
@@ -1543,7 +1584,9 @@ function loadTesseract(){
   return tessP;
 }
 async function localMRZ(files){
-  const imgs=files.filter(x=>x.file.type.startsWith("image/")&&x.slot!=="insurance"&&x.slot!=="other");
+  // pořadí dokladů jako v SLOTS – přednost mají údaje z pasu
+  const order=x=>SLOTS.findIndex(s=>s.id===x.slot);
+  const imgs=files.filter(x=>x.file.type.startsWith("image/")&&x.slot!=="insurance"&&x.slot!=="other").sort((a,b)=>order(a)-order(b));
   if(!imgs.length)return null;
   await loadTesseract();
   const worker=await Tesseract.createWorker("eng");
@@ -1557,6 +1600,7 @@ async function localMRZ(files){
         const ctx=c.getContext("2d");ctx.filter="grayscale(1) contrast(1.6)";ctx.drawImage(canvas,0,canvas.height-c.height,c.width,c.height,0,0,c.width,c.height);
         const {data}=await worker.recognize(c);
         const r=parseMRZ(data.text||"");
+        if(r&&r.stayTo&&merged.stayTo&&r.stayTo>merged.stayTo){delete merged.residenceNumber;delete merged.stayTo;} // vízum i průkaz → platí ten s delší platností
         if(r){for(const[k,v]of Object.entries(r))if(v&&!merged[k])merged[k]=v;break;}
       }
     }
