@@ -34,7 +34,7 @@
  *           v pořádku a co opravit, a založí denní úklid neodeslaných složek (funkce cleanupDrafts).
  */
 
-var VERSION = 3;
+var VERSION = 4;
 var DEFAULT_MODEL = 'claude-opus-5-5';
 var MAX_EXTRACT_FILES = 8;
 var MAX_EXTRACT_BYTES = 21 * 1024 * 1024;
@@ -47,15 +47,16 @@ var DRAFT_PREFIX = '_ROZPRACOVÁNO';
 var SLOT_NAMES = {
   id_front: 'doklad totožnosti – přední strana / strana s fotografií',
   id_back: 'doklad totožnosti – zadní strana',
-  residence: 'doklad o pobytu v ČR – přední strana',
+  visa: 'strana cestovního pasu s českým vízem nebo štítkem dočasné ochrany',
+  residence: 'doklad o pobytu v ČR (průkaz, karta, případně vízum) – přední strana',
   residence_back: 'doklad o pobytu v ČR – zadní strana',
   permit: 'povolení k zaměstnání',
-  insurance: 'kartička zdravotní pojišťovny / EHIC / A1',
+  insurance: 'doklad o zdravotním pojištění – kartička pojišťovny, potvrzení pojišťovny na papíru A4, EHIC nebo A1',
   other: 'jiný doklad'
 };
 var SLOT_FILE = {
   id_front: 'Doklad totožnosti - predni', id_back: 'Doklad totožnosti - zadni',
-  residence: 'Pobyt - predni', residence_back: 'Pobyt - zadni', permit: 'Povoleni k zamestnani',
+  visa: 'Vizum v pasu', residence: 'Pobyt - predni', residence_back: 'Pobyt - zadni', permit: 'Povoleni k zamestnani',
   insurance: 'Zdravotni pojisteni', other: 'Dalsi doklad'
 };
 
@@ -222,8 +223,8 @@ var EXTRACT_FIELDS = {
   czOrientNumber: 'Adresa pobytu v ČR – číslo orientační',
   czCity: 'Adresa pobytu v ČR – obec',
   czZip: 'Adresa pobytu v ČR – PSČ (5 číslic)',
-  healthInsurance: 'Kód české zdravotní pojišťovny z kartičky: 111, 201, 205, 207, 209, 211, 213',
-  insuranceNumber: 'Číslo pojištěnce z kartičky pojišťovny (jen číslice)'
+  healthInsurance: 'Kód české zdravotní pojišťovny z kartičky nebo potvrzení o pojištění: 111, 201, 205, 207, 209, 211, 213',
+  insuranceNumber: 'Číslo pojištěnce z kartičky nebo potvrzení pojišťovny (jen číslice)'
 };
 
 var ENUMS = {
@@ -296,6 +297,10 @@ var SYSTEM_PROMPT = [
   '- U české adresy rozděl číslo „1234/5“ na číslo popisné 1234 a orientační 5; PSČ jen 5 číslic.',
   '- Údaje z českého průkazu o pobytu cizince (adresa pobytu, platnost) patří do polí cz* / stay*, adresa v domovském státě do perm*.',
   '- Štítek / doklad dočasné ochrany Ukrajiny → workAuth "do_ua"; zvláštní dlouhodobý pobyt → "zdp_ua"; zaměstnanecká karta → "zk" (permitNumber = číslo karty, permitFrom/permitTo = platnost karty).',
+  '- Vízum / vízový štítek v pasu: číslo štítku → residenceNumber (ne passportNumber), platnost od–do → stayFrom/stayTo. Typ, účel a poznámky na štítku použij pro workAuth jen tehdy, když z nich oprávnění jednoznačně plyne; neznámý kód nehádej a workAuth nech prázdné.',
+  '- Cizinci (zejména z Ukrajiny) mívají místo kartičky pojišťovny potvrzení na papíru A4 – je to platný doklad o pojištění; pojišťovnu urči podle kódu nebo názvu. Číslo pojištěnce z něj patří do insuranceNumber, ne do birthNumber.',
+  '- Je-li předloženo vízum i průkaz o pobytu, vezmi residenceNumber, stayFrom a stayTo společně z jednoho dokladu – z toho, který platí déle.',
+  '- Vízum, které nevydala Česká republika, nebo krátkodobé vízum (typ C) uveď do warnings i warningsCs – samo neprokazuje oprávnění k práci v ČR; z cizího víza residenceNumber ani stay* nevyplňuj.',
   '- Do warnings stručně (jedna věta, v jazyce zaměstnance) uveď prošlou platnost dokladu nebo nesoulad mezi doklady; do warningsCs totéž česky.'
 ].join('\n');
 

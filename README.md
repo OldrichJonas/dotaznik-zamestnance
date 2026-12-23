@@ -11,8 +11,8 @@ Jeden soubor `index.html` bez závislostí, data se odesílají do Google Apps S
    seznam dokladů a údajů, které bude potřebovat (doklady, číslo účtu, pojišťovna, děti, studium,
    důchod…). Seznam se liší podle skupiny – pro cizince obsahuje doklad o pobytu, povolení
    k zaměstnání, TIN apod. Zde zaměstnanec potvrzuje informaci o zpracování osobních údajů.
-2. **Vyfocení dokladů** – každý doklad zvlášť (OP přední/zadní strana, pas, pobyt, povolení,
-   kartička pojišťovny, další). Po stisku „Uložit doklady a načíst údaje“:
+2. **Vyfocení dokladů** – každý doklad zvlášť (OP přední/zadní strana, pas, vízum v pasu, pobyt, povolení,
+   kartička nebo potvrzení pojišťovny (A4), další). Po stisku „Uložit doklady a načíst údaje“:
    1. **uložení** – fotografie (JPEG do 3000 px, PDF beze změny) se hned uloží do složky
       zaměstnance na Google Disku (archiv pro případné kontroly úřadů); vyžaduje se výslovný
       souhlas s pořizováním kopií dokladů,
@@ -80,7 +80,7 @@ index.html?klient=Firma%20s.r.o.&ico=12345678&position=Skladník&iscoCode=93331
    (100 čtení / den – strop nákladů), `SUBMIT_LIMIT_HOUR` (60 dotazníků / hod),
    `UPLOAD_LIMIT_HOUR` (300 souborů / hod), `DRAFT_DAYS` (30), `CLAUDE_MODEL`.
 3. *Nasadit → Spravovat nasazení → Upravit → Nová verze* (URL zůstane stejná; spouštět jako „Já“,
-   přístup „Kdokoli“). Otevřením URL `/exec` v prohlížeči ověříte, že vrací `"version":3`.
+   přístup „Kdokoli“). Otevřením URL `/exec` v prohlížeči ověříte, že vrací `"version":4`.
 4. V editoru vyberte funkci `zkontrolovatNastaveni` a dejte *Spustit* (napoprvé povolte přístup).
    Protokol ukáže, co je v pořádku a co opravit. Funkce zároveň založí denní spouštěč
    `cleanupDrafts`, který maže složky `_ROZPRACOVÁNO …` (zaměstnanec nafotil doklady, ale dotazník
